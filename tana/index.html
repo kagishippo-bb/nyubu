@@ -35,8 +35,32 @@ h2{font-size:19px;margin:6px 0 4px} h2 a{color:inherit;text-decoration:none}
 .empty{color:var(--sub)}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:0 0 30px}
 </style>
-<script>window.goatcounter={no_onload:true}</script>
-<script async src="https://gc.zgo.at/count.js" data-goatcounter="https://kagishippo.goatcounter.com/count"></script>
+
+<script>
+window.__tanaSend=window.__tanaSend||function(path,title,cb){
+  var i=new Image(),done=false;
+  i.onload=function(){if(!done){done=true;cb&&cb(true)}};
+  i.onerror=function(){if(!done){done=true;cb&&cb(false)}};
+  setTimeout(function(){if(!done){done=true;cb&&cb(false)}},10000);
+  i.src='https://kagishippo.goatcounter.com/count?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title||'')+'&e=true&s='+(screen.width||0)+'&rnd='+Math.random();
+};
+window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
+  var path='tana-kansou/'+name+'/'+Date.now();
+  window.__tanaSend(path,text.slice(0,300),function(ok){
+    if(ok){msg&&msg('届きました。数分で棚に出ます。')}
+    else{
+      var q=JSON.parse(localStorage.getItem('tana_machi')||'[]');q.push([path,text.slice(0,300)]);localStorage.setItem('tana_machi',JSON.stringify(q));
+      msg&&msg('届きませんでした（電波か広告よけ）。次に開いたとき、自動で送りなおします。');
+    }
+  });
+};
+(function(){
+  var q=JSON.parse(localStorage.getItem('tana_machi')||'[]');if(!q.length)return;
+  localStorage.setItem('tana_machi','[]');
+  q.forEach(function(x){window.__tanaSend(x[0],x[1],function(ok){if(!ok){var r=JSON.parse(localStorage.getItem('tana_machi')||'[]');r.push(x);localStorage.setItem('tana_machi',JSON.stringify(r))}})});
+})();
+</script>
+
 </head><body>
 <header><h1>🐾 タダシの試作の棚</h1><p>遊べる試作・動画・絵の置き場。新しい順。押すと開きます（開いた印はタダシに届きます）。</p></header>
 <main>
@@ -45,7 +69,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 0 30px}
   <div class="body">
     <div class="top"><span class="b b-0">遊べる</span><span class="ban">版 1</span><time>載った 12/2 6:51</time></div>
     <h2><a href="%E6%A3%9A%E3%81%AE%E3%81%9F%E3%82%81%E3%81%97/">棚のためし</a></h2>
-    <p>棚がちゃんと動くかの試しです。</p><p class="miru">見てほしい所：入口の並びと感想</p><div class="open none">👀 まだ開いていません</div>
+    <p>棚がちゃんと動くかの試しです。</p><p class="miru">見てほしい所：入口の並びと感想</p><div class="open none">👀 まだ開いていません</div><ul class="kansou"><li><time>12/2 6:59</time>ドラの試し（curl）</li></ul>
     <details class="kf"><summary>📝 感想を書く</summary>
       <textarea maxlength="300" rows="3"></textarea>
       <button data-name="&quot;棚のためし&quot;">送る</button><span class="msg"></span>
@@ -54,17 +78,14 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 0 30px}
 </article>
 
 </main>
-<footer>棚の更新：12/2 6:51（3分ごと）</footer>
+<footer>棚の更新：12/2 6:59（3分ごと）</footer>
 <script>
 document.querySelectorAll('.kf button').forEach(function(b){
   b.onclick=function(){
     var box=b.parentNode, t=box.querySelector('textarea').value.trim(); if(!t)return;
     var name=JSON.parse(b.getAttribute('data-name'));
-    (function go(n){
-      if(!(window.goatcounter&&window.goatcounter.count)){if(n<8)setTimeout(function(){go(n+1)},1200);return}
-      window.goatcounter.count({path:'tana-kansou/'+name+'/'+Date.now(),title:t.slice(0,300),event:true});
-      box.querySelector('textarea').value='';box.querySelector('.msg').textContent='送りました。数分で出ます。';
-    })(0);
+    box.querySelector('textarea').value='';box.querySelector('.msg').textContent='送っています…';
+    window.__tanaKansou(name,t,function(m){box.querySelector('.msg').textContent=m});
   };
 });
 </script>

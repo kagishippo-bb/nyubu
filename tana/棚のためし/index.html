@@ -1,23 +1,39 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ためし</title>
 <!-- 試作の棚（ドラが足した物：noindex・開いた印・感想） -->
 <meta name="robots" content="noindex,nofollow">
+
+<script>
+window.__tanaSend=window.__tanaSend||function(path,title,cb){
+  var i=new Image(),done=false;
+  i.onload=function(){if(!done){done=true;cb&&cb(true)}};
+  i.onerror=function(){if(!done){done=true;cb&&cb(false)}};
+  setTimeout(function(){if(!done){done=true;cb&&cb(false)}},10000);
+  i.src='https://kagishippo.goatcounter.com/count?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title||'')+'&e=true&s='+(screen.width||0)+'&rnd='+Math.random();
+};
+window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
+  var path='tana-kansou/'+name+'/'+Date.now();
+  window.__tanaSend(path,text.slice(0,300),function(ok){
+    if(ok){msg&&msg('届きました。数分で棚に出ます。')}
+    else{
+      var q=JSON.parse(localStorage.getItem('tana_machi')||'[]');q.push([path,text.slice(0,300)]);localStorage.setItem('tana_machi',JSON.stringify(q));
+      msg&&msg('届きませんでした（電波か広告よけ）。次に開いたとき、自動で送りなおします。');
+    }
+  });
+};
+(function(){
+  var q=JSON.parse(localStorage.getItem('tana_machi')||'[]');if(!q.length)return;
+  localStorage.setItem('tana_machi','[]');
+  q.forEach(function(x){window.__tanaSend(x[0],x[1],function(ok){if(!ok){var r=JSON.parse(localStorage.getItem('tana_machi')||'[]');r.push(x);localStorage.setItem('tana_machi',JSON.stringify(r))}})});
+})();
+</script>
 <script>
 (function(){
   var NAME="棚のためし";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
-  function stamp(){var d=new Date();return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())}
-  window.__tanaCount=function(path,title,n){
-    n=n||0;
-    if(!(window.goatcounter&&window.goatcounter.count)){if(n<8)setTimeout(function(){window.__tanaCount(path,title,n+1)},1200);return false}
-    window.goatcounter.count({path:path,title:title,event:true});return true;
-  };
-  window.goatcounter={no_onload:true};
-  var sc=document.createElement('script');sc.async=true;sc.src='https://gc.zgo.at/count.js';
-  sc.setAttribute('data-goatcounter','https://kagishippo.goatcounter.com/count');
-  document.head.appendChild(sc);
-  if(!skip)window.__tanaCount('tana-open/'+NAME+'/'+stamp(),'open');
+  var d=new Date(),st=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+  if(!skip)window.__tanaSend('tana-open/'+NAME+'/'+st,'open');
 })();
 </script>
 
@@ -41,8 +57,8 @@
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
   $('tana-k-send').onclick=function(e){
     e.stopPropagation();var t=$('tana-k-text').value.trim();if(!t)return;
-    window.__tanaCount('tana-kansou/'+NAME+'/'+Date.now(),t.slice(0,300));
-    $('tana-k-text').value='';$('tana-k-msg').textContent='送りました。数分で棚に出ます。';
+    $('tana-k-text').value='';$('tana-k-msg').textContent='送っています…';
+    window.__tanaKansou(NAME,t,function(m){$('tana-k-msg').textContent=m});
   };
   ['touchstart','touchend','mousedown','keydown'].forEach(function(ev){$('tana-kansou').addEventListener(ev,function(e){e.stopPropagation()})});
 })();
