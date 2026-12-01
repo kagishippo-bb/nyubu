@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <title>ワンナイト人狼（4人用）</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      /* 夜（配り手・個人）テーマ */
+      body {
+        --bg: #0d1220;
+        --bg-grad: radial-gradient(120% 60% at 50% -10%, #1c2947 0%, #0d1220 60%);
+        --panel: #182238;
+        --panel2: #1f2c47;
+        --ink: #eef1f7;
+        --sub: #a9b4c9;
+        --line: #33436a;
+        --accent: #f2c14e;
+        --accent-ink: #241a04;
+        --chip: #0a0e1a;
+        --danger: #ff9a86;
+      }
+      /* 答え合わせ（昼）テーマ */
+      body.light {
+        --bg: #f3eddc;
+        --bg-grad: radial-gradient(120% 60% at 50% -10%, #fdf8ea 0%, #f3eddc 60%);
+        --panel: #fffdf4;
+        --panel2: #faf3df;
+        --ink: #2c2619;
+        --sub: #6f6450;
+        --line: #d9cdaa;
+        --accent: #a86e0c;
+        --accent-ink: #ffffff;
+        --chip: #f1e8cf;
+        --danger: #b3402a;
+      }
+      body { background-image: var(--bg-grad); background-attachment: fixed; }
+
+      .wrap { max-width: 600px; margin: 0 auto; padding: 20px 16px 56px; }
+      h1 { font-size: 24px; margin: 4px 0 6px; letter-spacing: .04em; }
+      h2 { font-size: 18px; margin: 28px 0 10px; letter-spacing: .03em; }
+      h3 { font-size: 15px; margin: 18px 0 8px; }
+      p { line-height: 1.75; margin: 8px 0; }
+      .sub { color: var(--sub); font-size: 14px; line-height: 1.7; }
+      .small { font-size: 12.5px; color: var(--sub); line-height: 1.7; }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        margin: 14px 0;
+      }
+      .panel h2:first-child, .panel h3:first-child { margin-top: 0; }
+
+      .btn {
+        appearance: none; border: 1px solid var(--line);
+        background: var(--panel2); color: var(--ink);
+        font: inherit; font-size: 16px; font-weight: 600;
+        min-height: 48px; padding: 10px 18px; border-radius: 12px;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        touch-action: manipulation; width: 100%;
+      }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn:active { transform: translateY(1px); }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn.selected { outline: 3px solid var(--accent); outline-offset: 1px; }
+      .btn.small-btn { width: auto; min-height: 42px; font-size: 14px; padding: 8px 14px; }
+      .btn-row { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+      .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+      @media (max-width: 380px) { .btn-grid { grid-template-columns: 1fr; } }
+
+      .code-chip {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        background: var(--chip); border: 1px solid var(--line); border-radius: 8px;
+        padding: 4px 10px; letter-spacing: .12em; font-weight: 700; white-space: nowrap;
+      }
+      .big-code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 34px; letter-spacing: .22em; font-weight: 700; text-align: center;
+        padding: 14px 6px 10px; user-select: all;
+      }
+
+      /* ---------- カード ---------- */
+      .card3d { --cw: 120px; width: var(--cw); height: calc(var(--cw) * 1.42); perspective: 900px; flex: none; }
+      .card3d.own { --cw: min(196px, 54vw); }
+      .card3d.mini { --cw: 96px; }
+      .card3d.ans { --cw: min(132px, 27vw); }
+      .card-inner {
+        position: relative; width: 100%; height: 100%;
+        transform-style: preserve-3d;
+        transition: transform .65s cubic-bezier(.35,.15,.25,1);
+      }
+      .card3d.is-flipped .card-inner { transform: rotateY(180deg); }
+      .face {
+        position: absolute; inset: 0; border-radius: calc(var(--cw) * 0.075);
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .face.back {
+        background:
+          radial-gradient(circle at 22% 26%, rgba(255,255,255,.55) 1.3px, transparent 1.8px),
+          radial-gradient(circle at 80% 16%, rgba(255,255,255,.4) 1px, transparent 1.5px),
+          radial-gradient(circle at 66% 74%, rgba(255,255,255,.38) 1.3px, transparent 1.8px),
+          radial-gradient(circle at 30% 84%, rgba(255,255,255,.3) 1px, transparent 1.5px),
+          radial-gradient(circle at 88% 52%, rgba(255,255,255,.3) 1px, transparent 1.5px),
+          linear-gradient(155deg, #26386a, #131f3d);
+        border: 1px solid #46598c;
+        box-shadow: inset 0 0 0 5px rgba(10,16,34,.55), inset 0 0 0 6.5px rgba(242,193,78,.5);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .moon {
+        width: 34%; aspect-ratio: 1; border-radius: 50%;
+        box-shadow: calc(var(--cw) * 0.09) calc(var(--cw) * 0.045) 0 0 #f2c14e;
+        transform: rotate(-24deg) translateX(calc(var(--cw) * -0.07));
+      }
+      .face.front {
+        transform: rotateY(180deg);
+        background: linear-gradient(170deg, #fffdf4, #f4ecd7);
+        border: 1px solid #c9bb96;
+        box-shadow: inset 0 0 0 5px rgba(255,255,255,.65), inset 0 0 0 6.5px rgba(120,100,55,.35);
+        color: #2c2619;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 10% 6%; text-align: center;
+      }
+      .face.front .band {
+        position: absolute; top: 0; left: 0; right: 0; height: 9%;
+        background: var(--role, #8a8a8a);
+      }
+      .face.front .band.b2 { top: auto; bottom: 0; }
+      .role-name { font-size: calc(var(--cw) * 0.21); font-weight: 800; letter-spacing: .08em; color: var(--role, #333); }
+      .role-hint { font-size: calc(var(--cw) * 0.072); color: #6f6450; margin-top: 8%; line-height: 1.5; }
+      [data-role="人狼"] { --role: #b03a2e; }
+      [data-role="占い師"] { --role: #1f618d; }
+      [data-role="怪盗"] { --role: #b9770e; }
+      [data-role="狂人"] { --role: #7d3c98; }
+      [data-role="村人"] { --role: #1e8449; }
+
+      .card-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      .card-label { font-size: 14px; font-weight: 700; text-align: center; }
+      .card-caption { font-size: 12px; color: var(--sub); text-align: center; min-height: 1.2em; }
+      .cards-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 14px 0; }
+      .tap-hint { text-align: center; color: var(--accent); font-weight: 700; font-size: 14px; min-height: 1.4em; }
+      .clickable { cursor: pointer; }
+      .dimmed { opacity: .35; }
+
+      @keyframes dealIn {
+        0% { opacity: 0; transform: translateY(-46px) scale(.82) rotate(-3deg); }
+        60% { opacity: 1; }
+        100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+      }
+      .deal-in { animation: dealIn .55s cubic-bezier(.2,.8,.3,1) both; }
+
+      /* ---------- 配り手・フォーム ---------- */
+      .link-row { border-top: 1px solid var(--line); padding: 12px 0; }
+      .link-row:first-of-type { border-top: none; }
+      .link-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+      .link-head .who { font-weight: 800; font-size: 16px; }
+      .link-url {
+        width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+        background: var(--chip); color: var(--sub); border: 1px solid var(--line); border-radius: 8px;
+        padding: 9px 10px; min-height: 40px;
+      }
+      .steps { margin: 8px 0 8px 1.2em; padding: 0; line-height: 1.9; }
+      .seed-input {
+        font: inherit; font-size: 16px; padding: 10px 12px; min-height: 48px;
+        border-radius: 10px; border: 1px solid var(--line);
+        background: var(--chip); color: var(--ink); width: 100%;
+      }
+      .code-input { letter-spacing: .18em; text-transform: uppercase; }
+      .restore-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+      .field { margin: 10px 0; }
+      .field label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+      .vote-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+      .vote-line:first-of-type { border-top: none; }
+
+      .notice {
+        border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+        background: var(--panel2); line-height: 1.8; font-size: 14.5px; margin: 12px 0;
+      }
+      .notice strong { color: var(--accent); }
+      .err { color: var(--danger); font-weight: 700; }
+      .center { text-align: center; }
+      .mt { margin-top: 18px; }
+      a.plain { color: var(--accent); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card-inner { transition: none; }
+        .deal-in { animation: none; }
+        .btn:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="app"></main>
+
+    <script>
+      "use strict";
+      /* ================= 基本データ ================= */
+      var NAMES = ["BJさん", "ドラ社長", "タマさん", "タダシ"];
+      var DECK = ["人狼", "人狼", "占い師", "怪盗", "狂人", "村人", "村人"];
+      var ROLE_HINT = {
+        "人狼": "もう1人の人狼を\n確認します",
+        "占い師": "カードをのぞき見ます",
+        "怪盗": "誰か1人とカードを\n取り替えます",
+        "狂人": "人狼の味方です",
+        "村人": "特別な行動は\nありません"
+      };
+      var ALPHA32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+      /* ================= 乱数と配り ================= */
+      function mulberry32(a) {
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      /* seed から決定的に配る。戻り値[0..3]=各席, [4..6]=中央 */
+      function deal(seed) {
+        var rnd = mulberry32(seed >>> 0);
+        var d = DECK.slice();
+        for (var i = d.length - 1; i > 0; i--) {
+          var j = Math.floor(rnd() * (i + 1));
+          var tmp = d[i]; d[i] = d[j]; d[j] = tmp;
+        }
+        return d;
+      }
+
+      /* ================= ハッシュとコード ================= */
+      function hash32(str) {
+        var h = 0x811c9dc5;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        h ^= h >>> 16; h = Math.imul(h, 0x21f0aaad);
+        h ^= h >>> 15; h = Math.imul(h, 0x735a2d97);
+        h ^= h >>> 15;
+        return h >>> 0;
+      }
+      function checkChar(v) { return ALPHA32[hash32("chk:" + v) % 32]; }
+      function encodeVal(v) { return v.toString(36).toUpperCase() + checkChar(v); }
+      function decodeVal(code) {
+        if (!code) return null;
+        code = String(code).trim().toUpperCase();
+        if (code.length < 2 || code.length > 10) return null;
+        var body = code.slice(0, -1), chk = code.charAt(code.length - 1);
+        if (!/^[0-9A-Z]+$/.test(body)) return null;
+        var v = parseInt(body, 36);
+        if (!isFinite(v) || v.toString(36).toUpperCase() !== body) return null;
+        if (checkChar(v) !== chk) return null;
+        return v;
+      }
+      /* 個人コード: seed と席 */
+      function playerCode(seed, seat) { return encodeVal(seed * 4 + seat); }
+      function parsePlayerCode(code) {
+        var v = decodeVal(code);
+        if (v === null) return null;
+        var seat = v % 4, seed = (v - seat) / 4;
+        if (seed < 1 || seed > 99999999) return null;
+        return { seed: seed, seat: seat };
+      }
+      /* 6文字コード（夜・投票 共通の形） */
+      function sixCode(kind, seed, seat, val) {
+        var h1 = hash32(kind + "1:" + seed + ":" + seat + ":" + val);
+        var h2 = hash32(kind + "2:" + seed + ":" + val + ":" + seat);
+        function take(h, n) {
+          var s = "";
+          for (var i = 0; i < n; i++) { s += ALPHA32[h % 32]; h = Math.floor(h / 32); }
+          return s;
+        }
+        return take(h1, 3) + take(h2, 3);
+      }
+      /* 夜コード: 行動 0=変更なし, 1..4=その席と交換 */
+      function nightCode(seed, seat, action) { return sixCode("nc", seed, seat, action); }
+      /* 投票コード: 投票先 0..3=その席, 4=だれも処刑しない */
+      function voteCode(seed, seat, target) { return sixCode("vc", seed, seat, target); }
+      function normCode(s) { return String(s || "").replace(/\s/g, "").toUpperCase(); }
+      function decodeNight(seed, seat, code) {
+        code = normCode(code);
+        for (var a = 0; a <= 4; a++) if (nightCode(seed, seat, a) === code) return a;
+        return null;
+      }
+      function decodeVote(seed, seat, code) {
+        code = normCode(code);
+        for (var t = 0; t <= 4; t++) if (voteCode(seed, seat, t) === code) return t;
+        return null;
+      }
+
+      /* ================= 勝敗（v2ルール） ================= */
+      /* final[0..3]=最終カード, votes[seat]=0..3 投票先 / 4=処刑しない / -1=票なし */
+      function judgeGame(final, votes) {
+        var cast = [];
+        for (var i = 0; i < 4; i++) if (votes[i] >= 0) cast.push(votes[i]);
+        var anyTarget = false;
+        for (var j = 0; j < cast.length; j++) if (cast[j] <= 3) anyTarget = true;
+        var executed = [];
+        if (cast.length > 0 && anyTarget) {
+          var tally = [0, 0, 0, 0];
+          for (var k = 0; k < cast.length; k++) if (cast[k] <= 3) tally[cast[k]]++;
+          var max = 0;
+          for (var m = 0; m < 4; m++) if (tally[m] > max) max = tally[m];
+          for (var n = 0; n < 4; n++) if (max > 0 && tally[n] === max) executed.push(n);
+        }
+        var wolfInPlay = false, wolfExecuted = false;
+        for (var w = 0; w < 4; w++) {
+          if (final[w] === "人狼") {
+            wolfInPlay = true;
+            if (executed.indexOf(w) >= 0) wolfExecuted = true;
+          }
+        }
+        var winner, reason;
+        if (wolfExecuted) {
+          winner = "村チーム"; reason = "人狼が処刑されました。";
+        } else if (executed.length === 0 && !wolfInPlay) {
+          winner = "村チーム"; reason = "場に人狼はおらず、だれも処刑されませんでした。";
+        } else if (executed.length === 0) {
+          winner = "人狼チーム"; reason = "だれも処刑されませんでしたが、場に人狼がいます。";
+        } else {
+          winner = "人狼チーム"; reason = "人狼は1匹も処刑されませんでした。";
+        }
+        return { executed: executed, winner: winner, reason: reason, wolfInPlay: wolfInPlay };
+      }
+
+      /* ================= 共通UI ================= */
+      var app = document.getElementById("app");
+      function baseUrl() { return location.href.split("#")[0].split("?")[0]; }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function cardHTML(role, cls, hint) {
+        var hintHtml = hint ? '<div class="role-hint">' + esc(hint).replace(/\n/g, "<br>") + "</div>" : "";
+        return '<div class="card3d ' + cls + '" data-role="' + esc(role || "") + '">' +
+          '<div class="card-inner">' +
+          '<div class="face back"><div class="moon"></div></div>' +
+          '<div class="face front"><div class="band"></div><div class="role-name">' + esc(role || "") + '</div>' + hintHtml + '<div class="band b2"></div></div>' +
+          "</div></div>";
+      }
+      function copyText(text, btn) {
+        function done() {
+          if (!btn) return;
+          var old = btn.textContent;
+          btn.textContent = "コピーしました";
+          setTimeout(function () { btn.textContent = old; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      }
+      function safeScroll(el, opts) {
+        if (el && typeof el.scrollIntoView === "function") {
+          try { el.scrollIntoView(opts); } catch (e) {}
+        }
+      }
+      function wireCopyButtons(root) {
+        var btns = root.querySelectorAll("[data-copy]");
+        for (var i = 0; i < btns.length; i++) {
+          (function (b) {
+            b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
+          })(btns[i]);
+        }
+      }
+      function renderError(msg) {
+        app.innerHTML = "<h1>ワンナイト人狼</h1>" +
+          '<div class="panel"><p class="err">' + esc(msg) + "</p></div>";
+      }
+      /* 確定の保存（開き直しても変えられないように） */
+      function saveRec(key, rec) {
+        try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+      }
+      function loadRec(key) {
+        try {
+          var s = localStorage.getItem(key);
+          return s ? JSON.parse(s) : null;
+        } catch (e) { return null; }
+      }
+
+      /* ================= 配り手画面 ================= */
+      function renderDealer() {
+        document.body.classList.remove("light");
+        app.innerHTML =
+          "<h1>ワンナイト人狼（4人用）</h1>" +
+          '<p class="sub">配り手の画面です。「ゲームを作る」を押すと、4人分の個人リンク（夜用と投票用）が出ます。配り手も遊ぶ人の1人です。答え合わせは、合言葉を入れるだけでページが出すので、配り手が中を見ることはありません。</p>' +
+          '<div class="panel"><button class="btn primary" id="dealBtn">ゲームを作る</button>' +
+          '<div class="mt"><label class="small" for="seedIn">ゲーム番号で開き直す（配ったゲームを表示し直す時）</label>' +
+          '<div class="restore-row"><input class="seed-input" id="seedIn" inputmode="numeric" placeholder="ゲーム番号（6桁）">' +
+          '<button class="btn small-btn" id="restoreBtn">開き直す</button></div></div></div>' +
+          '<div id="gameArea"></div>';
+        document.getElementById("dealBtn").addEventListener("click", function () {
+          var seed = 100000 + Math.floor(Math.random() * 900000);
+          renderGame(seed);
+        });
+        document.getElementById("restoreBtn").addEventListener("click", function () {
+          var v = document.getElementById("seedIn").value.trim();
+          var seed = parseInt(v, 10);
+          if (!/^\d{6}$/.test(v) || !(seed >= 1)) {
+            document.getElementById("gameArea").innerHTML =
+              '<div class="panel"><p class="err">ゲーム番号は6桁の数字で入れてください。</p></div>';
+            return;
+          }
+          renderGame(seed);
+        });
+      }
+
+      function renderGame(seed) {
+        var area = document.getElementById("gameArea");
+        var base = baseUrl();
+        var linksHtml = "";
+        for (var s = 0; s < 4; s++) {
+          var code = playerCode(seed, s);
+          var pUrl = base + "?p=" + code;
+          var vUrl = base + "?v=" + code;
+          linksHtml += '<div class="link-row"><div class="link-head"><span class="who">' + esc(NAMES[s]) + '</span>' +
+            '<span class="small">夜用</span></div>' +
+            '<div class="link-head"><span></span><button class="btn small-btn" data-copy="' + esc(pUrl) + '">夜のリンクをコピー</button></div>' +
+            '<input class="link-url" readonly value="' + esc(pUrl) + '" aria-label="' + esc(NAMES[s]) + 'の夜のリンク">' +
+            '<div class="link-head" style="margin-top:10px"><span></span><span class="small">投票用</span></div>' +
+            '<div class="link-head"><span></span><button class="btn small-btn" data-copy="' + esc(vUrl) + '">投票のリンクをコピー</button></div>' +
+            '<input class="link-url" readonly value="' + esc(vUrl) + '" aria-label="' + esc(NAMES[s]) + 'の投票のリンク"></div>';
+        }
+        var startSeat = seed % 4;
+        var order = [];
+        for (var o = 0; o < 4; o++) order.push(NAMES[(startSeat + o) % 4]);
+        var ansUrl = base + "?a=1";
+        area.innerHTML =
+          '<div class="panel"><h2>ゲーム番号 <span class="code-chip">' + seed + "</span></h2>" +
+          '<p class="small">個人リンクは、その人の分だけを、その人に渡してください。自分のリンクも含め、ほかの人のリンクは開かない約束です。</p>' +
+          linksHtml + "</div>" +
+
+          '<div class="panel"><h2>進め方</h2><ol class="steps">' +
+          "<li>夜のリンクを4人に配ります。</li>" +
+          "<li>各自が自分の画面でカードをめくり、夜の行動をして、出た「夜コード」をチャットに貼ります。夜の行動は、一度確定したら開き直しても変えられません。</li>" +
+          "<li>話し合いは2周します。1周目：自分の役と、夜に見たこと・したこと。2周目：質問と返し。</li>" +
+          "<li>1周目の発言順（このゲーム）：<strong>" + esc(order.join(" → ")) + "</strong>（最初に話す人はゲームごとに替わります）</li>" +
+          "<li>投票は、各自が投票のリンクで「投票コード」を作ってチャットに貼ります。口で言ったことと違う所に入れることもできます。本当の票は投票コードだけが決めます。</li>" +
+          "<li>夜コードと投票コードが4人分そろったら、答え合わせを開き、ゲーム番号と8つの合言葉を入れます。ページが取り替え・処刑・勝ち負けを出します。</li></ol>" +
+          '<div class="link-head"><span class="who">答え合わせ</span><button class="btn small-btn" data-copy="' + esc(ansUrl) + '">リンクをコピー</button></div>' +
+          '<input class="link-url" readonly value="' + esc(ansUrl) + '" aria-label="答え合わせのリンク">' +
+          '<p class="small">答え合わせは誰の画面でも開けます。合言葉は全部チャットに出そろってから入れてください。</p></div>' +
+
+          '<div class="panel"><h2>ルール</h2>' +
+          '<p class="small">役は7枚（人狼2・占い師1・怪盗1・狂人1・村人2）。4人に1枚ずつ、中央に3枚伏せます。<br>' +
+          "夜の順番：人狼（相方の確認。1人だけの時は中央を1枚見られます）→ 占い師（誰か1人のカード、または中央の2枚）→ 怪盗（誰か1人と取り替えて、新しい自分のカードを見られます）。狂人と村人は夜の行動がありません。<br>" +
+          "勝ち負け：人狼が1匹も処刑されなければ、人狼チームの勝ちです（狂人が吊られたかどうかは関係ありません）。人狼が処刑されれば、村チームの勝ちです。場に人狼がいない時は、「だれも処刑しない」で村チームの勝ちです。<br>" +
+          "投票：いちばん票の多い人が処刑されます。同数の時は、同数の人全員が処刑されます（1票ずつ・2対2も同じです）。全員の票が「だれも処刑しない」の時だけ、処刑なしになります。狂人は人狼チームの味方です。</p></div>";
+        wireCopyButtons(area);
+        safeScroll(area, { behavior: "smooth", block: "start" });
+      }
+
+      /* ================= 個人画面（夜） ================= */
+      function renderPlayer(code) {
+        var parsed = parsePlayerCode(code);
+        if (!parsed) { renderError("個人リンクのコードが正しくありません。配り手からもらったリンクを、そのまま開いてください。"); return; }
+        document.body.classList.remove("light");
+        var seed = parsed.seed, seat = parsed.seat;
+        var cards = deal(seed);
+        var myRole = cards[seat];
+        var recKey = "jinro2-night-" + normCode(code);
+        var rec = loadRec(recKey);
+        if (rec && rec.role === myRole) { renderNightDone(rec, code, seat); return; }
+
+        var state = { viewed: false, done: false };
+        var html =
+          "<h1>" + NAMES[seat] + "の夜</h1>" +
+          '<p class="sub">この画面は他の人に見せないでください。まず自分のカードをタップしてめくりましょう。</p>' +
+          '<div class="cards-row"><div class="card-slot deal-in">' +
+          '<div id="myCard" class="clickable">' + cardHTML(myRole, "own", ROLE_HINT[myRole]) + "</div>" +
+          '<div class="card-label">あなたのカード</div></div></div>' +
+          '<p class="tap-hint" id="tapHint">タップでめくる</p>' +
+          '<div id="actionArea"></div>' +
+          '<div id="nightCodeArea"></div>';
+        app.innerHTML = html;
+
+        var myCard = document.getElementById("myCard");
+        myCard.addEventListener("click", function () {
+          if (state.viewed) return;
+          state.viewed = true;
+          myCard.querySelector(".card3d").classList.add("is-flipped");
+          document.getElementById("tapHint").textContent = "あなたの役は「" + myRole + "」です";
+          setTimeout(function () { buildAction(); }, 450);
+        });
+
+        function finish(action, info) {
+          if (state.done) return;
+          state.done = true;
+          var codeStr = nightCode(seed, seat, action);
+          var rec = { role: myRole, action: action, info: info || [], code: codeStr };
+          saveRec(recKey, rec);
+          showNightCode(rec, code);
+        }
+
+        function buildAction() {
+          var area = document.getElementById("actionArea");
+          if (myRole === "人狼") {
+            var partner = -1;
+            for (var i = 0; i < 4; i++) if (i !== seat && cards[i] === "人狼") partner = i;
+            if (partner >= 0) {
+              area.innerHTML = '<div class="panel"><h3>夜の行動（人狼）</h3>' +
+                "<p>もう1人の人狼は <strong>" + NAMES[partner] + "</strong> です。お互いに顔が分かりました。</p></div>";
+              finish(0, ["もう1人の人狼は " + NAMES[partner] + " です"]);
+            } else {
+              area.innerHTML = '<div class="panel"><h3>夜の行動（人狼）</h3>' +
+                "<p>場にいる人狼はあなた1人だけです。中央の3枚から1枚だけ、選んで見ることができます。</p>" +
+                '<div class="cards-row" id="wolfCenter"></div></div>';
+              var row = document.getElementById("wolfCenter");
+              var picked = false;
+              for (var c = 0; c < 3; c++) {
+                (function (idx) {
+                  var slot = document.createElement("div");
+                  slot.className = "card-slot";
+                  slot.innerHTML = cardHTML(cards[4 + idx], "mini") + '<div class="card-label">中央</div>';
+                  var cardEl = slot.querySelector(".card3d");
+                  cardEl.classList.add("clickable");
+                  cardEl.addEventListener("click", function () {
+                    if (picked) return;
+                    picked = true;
+                    cardEl.classList.add("is-flipped");
+                    var all = row.querySelectorAll(".card3d");
+                    for (var k = 0; k < all.length; k++) if (all[k] !== cardEl) all[k].classList.add("dimmed");
+                    setTimeout(function () {
+                      finish(0, ["中央のカードを1枚見ました：" + cards[4 + idx]]);
+                    }, 650);
+                  });
+                  row.appendChild(slot);
+                })(c);
+              }
+            }
+          } else if (myRole === "占い師") {
+            area.innerHTML = '<div class="panel"><h3>夜の行動（占い師）</h3>' +
+              "<p>どちらか一方だけ実行できます。</p>" +
+              '<div class="btn-grid"><button class="btn" id="seerModeP">プレイヤー1人を見る</button>' +
+              '<button class="btn" id="seerModeC">中央の2枚を見る</button></div>' +
+              '<div id="seerBody"></div></div>';
+            var locked = false;
+            document.getElementById("seerModeP").addEventListener("click", function () {
+              if (locked) return;
+              selectMode(this);
+              var body = document.getElementById("seerBody");
+              body.innerHTML = '<div class="btn-row" id="seerTargets"></div><div class="cards-row" id="seerReveal"></div>';
+              var targets = document.getElementById("seerTargets");
+              for (var i = 0; i < 4; i++) {
+                if (i === seat) continue;
+                (function (t) {
+                  var b = document.createElement("button");
+                  b.className = "btn"; b.textContent = NAMES[t] + "のカードを見る";
+                  b.addEventListener("click", function () {
+                    if (locked) return;
+                    locked = true;
+                    var btns = targets.querySelectorAll(".btn");
+                    for (var k = 0; k < btns.length; k++) btns[k].disabled = true;
+                    var rev = document.getElementById("seerReveal");
+                    rev.innerHTML = '<div class="card-slot">' + cardHTML(cards[t], "mini") +
+                      '<div class="card-label">' + NAMES[t] + "</div></div>";
+                    setTimeout(function () {
+                      rev.querySelector(".card3d").classList.add("is-flipped");
+                      setTimeout(function () {
+                        finish(0, [NAMES[t] + "のカードは " + cards[t] + " でした"]);
+                      }, 650);
+                    }, 120);
+                  });
+                  targets.appendChild(b);
+                })(i);
+              }
+            });
+            document.getElementById("seerModeC").addEventListener("click", function () {
+              if (locked) return;
+              selectMode(this);
+              var body = document.getElementById("seerBody");
+              body.innerHTML = '<p class="small">中央の3枚から2枚を選んでください。</p><div class="cards-row" id="seerCenter"></div>';
+              var row = document.getElementById("seerCenter");
+              var seen = [];
+              for (var c = 0; c < 3; c++) {
+                (function (idx) {
+                  var slot = document.createElement("div");
+                  slot.className = "card-slot";
+                  slot.innerHTML = cardHTML(cards[4 + idx], "mini") + '<div class="card-label">中央</div>';
+                  var cardEl = slot.querySelector(".card3d");
+                  cardEl.classList.add("clickable");
+                  cardEl.addEventListener("click", function () {
+                    if (locked || cardEl.classList.contains("is-flipped")) return;
+                    cardEl.classList.add("is-flipped");
+                    seen.push(cards[4 + idx]);
+                    if (seen.length >= 2) {
+                      locked = true;
+                      var all = row.querySelectorAll(".card3d");
+                      for (var k = 0; k < all.length; k++) if (!all[k].classList.contains("is-flipped")) all[k].classList.add("dimmed");
+                      setTimeout(function () {
+                        finish(0, ["中央のカードを2枚見ました：" + seen.join("・")]);
+                      }, 650);
+                    }
+                  });
+                  row.appendChild(slot);
+                })(c);
+              }
+            });
+            function selectMode(btn) {
+              var modes = area.querySelectorAll("#seerModeP, #seerModeC");
+              for (var k = 0; k < modes.length; k++) modes[k].classList.remove("selected");
+              btn.classList.add("selected");
+            }
+          } else if (myRole === "怪盗") {
+            area.innerHTML = '<div class="panel"><h3>夜の行動（怪盗）</h3>' +
+              "<p>自分のカードと取り替える相手を1人選んでください。取り替えた後は、新しい自分のカードを見られます。</p>" +
+              '<div class="btn-row" id="robTargets"></div>' +
+              '<div id="robConfirm"></div></div>';
+            var targets = document.getElementById("robTargets");
+            function addTargetBtn(label, val) {
+              var b = document.createElement("button");
+              b.className = "btn"; b.textContent = label;
+              b.addEventListener("click", function () {
+                var btns = targets.querySelectorAll(".btn");
+                for (var k = 0; k < btns.length; k++) btns[k].classList.remove("selected");
+                b.classList.add("selected");
+                var conf = document.getElementById("robConfirm");
+                conf.innerHTML = '<button class="btn primary" id="robDo">' +
+                  (val === -1 ? "取り替えずに夜を終える" : NAMES[val] + "と取り替える") + "</button>";
+                document.getElementById("robDo").addEventListener("click", function () {
+                  var act = (val === -1) ? 0 : val + 1;
+                  if (val === -1) {
+                    area.innerHTML = '<div class="panel"><h3>夜の行動（怪盗）</h3><p>' +
+                      "取り替えませんでした。あなたの役は「怪盗」のままです。</p></div>";
+                    finish(act, ["取り替えませんでした"]);
+                  } else {
+                    area.innerHTML = '<div class="panel"><h3>夜の行動（怪盗）</h3><p>' +
+                      "<strong>" + NAMES[val] + "</strong> とカードを取り替えました。取り替えた後のあなたのカードはこれです。</p>" +
+                      '<div class="cards-row"><div class="card-slot">' +
+                      '<div id="robNewCard">' + cardHTML(cards[val], "mini") + "</div>" +
+                      '<div class="card-label">いまのあなたのカード</div></div></div></div>';
+                    setTimeout(function () {
+                      var el = document.querySelector("#robNewCard .card3d");
+                      if (el) el.classList.add("is-flipped");
+                      setTimeout(function () {
+                        finish(act, [NAMES[val] + "と取り替えました。新しいあなたのカードは " + cards[val] + " です"]);
+                      }, 900);
+                    }, 150);
+                  }
+                });
+              });
+              targets.appendChild(b);
+            }
+            for (var i = 0; i < 4; i++) if (i !== seat) addTargetBtn(NAMES[i] + "と取り替える", i);
+            addTargetBtn("取り替えない", -1);
+          } else {
+            /* 狂人・村人 */
+            area.innerHTML = '<div class="panel"><h3>夜の行動</h3>' +
+              "<p>あなたの役に夜の行動はありません。夜が終わるのを待っています。</p></div>";
+            finish(0, []);
+          }
+        }
+      }
+
+      function showNightCode(rec, myCode) {
+        var voteUrl = baseUrl() + "?v=" + normCode(myCode);
+        var infoHtml = "";
+        if (rec.info && rec.info.length) {
+          infoHtml = '<div class="notice">' + rec.info.map(function (s) { return esc(s); }).join("<br>") + "</div>";
+        }
+        document.getElementById("nightCodeArea").innerHTML =
+          infoHtml +
+          '<div class="panel"><h3>夜コード</h3>' +
+          "<p>夜の行動が終わりました。このコードをチャットに貼ってください。</p>" +
+          '<div class="big-code">' + esc(rec.code) + "</div>" +
+          '<button class="btn primary" data-copy="' + esc(rec.code) + '">夜コードをコピー</button>' +
+          '<p class="small">夜の行動は確定しました。開き直しても、同じ結果が出ます（変えられません）。投票の時間になったら、投票のリンクから投票コードを作ってください。</p>' +
+          '<div class="link-head"><span></span><button class="btn small-btn" data-copy="' + esc(voteUrl) + '">投票のリンクをコピー</button></div></div>';
+        wireCopyButtons(document.getElementById("nightCodeArea"));
+        safeScroll(document.getElementById("nightCodeArea"), { behavior: "smooth", block: "center" });
+      }
+
+      function renderNightDone(rec, myCode, seat) {
+        var infoHtml = "";
+        if (rec.info && rec.info.length) {
+          infoHtml = '<div class="notice">' + rec.info.map(function (s) { return esc(s); }).join("<br>") + "</div>";
+        }
+        app.innerHTML =
+          "<h1>" + NAMES[seat] + "の夜</h1>" +
+          '<p class="sub">夜の行動は確定済みです。開き直しても変えられません。</p>' +
+          '<div class="cards-row"><div class="card-slot">' +
+          '<div id="doneCard">' + cardHTML(rec.role, "own", ROLE_HINT[rec.role]) + "</div>" +
+          '<div class="card-label">あなたの役は「' + esc(rec.role) + "」でした</div></div></div>" +
+          infoHtml +
+          '<div id="nightCodeArea"></div>';
+        var el = document.querySelector("#doneCard .card3d");
+        if (el) el.classList.add("is-flipped");
+        showNightCode(rec, myCode);
+      }
+
+      /* ================= 投票画面 ================= */
+      function renderVote(code) {
+        var parsed = parsePlayerCode(code);
+        if (!parsed) { renderError("投票リンクのコードが正しくありません。配り手からもらったリンクを、そのまま開いてください。"); return; }
+        document.body.classList.remove("light");
+        var seed = parsed.seed, seat = parsed.seat;
+        var recKey = "jinro2-vote-" + normCode(code);
+        var rec = loadRec(recKey);
+        if (rec) { renderVoteDone(rec, seat); return; }
+
+        var chosen = null;
+        var html =
+          "<h1>" + NAMES[seat] + "の投票</h1>" +
+          '<p class="sub">処刑したい人を1人選んでください。本当の票は、この画面で作る「投票コード」だけが決めます。口で言ったことと違う所に入れることもできます。選んだ先は、確定するまで誰にも分かりません。</p>' +
+          '<div class="panel"><h3>投票先</h3><div class="btn-row" id="voteTargets"></div>' +
+          '<div id="voteConfirm"></div></div>' +
+          '<div id="voteCodeArea"></div>';
+        app.innerHTML = html;
+        var targets = document.getElementById("voteTargets");
+        function addBtn(label, val) {
+          var b = document.createElement("button");
+          b.className = "btn"; b.textContent = label;
+          b.addEventListener("click", function () {
+            chosen = val;
+            var btns = targets.querySelectorAll(".btn");
+            for (var k = 0; k < btns.length; k++) btns[k].classList.remove("selected");
+            b.classList.add("selected");
+            var conf = document.getElementById("voteConfirm");
+            conf.innerHTML = '<button class="btn primary" id="voteDo">この内容で投票を確定する</button>';
+            document.getElementById("voteDo").addEventListener("click", function () {
+              var codeStr = voteCode(seed, seat, chosen);
+              var rec = { target: chosen, code: codeStr };
+              saveRec(recKey, rec);
+              renderVoteDone(rec, seat);
+            });
+          });
+          targets.appendChild(b);
+        }
+        for (var i = 0; i < 4; i++) addBtn(NAMES[i] + "を処刑する", i);
+        addBtn("だれも処刑しない", 4);
+      }
+
+      function renderVoteDone(rec, seat) {
+        var label = rec.target === 4 ? "だれも処刑しない" : NAMES[rec.target] + "を処刑する";
+        app.innerHTML =
+          "<h1>" + NAMES[seat] + "の投票</h1>" +
+          '<div class="panel"><h3>投票コード</h3>' +
+          "<p>投票が確定しました（あなたの投票先：" + esc(label) + "）。このコードをチャットに貼ってください。票は全員分そろってから、答え合わせで一度に開かれます。</p>" +
+          '<div class="big-code">' + esc(rec.code) + "</div>" +
+          '<button class="btn primary" data-copy="' + esc(rec.code) + '">投票コードをコピー</button>' +
+          '<p class="small">投票は確定済みです。開き直しても変えられません。</p></div>';
+        wireCopyButtons(app);
+      }
+
+      /* ================= 答え合わせ ================= */
+      function renderAnswerForm() {
+        document.body.classList.add("light");
+        var fields = "";
+        for (var s = 0; s < 4; s++) {
+          fields += '<div class="field"><label>' + esc(NAMES[s]) + 'の夜コード</label>' +
+            '<input class="seed-input code-input" id="nc' + s + '" autocomplete="off" placeholder="6文字"></div>' +
+            '<div class="field"><label>' + esc(NAMES[s]) + 'の投票コード</label>' +
+            '<input class="seed-input code-input" id="vc' + s + '" autocomplete="off" placeholder="6文字"></div>';
+        }
+        app.innerHTML =
+          "<h1>答え合わせ</h1>" +
+          '<p class="sub">ゲーム番号と、4人分の夜コード・投票コードを入れてください。ページが怪盗の取り替え・処刑・勝ち負けを計算して出します。投票コードが空の人は「票なし」になります。</p>' +
+          '<div class="panel"><div class="field"><label>ゲーム番号</label>' +
+          '<input class="seed-input" id="seedIn" inputmode="numeric" placeholder="6桁の数字"></div>' +
+          fields +
+          '<button class="btn primary" id="ansBtn">答え合わせを見る</button>' +
+          '<div id="ansErr"></div></div>' +
+          '<div id="ansArea"></div>';
+        document.getElementById("ansBtn").addEventListener("click", function () {
+          var errBox = document.getElementById("ansErr");
+          function fail(msg) {
+            errBox.innerHTML = '<p class="err">' + esc(msg) + "</p>";
+            document.getElementById("ansArea").innerHTML = "";
+          }
+          var seedStr = document.getElementById("seedIn").value.trim();
+          if (!/^\d{6}$/.test(seedStr)) { fail("ゲーム番号は6桁の数字で入れてください。"); return; }
+          var seed = parseInt(seedStr, 10);
+          var actions = [], votes = [], i, v;
+          for (i = 0; i < 4; i++) {
+            var nc = document.getElementById("nc" + i).value;
+            if (!normCode(nc)) { actions.push(0); }
+            else {
+              v = decodeNight(seed, i, nc);
+              if (v === null) { fail(NAMES[i] + "の夜コードが合いません。ゲーム番号と合言葉を確かめてください。"); return; }
+              actions.push(v);
+            }
+            var vc = document.getElementById("vc" + i).value;
+            if (!normCode(vc)) { votes.push(-1); }
+            else {
+              v = decodeVote(seed, i, vc);
+              if (v === null) { fail(NAMES[i] + "の投票コードが合いません。ゲーム番号と合言葉を確かめてください。"); return; }
+              votes.push(v);
+            }
+          }
+          var cards = deal(seed);
+          var robberSeat = -1;
+          for (i = 0; i < 4; i++) if (cards[i] === "怪盗") robberSeat = i;
+          for (i = 0; i < 4; i++) {
+            if (actions[i] !== 0 && i !== robberSeat) {
+              fail(NAMES[i] + "の夜コードが合いません（取り替えができるのは怪盗だけです）。");
+              return;
+            }
+          }
+          var targetSeat = -1;
+          if (robberSeat >= 0 && actions[robberSeat] > 0) targetSeat = actions[robberSeat] - 1;
+          var final = cards.slice();
+          var applied = robberSeat >= 0 && targetSeat >= 0 && targetSeat !== robberSeat;
+          if (applied) { var tmp = final[robberSeat]; final[robberSeat] = final[targetSeat]; final[targetSeat] = tmp; }
+          var judge = judgeGame(final, votes);
+          renderReveal(cards, final, robberSeat, targetSeat, applied, votes, judge);
+        });
+      }
+
+      function renderReveal(cards, final, robberSeat, targetSeat, applied, votes, judge) {
+        var summary;
+        if (robberSeat < 0) summary = "怪盗は中央のカードにありました（取り替えは起きていません）。";
+        else if (applied) summary = "怪盗の取り替え：" + NAMES[robberSeat] + " ⇄ " + NAMES[targetSeat];
+        else summary = "怪盗の取り替え：なし";
+        var wolves = [];
+        for (var i = 0; i < 4; i++) if (final[i] === "人狼") wolves.push(NAMES[i]);
+        var wolfLine = wolves.length
+          ? "最終的な人狼：" + wolves.join("・")
+          : "プレイヤーの中に人狼はいません（人狼2枚はどちらも中央です）。";
+        var voteHtml = "";
+        for (i = 0; i < 4; i++) {
+          var t = votes[i] === -1 ? "票なし" : (votes[i] === 4 ? "だれも処刑しない" : NAMES[votes[i]] + "を処刑する");
+          voteHtml += '<div class="vote-line"><span>' + esc(NAMES[i]) + '</span><strong>' + esc(t) + "</strong></div>";
+        }
+        var execLine = judge.executed.length
+          ? "処刑：" + judge.executed.map(function (s) { return NAMES[s]; }).join("・")
+          : "処刑：なし";
+        var html =
+          '<div class="notice"><strong>' + esc(summary) + "</strong><br>" + esc(wolfLine) + "</div>" +
+          '<div class="panel"><h3>投票</h3>' + voteHtml +
+          '<p style="margin-top:10px"><strong>' + esc(execLine) + "</strong></p></div>" +
+          '<div class="notice"><strong>結果：' + esc(judge.winner) + 'の勝ち</strong><br>' + esc(judge.reason) + "</div>" +
+          '<button class="btn primary" id="flipAll">ぜんぶめくる</button>' +
+          "<h2>プレイヤー</h2>" + '<div class="cards-row">';
+        for (i = 0; i < 4; i++) {
+          var cap = "";
+          if (applied && (i === robberSeat || i === targetSeat)) cap = "怪盗と取り替えたカード";
+          if (judge.executed.indexOf(i) >= 0) cap = (cap ? cap + "／" : "") + "処刑されました";
+          html += '<div class="card-slot deal-in" style="animation-delay:' + (i * 0.1) + 's">' +
+            '<div class="flip-one clickable">' + cardHTML(final[i], "ans") + "</div>" +
+            '<div class="card-label">' + NAMES[i] + '</div><div class="card-caption">' + cap + "</div></div>";
+        }
+        html += '</div><h2>中央のカード</h2><div class="cards-row">';
+        for (i = 0; i < 3; i++) {
+          html += '<div class="card-slot deal-in" style="animation-delay:' + (0.45 + i * 0.1) + 's">' +
+            '<div class="flip-one clickable">' + cardHTML(cards[4 + i], "ans") + "</div>" +
+            '<div class="card-label">中央</div><div class="card-caption"></div></div>';
+        }
+        html += "</div>" +
+          '<div class="notice">勝ち負けの決まり：人狼が1匹も処刑されなければ人狼チームの勝ち（狂人が吊られたかは関係ありません）。人狼が処刑されれば村チームの勝ち。場に人狼がいない時は「だれも処刑しない」で村チームの勝ち。同数の票の時は、同数の人全員が処刑されます。</div>';
+        var area = document.getElementById("ansArea");
+        area.innerHTML = html;
+        var flips = area.querySelectorAll(".flip-one");
+        for (i = 0; i < flips.length; i++) {
+          (function (el) {
+            el.addEventListener("click", function () {
+              el.querySelector(".card3d").classList.toggle("is-flipped");
+            });
+          })(flips[i]);
+        }
+        document.getElementById("flipAll").addEventListener("click", function () {
+          var all = area.querySelectorAll(".flip-one .card3d");
+          for (var k = 0; k < all.length; k++) all[k].classList.add("is-flipped");
+        });
+        safeScroll(area, { behavior: "smooth", block: "start" });
+      }
+
+      /* ================= 起動 ================= */
+      var q = new URLSearchParams(location.search);
+      if (q.has("p")) renderPlayer(q.get("p"));
+      else if (q.has("v")) renderVote(q.get("v"));
+      else if (q.has("a")) renderAnswerForm();
+      else renderDealer();
+    </script>
+  </body>
+</html>
