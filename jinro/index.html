@@ -209,12 +209,11 @@
       "use strict";
       /* ================= 基本データ ================= */
       var NAMES = ["BJさん", "ドラ社長", "タマさん", "タダシ"];
-      var DECK = ["人狼", "人狼", "占い師", "怪盗", "狂人", "村人", "村人"];
+      var DECK = ["人狼", "人狼", "占い師", "怪盗", "村人", "村人"];
       var ROLE_HINT = {
         "人狼": "もう1人の人狼を\n確認します",
         "占い師": "カードをのぞき見ます",
         "怪盗": "誰か1人とカードを\n取り替えます",
-        "狂人": "人狼の味方です",
         "村人": "特別な行動は\nありません"
       };
       var ALPHA32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -228,7 +227,7 @@
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
-      /* seed から決定的に配る。戻り値[0..3]=各席, [4..6]=中央 */
+      /* seed から決定的に配る。戻り値[0..3]=各席, [4..5]=中央 */
       function deal(seed) {
         var rnd = mulberry32(seed >>> 0);
         var d = DECK.slice();
@@ -335,6 +334,43 @@
         return { executed: executed, winner: winner, reason: reason, wolfInPlay: wolfInPlay };
       }
 
+      /* ================= 今夜の勝ち数（先に3勝で優勝） ================= */
+      var WINS_KEY = "jinro2-wins-v1";
+      function tonightStr() {
+        var d = new Date();
+        return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+      }
+      function loadWins() {
+        var rec = loadRec(WINS_KEY);
+        if (!rec || rec.night !== tonightStr() || !rec.counts || !rec.seeds) {
+          return { night: tonightStr(), counts: [0, 0, 0, 0], seeds: [] };
+        }
+        return rec;
+      }
+      function teamOf(role) { return role === "人狼" ? "人狼チーム" : "村チーム"; }
+      function recordWin(seed, final, judge) {
+        var rec = loadWins();
+        if (rec.seeds.indexOf(seed) >= 0) return rec;
+        rec.seeds.push(seed);
+        for (var i = 0; i < 4; i++) if (teamOf(final[i]) === judge.winner) rec.counts[i]++;
+        saveRec(WINS_KEY, rec);
+        return rec;
+      }
+      function winsBoardHTML(rec) {
+        var rows = "";
+        for (var i = 0; i < 4; i++) {
+          var star = rec.counts[i] >= 3 ? " 🏆" : "";
+          rows += '<div class="vote-line"><span>' + esc(NAMES[i]) + '</span><strong>' + rec.counts[i] + "勝" + star + "</strong></div>";
+        }
+        return '<div class="panel"><h3>今夜の勝ち数（先に3勝で優勝）</h3>' + rows + "</div>";
+      }
+      function championNotice(rec) {
+        var champs = [];
+        for (var i = 0; i < 4; i++) if (rec.counts[i] >= 3) champs.push(NAMES[i]);
+        if (!champs.length) return "";
+        return '<div class="notice"><strong>🏆 ' + esc(champs.join("・")) + " が3勝に届きました。今夜の優勝です。</strong></div>";
+      }
+
       /* ================= 共通UI ================= */
       var app = document.getElementById("app");
       function baseUrl() { return location.href.split("#")[0].split("?")[0]; }
@@ -407,7 +443,13 @@
           '<div class="mt"><label class="small" for="seedIn">ゲーム番号で開き直す（配ったゲームを表示し直す時）</label>' +
           '<div class="restore-row"><input class="seed-input" id="seedIn" inputmode="numeric" placeholder="ゲーム番号（6桁）">' +
           '<button class="btn small-btn" id="restoreBtn">開き直す</button></div></div></div>' +
+          '<div id="winsArea">' + championNotice(loadWins()) + winsBoardHTML(loadWins()) +
+          '<button class="btn" id="winsReset">今夜の勝ち数を消す</button></div>' +
           '<div id="gameArea"></div>';
+        document.getElementById("winsReset").addEventListener("click", function () {
+          try { localStorage.removeItem(WINS_KEY); } catch (e) {}
+          renderDealer();
+        });
         document.getElementById("dealBtn").addEventListener("click", function () {
           var seed = 100000 + Math.floor(Math.random() * 900000);
           renderGame(seed);
@@ -461,10 +503,10 @@
           '<p class="small">答え合わせは誰の画面でも開けます。合言葉は全部チャットに出そろってから入れてください。</p></div>' +
 
           '<div class="panel"><h2>ルール</h2>' +
-          '<p class="small">役は7枚（人狼2・占い師1・怪盗1・狂人1・村人2）。4人に1枚ずつ、中央に3枚伏せます。<br>' +
-          "夜の順番：人狼（相方の確認。1人だけの時は中央を1枚見られます）→ 占い師（誰か1人のカード、または中央の2枚）→ 怪盗（誰か1人と取り替えて、新しい自分のカードを見られます）。狂人と村人は夜の行動がありません。<br>" +
-          "勝ち負け：人狼が1匹も処刑されなければ、人狼チームの勝ちです（狂人が吊られたかどうかは関係ありません）。人狼が処刑されれば、村チームの勝ちです。場に人狼がいない時は、「だれも処刑しない」で村チームの勝ちです。<br>" +
-          "投票：いちばん票の多い人が処刑されます。同数の時は、同数の人全員が処刑されます（1票ずつ・2対2も同じです）。全員の票が「だれも処刑しない」の時だけ、処刑なしになります。狂人は人狼チームの味方です。</p></div>";
+          '<p class="small">役は6枚（人狼2・占い師1・怪盗1・村人2）。4人に1枚ずつ、中央に2枚伏せます。<br>' +
+          "夜の順番：人狼（相方の確認。1人だけの時は中央を1枚見られます）→ 占い師（誰か1人のカード、または中央の2枚）→ 怪盗（誰か1人と取り替えて、新しい自分のカードを見られます）。村人は夜の行動がありません。<br>" +
+          "勝ち負け：人狼が1匹も処刑されなければ、人狼チームの勝ちです。人狼が処刑されれば、村チームの勝ちです。場に人狼がいない時は、「だれも処刑しない」で村チームの勝ちです。<br>" +
+          "投票：いちばん票の多い人が処刑されます。同数の時は、同数の人全員が処刑されます（1票ずつ・2対2も同じです）。全員の票が「だれも処刑しない」の時だけ、処刑なしになります。</p></div>";
         wireCopyButtons(area);
         safeScroll(area, { behavior: "smooth", block: "start" });
       }
@@ -522,11 +564,11 @@
               finish(0, ["もう1人の人狼は " + NAMES[partner] + " です"]);
             } else {
               area.innerHTML = '<div class="panel"><h3>夜の行動（人狼）</h3>' +
-                "<p>場にいる人狼はあなた1人だけです。中央の3枚から1枚だけ、選んで見ることができます。</p>" +
+                "<p>場にいる人狼はあなた1人だけです。中央の2枚から1枚だけ、選んで見ることができます。</p>" +
                 '<div class="cards-row" id="wolfCenter"></div></div>';
               var row = document.getElementById("wolfCenter");
               var picked = false;
-              for (var c = 0; c < 3; c++) {
+              for (var c = 0; c < 2; c++) {
                 (function (idx) {
                   var slot = document.createElement("div");
                   slot.className = "card-slot";
@@ -588,10 +630,10 @@
               if (locked) return;
               selectMode(this);
               var body = document.getElementById("seerBody");
-              body.innerHTML = '<p class="small">中央の3枚から2枚を選んでください。</p><div class="cards-row" id="seerCenter"></div>';
+              body.innerHTML = '<p class="small">中央の2枚を選んでください。</p><div class="cards-row" id="seerCenter"></div>';
               var row = document.getElementById("seerCenter");
               var seen = [];
-              for (var c = 0; c < 3; c++) {
+              for (var c = 0; c < 2; c++) {
                 (function (idx) {
                   var slot = document.createElement("div");
                   slot.className = "card-slot";
@@ -663,7 +705,7 @@
             for (var i = 0; i < 4; i++) if (i !== seat) addTargetBtn(NAMES[i] + "と取り替える", i);
             addTargetBtn("取り替えない", -1);
           } else {
-            /* 狂人・村人 */
+            /* 村人 */
             area.innerHTML = '<div class="panel"><h3>夜の行動</h3>' +
               "<p>あなたの役に夜の行動はありません。夜が終わるのを待っています。</p></div>";
             finish(0, []);
@@ -821,11 +863,12 @@
           var applied = robberSeat >= 0 && targetSeat >= 0 && targetSeat !== robberSeat;
           if (applied) { var tmp = final[robberSeat]; final[robberSeat] = final[targetSeat]; final[targetSeat] = tmp; }
           var judge = judgeGame(final, votes);
-          renderReveal(cards, final, robberSeat, targetSeat, applied, votes, judge);
+          renderReveal(seed, cards, final, robberSeat, targetSeat, applied, votes, judge);
         });
       }
 
-      function renderReveal(cards, final, robberSeat, targetSeat, applied, votes, judge) {
+      function renderReveal(seed, cards, final, robberSeat, targetSeat, applied, votes, judge) {
+        var wins = recordWin(seed, final, judge);
         var summary;
         if (robberSeat < 0) summary = "怪盗は中央のカードにありました（取り替えは起きていません）。";
         else if (applied) summary = "怪盗の取り替え：" + NAMES[robberSeat] + " ⇄ " + NAMES[targetSeat];
@@ -848,6 +891,7 @@
           '<div class="panel"><h3>投票</h3>' + voteHtml +
           '<p style="margin-top:10px"><strong>' + esc(execLine) + "</strong></p></div>" +
           '<div class="notice"><strong>結果：' + esc(judge.winner) + 'の勝ち</strong><br>' + esc(judge.reason) + "</div>" +
+          championNotice(wins) + winsBoardHTML(wins) +
           '<button class="btn primary" id="flipAll">ぜんぶめくる</button>' +
           "<h2>プレイヤー</h2>" + '<div class="cards-row">';
         for (i = 0; i < 4; i++) {
@@ -859,13 +903,13 @@
             '<div class="card-label">' + NAMES[i] + '</div><div class="card-caption">' + cap + "</div></div>";
         }
         html += '</div><h2>中央のカード</h2><div class="cards-row">';
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 2; i++) {
           html += '<div class="card-slot deal-in" style="animation-delay:' + (0.45 + i * 0.1) + 's">' +
             '<div class="flip-one clickable">' + cardHTML(cards[4 + i], "ans") + "</div>" +
             '<div class="card-label">中央</div><div class="card-caption"></div></div>';
         }
         html += "</div>" +
-          '<div class="notice">勝ち負けの決まり：人狼が1匹も処刑されなければ人狼チームの勝ち（狂人が吊られたかは関係ありません）。人狼が処刑されれば村チームの勝ち。場に人狼がいない時は「だれも処刑しない」で村チームの勝ち。同数の票の時は、同数の人全員が処刑されます。</div>';
+          '<div class="notice">勝ち負けの決まり：人狼が1匹も処刑されなければ人狼チームの勝ち。人狼が処刑されれば村チームの勝ち。場に人狼がいない時は「だれも処刑しない」で村チームの勝ち。同数の票の時は、同数の人全員が処刑されます。</div>';
         var area = document.getElementById("ansArea");
         area.innerHTML = html;
         var flips = area.querySelectorAll(".flip-one");
