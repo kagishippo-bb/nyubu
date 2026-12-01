@@ -33,6 +33,7 @@ h2{font-size:19px;margin:6px 0 4px} h2 a{color:inherit;text-decoration:none}
 .old{grid-column:1/-1;margin-top:10px} .old summary{cursor:pointer;color:var(--sub)}
 .old .card{margin-top:12px;opacity:.85}
 .empty{color:var(--sub)}
+.zentai{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 14px} .zentai .kf{margin-top:0} .zentai summary{font-size:15px;color:var(--ink)}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:0 0 30px}
 </style>
 
@@ -62,12 +63,15 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
 </script>
 
 </head><body>
-<header><h1>🐾 タダシの試作の棚</h1><p>遊べる試作・動画・絵の置き場。新しい順。押すと開きます（開いた印はタダシに届きます）。</p></header>
+<header><h1>🐾 タダシの試作の棚</h1><p>遊べる試作・動画・絵の置き場。新しい順。押すと開きます（開いた印はタダシに届きます）。</p><section class="zentai"><details class="kf"><summary>📝 棚ぜんたいへの感想・タダシへのひとこと</summary>
+      <textarea maxlength="300" rows="3"></textarea>
+      <button data-name="&quot;棚ぜんたい&quot;">送る</button><span class="msg"></span>
+    </details></section></header>
 <main>
 <p class="empty">まだ何もありません。タダシの試作を待っています。</p>
 
 </main>
-<footer>棚の更新：12/2 7:02（3分ごと）</footer>
+<footer>棚の更新：12/2 7:16（3分ごと）</footer>
 <script>
 document.querySelectorAll('.kf button').forEach(function(b){
   b.onclick=function(){
