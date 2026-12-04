@@ -1488,7 +1488,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-3',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-4',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -1541,6 +1541,79 @@ function drawGripPaws(cx,cy,fw,f){
   drawGripPaw(cx-fw*0.19,py,r);
   drawGripPaw(cx+fw*0.19,py,r);
 }
+/* 結果画面と釣果カード専用：bodyA の「挙げた腕」を消したドラ（版3-4・BJさん）。
+   元の絵（380×456）に対して、①挙げた腕を多角形で消し、②肩〜おなかの縁を元の絵の色で塗り直して輪郭を引き直す。
+   抱える両手と合わせると腕が3本に見えたための直し。ゲーム中の bodyA（竿を持つ腕）は今までどおり使う。 */
+var bodyResultCv=null;
+function bodyResultImg(){
+  var img=IMG.bodyA;
+  if(!img||!img.complete||!img.naturalWidth) return null;
+  if(bodyResultCv) return bodyResultCv;
+  var NW=img.naturalWidth, NH=img.naturalHeight, sx=NW/380, sy=NH/456;
+  var cv=document.createElement('canvas'); cv.width=NW; cv.height=NH;
+  var g=cv.getContext('2d');
+  g.drawImage(img,0,0);
+  function X(v){ return v*sx; }
+  function Y(v){ return v*sy; }
+  /* ① 挙げた腕を消す */
+  g.globalCompositeOperation='destination-out';
+  g.beginPath();
+  var poly=[[228,228],[296,190],[344,176],[384,178],[384,250],[348,252],[300,258],[272,266],[258,274],[240,276],[224,262],[218,244],[220,232]];
+  for(var i=0;i<poly.length;i++){
+    if(i===0) g.moveTo(X(poly[i][0]),Y(poly[i][1])); else g.lineTo(X(poly[i][0]),Y(poly[i][1]));
+  }
+  g.closePath(); g.fill();
+  g.globalCompositeOperation='source-over';
+  /* ② 肩〜おなかの縁を作り直す（元の絵の色で塗り、輪郭を引き直す） */
+  var idata=null;
+  try{ idata=g.getImageData(0,0,NW,NH).data; }catch(e){}
+  function bellyEdge(y){   /* その行のおなか（クリーム色）の右端。無ければ -1 */
+    if(!idata) return -1;
+    var yy=Math.round(Y(y)); if(yy<0||yy>=NH) return -1;
+    var best=-1;
+    for(var x=0;x<NW;x++){
+      var o=(yy*NW+x)*4;
+      if(idata[o+3]>30&&idata[o]===255&&idata[o+1]===231&&idata[o+2]===195) best=x;
+    }
+    return best<0?-1:best/sx;
+  }
+  var ctrl=[[226,211],[238,231],[250,240],[262,245],[274,249],[286,251],[296,251]];
+  function edgeAt(y){
+    for(var i=0;i<ctrl.length-1;i++){
+      var y0=ctrl[i][0], x0=ctrl[i][1], y1=ctrl[i+1][0], x1=ctrl[i+1][1];
+      if(y>=y0&&y<=y1) return x0+(x1-x0)*(y-y0)/(y1-y0);
+    }
+    return ctrl[ctrl.length-1][1];
+  }
+  var lastX0=214, y, ex, be, x0;
+  for(y=226;y<=296;y++){
+    ex=edgeAt(y); be=bellyEdge(y);
+    if(be>=0) lastX0=be+7;
+    x0=Math.max(212, Math.min(lastX0, Math.floor(ex)-6));
+    g.globalCompositeOperation='destination-out';
+    g.fillRect(X(x0), Y(y), NW-X(x0), Math.max(1,sy));
+    g.globalCompositeOperation='source-over';
+    g.fillStyle='#f9a754';
+    g.fillRect(X(x0-4), Y(y), X(ex+2)-X(x0-4), Math.max(1,sy));
+  }
+  g.strokeStyle='#5c3c20'; g.lineWidth=5*sx; g.lineJoin='round'; g.lineCap='round';
+  g.beginPath();
+  for(var y2=226;y2<=296;y2++){
+    var vals=[], yy2, avg=0, k;
+    for(yy2=Math.max(226,y2-2); yy2<=Math.min(296,y2+2); yy2++) vals.push(edgeAt(yy2));
+    for(k=0;k<vals.length;k++) avg+=vals[k];
+    avg/=vals.length;
+    if(y2===226) g.moveTo(X(avg+1),Y(y2)); else g.lineTo(X(avg+1),Y(y2));
+  }
+  g.stroke();
+  bodyResultCv=cv;
+  return cv;
+}
+function drawBodyResult(x,y,w,h){
+  var im=bodyResultImg();
+  if(im){ ctx.drawImage(im,x,y,w,h); }
+  else{ drawImgCutout(IMG.bodyA,x,y,w,h); }
+}
 function drawCaught(){
   var f=result.fish;
   /* flying fish, first 0.55s */
@@ -1562,8 +1635,8 @@ function drawCaught(){
   if(f.species==='ball'){
     drawCaughtFish(f,W/2,330,1.15);
   } else {
-    /* ドラが魚を両手で抱える姿（版3-3・BJさん）：体の前に魚を重ね、手は魚の体の前側に置く */
-    drawImgCutout(IMG.bodyA,272,214,176,211);
+    /* ドラが魚を両手で抱える姿（版3-3・BJさん）：体の前に魚を重ね、手は魚の体の前側に置く。腕は抱える2本だけ（版3-4：元の挙げた腕は描かない） */
+    drawBodyResult(272,214,176,211);
     var rsc=Math.max(0.85,Math.min(1.8,245/caughtFishWidth(f,1)));
     var rfw=caughtFishWidth(f,rsc);
     drawCaughtFish(f,W/2,360,rsc);
@@ -2190,7 +2263,7 @@ function makeCatchCard(){
   g2.textAlign='center'; g2.textBaseline='middle';
   g2.font='bold 62px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#c25e10';
   g2.fillText('きょうのいちばん',360,138);
-  drawImgCutout(IMG.bodyA,265,246,190,228);
+  drawBodyResult(265,246,190,228);   /* カードでも腕は抱える2本だけ（版3-4） */
   var cardScale=Math.max(0.9,Math.min(2.0,290/caughtFishWidth(f,1)));
   var cw2=caughtFishWidth(f,cardScale);
   drawCaughtFish(f,360,398,cardScale);   /* ドラが両手で抱える位置（版3-3・BJさん） */
