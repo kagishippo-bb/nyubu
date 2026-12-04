@@ -1488,7 +1488,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-4',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-5',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -1540,6 +1540,30 @@ function drawGripPaws(cx,cy,fw,f){
   var py=cy+hh*0.42;
   drawGripPaw(cx-fw*0.19,py,r);
   drawGripPaw(cx+fw*0.19,py,r);
+}
+/* 魚の絵が中心から上へ広がる量（版3-5：結果でドラの顔を隠さないよう、魚の上の縁の位置を知るために使う。drawCaughtFish の描き方に合わせた値） */
+function caughtFishTopHalf(f,w){
+  var sp=f.species;
+  if(sp==='hirame') return w*0.316;   /* 体0.27＋まわりのヒレの帯 */
+  if(sp==='ei') return w*0.328;
+  if(sp==='ika') return w*0.215;
+  if(sp==='tako') return w*0.285;
+  if(sp==='sanma') return w*0.098;
+  var VH={aji:0.30,saba:0.27,iwashi:0.20,haze:0.26,kasago:0.44,buri:0.30,kawahagi:0.52,fugu:0.62,mebaru:0.42,katsuo:0.30};
+  if(VH[sp]) return w*(sp==='kasago'?0.80:0.64)*VH[sp];   /* 背ビレのいちばん高い所（カサゴはトゲ） */
+  return w*0.25;   /* タイ・ぬし（絵の魚） */
+}
+/* 魚の絵が中心から下へ広がる量（版3-5：名前の文字と重ならないよう、文字を下へずらす量を決めるために使う） */
+function caughtFishBotHalf(f,w){
+  var sp=f.species;
+  if(sp==='hirame') return w*0.316;
+  if(sp==='ei') return w*0.328;
+  if(sp==='ika') return w*0.23;
+  if(sp==='tako') return w*0.325;
+  if(sp==='sanma') return w*0.098;
+  var VH={aji:0.30,saba:0.27,iwashi:0.20,haze:0.26,kasago:0.44,buri:0.30,kawahagi:0.52,fugu:0.62,mebaru:0.42,katsuo:0.30};
+  if(VH[sp]) return w*0.56*VH[sp];
+  return w*0.25;   /* タイ・ぬし（絵の魚） */
 }
 /* 結果画面と釣果カード専用：bodyA の「挙げた腕」を消したドラ（版3-4・BJさん）。
    元の絵（380×456）に対して、①挙げた腕を多角形で消し、②肩〜おなかの縁を元の絵の色で塗り直して輪郭を引き直す。
@@ -1616,16 +1640,26 @@ function drawBodyResult(x,y,w,h){
 }
 function drawCaught(){
   var f=result.fish;
+  /* レイアウト（版3-5・BJさん）：どの魚でもドラの顔が全部見えるよう、魚の上の縁がドラのあご（絵のy216相当）より下に来る位置まで魚を下げる。
+     背の高い魚（ヒラメ・エイ等）では、名前などの文字と「もう一回」を要る分だけ下へずらし、パネルも同じだけ伸ばす */
+  var layCy=360, layDy=0, layRsc=1, layRfw=0;
+  if(f.species!=='ball'){
+    layRsc=Math.max(0.85,Math.min(1.8,245/caughtFishWidth(f,1)));
+    layRfw=caughtFishWidth(f,layRsc);
+    var chinY=214+216*(211/456);   /* ドラ（272,214,176,211）のあごの位置 */
+    layCy=Math.max(360,Math.ceil(chinY+6+caughtFishTopHalf(f,layRfw)));
+    layDy=Math.max(0,Math.min(80,Math.round(layCy+caughtFishBotHalf(f,layRfw)+14-446)));
+  }
   /* flying fish, first 0.55s */
   if(result.animT<0.55){
     var t=result.animT/0.55, e=1-(1-t)*(1-t);
     var smallEnd=(f.sizeNorm<0.45&&f.species!=='nushi');
     var hx=lerp(shX,f.species==='ball'?(smallEnd?308:348):356,e);
-    var hy=lerp(shY,f.species==='ball'?(smallEnd?216:252):322,e)-Math.sin(t*Math.PI)*(result.star?150:70);
+    var hy=lerp(shY,f.species==='ball'?(smallEnd?216:252):layCy,e)-Math.sin(t*Math.PI)*(result.star?150:70);
     drawCaughtFish(f,hx,hy,0.5+e*0.7);
     return;
   }
-  panel(70,150,580,600);
+  panel(70,150,580,600+layDy);
   ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.font='bold 46px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   if(f.species==='nushi'){ ctx.fillStyle='#b8860b'; ctx.fillText('ぬしを つった！！',W/2,206); }
@@ -1635,12 +1669,10 @@ function drawCaught(){
   if(f.species==='ball'){
     drawCaughtFish(f,W/2,330,1.15);
   } else {
-    /* ドラが魚を両手で抱える姿（版3-3・BJさん）：体の前に魚を重ね、手は魚の体の前側に置く。腕は抱える2本だけ（版3-4：元の挙げた腕は描かない） */
+    /* ドラが魚を両手で抱える姿（版3-3・BJさん）：体の前に魚を重ね、手は魚の体の前側に置く。腕は抱える2本だけ（版3-4：元の挙げた腕は描かない）。魚の位置は版3-5のレイアウト（顔が隠れない高さ） */
     drawBodyResult(272,214,176,211);
-    var rsc=Math.max(0.85,Math.min(1.8,245/caughtFishWidth(f,1)));
-    var rfw=caughtFishWidth(f,rsc);
-    drawCaughtFish(f,W/2,360,rsc);
-    drawGripPaws(W/2,360,rfw,f);
+    drawCaughtFish(f,W/2,layCy,layRsc);
+    drawGripPaws(W/2,layCy,layRfw,f);
   }
   if(f.species==='ball'){
     ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle=OUT;
@@ -1651,46 +1683,47 @@ function drawCaught(){
     ctx.fillText(tierLabel(f.tier)+'で つれた',W/2,548);
   } else {
     ctx.font='bold 38px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle=OUT;
-    ctx.fillText(NAMES[f.species]+'　'+f.cm+'cm',W/2,446);
+    ctx.fillText(NAMES[f.species]+'　'+f.cm+'cm',W/2,446+layDy);
     ctx.font='bold 28px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a5a2e';
-    ctx.fillText('おもさ '+fmtWeight(f.g),W/2,486);
+    ctx.fillText('おもさ '+fmtWeight(f.g),W/2,486+layDy);
     if(result.isBest){
-      ctx.fillStyle='#e06f1d'; rr(W/2-150,508,300,46,23); ctx.fill();
+      ctx.fillStyle='#e06f1d'; rr(W/2-150,508+layDy,300,46,23); ctx.fill();
       ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
       ctx.fillStyle='#fff'; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.fillText('自己ベスト更新！',W/2,532);
+      ctx.fillText('自己ベスト更新！',W/2,532+layDy);
     } else if(REC[f.species]){
       ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a7a63';
-      ctx.fillText('自己ベスト '+REC[f.species].cm+'cm',W/2,532);
+      ctx.fillText('自己ベスト '+REC[f.species].cm+'cm',W/2,532+layDy);
     }
     ctx.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#c25e10';
-    ctx.fillText(result.praise||'',W/2,580);
+    ctx.fillText(result.praise||'',W/2,580+layDy);
     ctx.font='bold 23px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a7a63';
-    ctx.fillText(tierLabel(f.tier)+'で つれた',W/2,618);
+    ctx.fillText(tierLabel(f.tier)+'で つれた',W/2,618+layDy);
   }
   if(result.isNewZukan){
-    ctx.fillStyle='#b8860b'; rr(W/2-240,760,480,48,24); ctx.fill();
+    ctx.fillStyle='#b8860b'; rr(W/2-240,760+layDy,480,48,24); ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle='#fff'; ctx.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText(result.zukanJustDone?'ずかんが そろいました！！':'あと '+(15-zukanCount())+'種で、ぬしが近づく',W/2,785);
+    ctx.fillText(result.zukanJustDone?'ずかんが そろいました！！':'あと '+(15-zukanCount())+'種で、ぬしが近づく',W/2,785+layDy);
   }
   if(f.species==='nushi'){
-    ctx.fillStyle='#fdf6e0'; rr(W/2-240,760,480,48,24); ctx.fill();
+    ctx.fillStyle='#fdf6e0'; rr(W/2-240,760+layDy,480,48,24); ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle='#8a5a2e'; ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText('サクジの研究ノート（近日）',W/2,785);
-    ctx.fillStyle='#a33327'; rr(W/2-270,820,540,48,24); ctx.fill();
+    ctx.fillText('サクジの研究ノート（近日）',W/2,785+layDy);
+    ctx.fillStyle='#a33327'; rr(W/2-270,820+layDy,540,48,24); ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle='#fff'; ctx.font='bold 23px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText('ギンゾーマグロ一本釣りモード かいきん（近日）',W/2,845);
+    ctx.fillText('ギンゾーマグロ一本釣りモード かいきん（近日）',W/2,845+layDy);
   }
   if(f.species!=='ball'){
+    cardBtn.y=(f.species==='nushi')?Math.max(892,868+layDy+8):892;   /* ぬしの帯が下がった分だけ、カードのボタンも下げる（版3-5） */
     ctx.fillStyle='#fff8e8'; rr(cardBtn.x,cardBtn.y,cardBtn.w,cardBtn.h,34); ctx.fill();
     ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle=OUT; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.fillText('カードにする',W/2,cardBtn.y+36);
   }
-  againBtn.y=648;
+  againBtn.y=648+layDy;
   ctx.fillStyle='#e06f1d'; rr(againBtn.x,againBtn.y,againBtn.w,againBtn.h,40); ctx.fill();
   ctx.lineWidth=5; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.fillStyle='#fff'; ctx.font='bold 35px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
@@ -2266,8 +2299,10 @@ function makeCatchCard(){
   drawBodyResult(265,246,190,228);   /* カードでも腕は抱える2本だけ（版3-4） */
   var cardScale=Math.max(0.9,Math.min(2.0,290/caughtFishWidth(f,1)));
   var cw2=caughtFishWidth(f,cardScale);
-  drawCaughtFish(f,360,398,cardScale);   /* ドラが両手で抱える位置（版3-3・BJさん） */
-  drawGripPaws(360,398,cw2,f);
+  /* カードでも顔が全部見える高さに（版3-5）：あご（246＋216×0.5＝354）より魚の上の縁が下に来る位置 */
+  var cardCy=Math.max(398,Math.ceil(354+6+caughtFishTopHalf(f,cw2)));
+  drawCaughtFish(f,360,cardCy,cardScale);   /* ドラが両手で抱える位置（版3-3・BJさん） */
+  drawGripPaws(360,cardCy,cw2,f);
   g2.font='bold 54px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle=OUT;
   g2.fillText(NAMES[f.species]+'　'+f.cm+'cm',360,600);
   g2.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#8a5a2e';
