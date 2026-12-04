@@ -367,8 +367,17 @@ window.__tanaSend=window.__tanaSend||function(path,title,cb){
   setTimeout(function(){if(!done){done=true;cb&&cb(false)}},10000);
   i.src='https://kagishippo.goatcounter.com/count?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title||'')+'&e=true&s='+(screen.width||0)+'&rnd='+Math.random();
 };
-window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
-  var path='tana-kansou/'+name+'/'+Date.now();
+window.__tanaDev=window.__tanaDev||function(){
+  var u=navigator.userAgent||'';
+  if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';
+  if(/iPhone/.test(u))return 'iPhone';
+  if(/Android/.test(u))return 'Android';
+  if(/Macintosh/.test(u))return 'Mac';
+  if(/Windows/.test(u))return 'Windows';
+  return 'other';
+};
+window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
+  var path='tana-kansou/'+name+'/'+Date.now()+'_'+window.__tanaDev()+(ban?'_v'+ban:'');
   window.__tanaSend(path,text.slice(0,300),function(ok){
     if(ok){msg&&msg('届きました。数分で棚に出ます。')}
     else{
@@ -385,19 +394,19 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
 </script>
 <script>
 (function(){
-  var NAME="にゃんシュート";
+  var NAME="にゃんシュート",BAN="1";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
   var d=new Date(),st=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
-  if(!skip)window.__tanaSend('tana-open/'+NAME+'/'+st,'open');
+  if(!skip)window.__tanaSend('tana-open/'+NAME+'/'+st+'_'+window.__tanaDev()+(BAN?'_v'+BAN:''),'open');
 })();
 </script>
 
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 1</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -408,14 +417,14 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
 </div>
 <script>
 (function(){
-  var NAME="にゃんシュート";
+  var NAME="にゃんシュート",BAN="1";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
   $('tana-k-send').onclick=function(e){
     e.stopPropagation();var t=$('tana-k-text').value.trim();if(!t)return;
     $('tana-k-text').value='';$('tana-k-msg').textContent='送っています…';
-    window.__tanaKansou(NAME,t,function(m){$('tana-k-msg').textContent=m});
+    window.__tanaKansou(NAME,t,function(m){$('tana-k-msg').textContent=m},BAN);
   };
   ['touchstart','touchend','mousedown','keydown'].forEach(function(ev){$('tana-kansou').addEventListener(ev,function(e){e.stopPropagation()})});
 })();

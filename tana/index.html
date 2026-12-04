@@ -23,6 +23,7 @@ main{max-width:1100px;margin:auto;padding:8px 16px 40px;display:grid;grid-templa
 h2{font-size:19px;margin:6px 0 4px} h2 a{color:inherit;text-decoration:none}
 .miru{color:var(--or)}
 .open{margin-top:8px;font-size:13px} .open.none{color:var(--sub)}
+.vers{margin-top:6px;font-size:13px} .vers a{margin-right:10px} .kb{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:0 5px;margin-right:6px}
 .kansou{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
 .kansou li{background:#fff4e4;border-radius:10px;padding:6px 10px;margin-top:4px}
 .kansou time{display:block;font-size:11px;color:var(--sub)}
@@ -45,8 +46,17 @@ window.__tanaSend=window.__tanaSend||function(path,title,cb){
   setTimeout(function(){if(!done){done=true;cb&&cb(false)}},10000);
   i.src='https://kagishippo.goatcounter.com/count?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title||'')+'&e=true&s='+(screen.width||0)+'&rnd='+Math.random();
 };
-window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
-  var path='tana-kansou/'+name+'/'+Date.now();
+window.__tanaDev=window.__tanaDev||function(){
+  var u=navigator.userAgent||'';
+  if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';
+  if(/iPhone/.test(u))return 'iPhone';
+  if(/Android/.test(u))return 'Android';
+  if(/Macintosh/.test(u))return 'Mac';
+  if(/Windows/.test(u))return 'Windows';
+  return 'other';
+};
+window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
+  var path='tana-kansou/'+name+'/'+Date.now()+'_'+window.__tanaDev()+(ban?'_v'+ban:'');
   window.__tanaSend(path,text.slice(0,300),function(ok){
     if(ok){msg&&msg('届きました。数分で棚に出ます。')}
     else{
@@ -69,51 +79,51 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg){
     </details><ul class="kansou"><li><time>12/2 7:18</time>タダシは頑張り屋さん</li></ul></section></header>
 <main>
 <article class="card">
+  <a class="th" href="%E3%81%8B%E3%81%8E%E3%81%97%E3%81%A3%E3%81%BD%E9%87%A3%E3%82%8A%E3%82%B2%E3%83%BC%E3%83%A0/"><div class="nothumb">🐾</div></a>
+  <div class="body">
+    <div class="top"><span class="b b-0">遊べる</span><span class="ban">版 3-5</span><time>載った 12/5 6:59</time></div>
+    <h2><a href="%E3%81%8B%E3%81%8E%E3%81%97%E3%81%A3%E3%81%BD%E9%87%A3%E3%82%8A%E3%82%B2%E3%83%BC%E3%83%A0/">かぎしっぽ釣り①（竿とルアー・ドラ1匹）</a></h2>
+    <p class="miru">見てほしい所：初めての人が説明なしで遊べる形への仕上げ（タイトルに目的の1行「さかなを つって、ずかんを うめよう」・遊び方の言葉を分かりやすく）／食いついた瞬間のドラの顔は、版3-0と同じく最初からふんばる顔（版3-1で足した嬉しい顔はBJさんの判定で外した）／釣れた結果の画面と釣果カードで、ドラが魚を両手で抱える姿（体の前に魚を重ね、手は魚の両端ではなく体の前側＝おなか側に重ねる形。版3-2の「両端に手を置く」形は、腕が魚の端からはみ出して見えたためBJさんの判定で変更）／結果の画面とカードでは、元のポーズの挙げた腕を描かない形にした（抱える両手と合わせて腕が3本に見えたため・版3-4。腕は抱える2本だけ）／どの魚でもドラの顔が全部見える形にした（平たい魚を持つと魚が顔を隠していたため、魚の上の縁がドラのあごより下に来るよう魚の位置を下げ、背の高い魚では名前などの文字も要る分だけ下へずらした・版3-5）／カードを作ると「作りました」の知らせと、保存できていない時の案内（スクリーンショット）が出ること／ぬしの持ち帰り場面が終わると結果の画面に戻り、カードを作り直せること／遊びの手ざわりと数は版2-7のまま</p><div class="open">👀 BJ さんが開いた：12/4 21:05（3回）</div>
+    <details class="kf"><summary>📝 感想を書く</summary>
+      <textarea maxlength="300" rows="3"></textarea>
+      <button data-name="&quot;かぎしっぽ釣りゲーム&quot;" data-ban="3-5">送る</button><span class="msg"></span>
+    </details>
+  </div>
+</article>
+<article class="card">
   <a class="th" href="%E3%81%AB%E3%82%83%E3%82%93%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%88/"><div class="nothumb">🐾</div></a>
   <div class="body">
-    <div class="top"><span class="b b-0">遊べる</span><span class="ban">版 1</span><time>載った 12/5 6:51</time></div>
+    <div class="top"><span class="b b-0">遊べる</span><span class="ban">版 1</span><time>載った 12/5 6:59</time></div>
     <h2><a href="%E3%81%AB%E3%82%83%E3%82%93%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%88/">にゃんシュート</a></h2>
     <p>指で引っぱって離すと猫が飛ぶ、60秒のシュートゲームの試作です。リングに入れて点を競います。金色のカギしっぽドラは500点です。</p><p class="miru">見てほしい所：引っぱって離す気持ちよさと、リングに入ったときの手ざわり。</p><div class="open none">👀 まだ開いていません</div>
     <details class="kf"><summary>📝 感想を書く</summary>
       <textarea maxlength="300" rows="3"></textarea>
-      <button data-name="&quot;にゃんシュート&quot;">送る</button><span class="msg"></span>
+      <button data-name="&quot;にゃんシュート&quot;" data-ban="1">送る</button><span class="msg"></span>
     </details>
   </div>
 </article>
 <article class="card">
   <a class="th" href="%E3%81%AD%E3%81%93%E3%81%A0%E3%82%93%E3%81%94/"><div class="nothumb">🐾</div></a>
   <div class="body">
-    <div class="top"><span class="b b-0">遊べる</span><span class="ban">版 1</span><time>載った 12/5 6:51</time></div>
+    <div class="top"><span class="b b-0">遊べる</span><span class="ban">版 1</span><time>載った 12/5 6:59</time></div>
     <h2><a href="%E3%81%AD%E3%81%93%E3%81%A0%E3%82%93%E3%81%94/">ねこだんご</a></h2>
     <p>指を動かして離すと猫が落ち、同じ猫どうしがくっつくと大きくなる、合体パズルの試作です。タマ→ドラ→ミケ→タダシ→ツムジ→ギンゾー監督→大だんご、と育ちます。</p><p class="miru">見てほしい所：くっついて大きくなる気持ちよさと、せまい所へむにゅっと入りこむ動き。</p><div class="open none">👀 まだ開いていません</div>
     <details class="kf"><summary>📝 感想を書く</summary>
       <textarea maxlength="300" rows="3"></textarea>
-      <button data-name="&quot;ねこだんご&quot;">送る</button><span class="msg"></span>
-    </details>
-  </div>
-</article>
-<article class="card">
-  <a class="th" href="%E3%81%8B%E3%81%8E%E3%81%97%E3%81%A3%E3%81%BD%E9%87%A3%E3%82%8A%E3%82%B2%E3%83%BC%E3%83%A0/"><div class="nothumb">🐾</div></a>
-  <div class="body">
-    <div class="top"><span class="b b-0">遊べる</span><span class="ban">版 3-5</span><time>載った 12/4 14:42</time></div>
-    <h2><a href="%E3%81%8B%E3%81%8E%E3%81%97%E3%81%A3%E3%81%BD%E9%87%A3%E3%82%8A%E3%82%B2%E3%83%BC%E3%83%A0/">かぎしっぽ釣り①（竿とルアー・ドラ1匹）</a></h2>
-    <p class="miru">見てほしい所：初めての人が説明なしで遊べる形への仕上げ（タイトルに目的の1行「さかなを つって、ずかんを うめよう」・遊び方の言葉を分かりやすく）／食いついた瞬間のドラの顔は、版3-0と同じく最初からふんばる顔（版3-1で足した嬉しい顔はBJさんの判定で外した）／釣れた結果の画面と釣果カードで、ドラが魚を両手で抱える姿（体の前に魚を重ね、手は魚の両端ではなく体の前側＝おなか側に重ねる形。版3-2の「両端に手を置く」形は、腕が魚の端からはみ出して見えたためBJさんの判定で変更）／結果の画面とカードでは、元のポーズの挙げた腕を描かない形にした（抱える両手と合わせて腕が3本に見えたため・版3-4。腕は抱える2本だけ）／どの魚でもドラの顔が全部見える形にした（平たい魚を持つと魚が顔を隠していたため、魚の上の縁がドラのあごより下に来るよう魚の位置を下げ、背の高い魚では名前などの文字も要る分だけ下へずらした・版3-5）／カードを作ると「作りました」の知らせと、保存できていない時の案内（スクリーンショット）が出ること／ぬしの持ち帰り場面が終わると結果の画面に戻り、カードを作り直せること／遊びの手ざわりと数は版2-7のまま</p><div class="open">👀 BJ さんが開いた：12/4 21:05（3回）</div>
-    <details class="kf"><summary>📝 感想を書く</summary>
-      <textarea maxlength="300" rows="3"></textarea>
-      <button data-name="&quot;かぎしっぽ釣りゲーム&quot;">送る</button><span class="msg"></span>
+      <button data-name="&quot;ねこだんご&quot;" data-ban="1">送る</button><span class="msg"></span>
     </details>
   </div>
 </article>
 
 </main>
-<footer>棚の更新：12/5 6:51（3分ごと）</footer>
+<footer>棚の更新：12/5 6:59（3分ごと）</footer>
 <script>
 document.querySelectorAll('.kf button').forEach(function(b){
   b.onclick=function(){
     var box=b.parentNode, t=box.querySelector('textarea').value.trim(); if(!t)return;
     var name=JSON.parse(b.getAttribute('data-name'));
     box.querySelector('textarea').value='';box.querySelector('.msg').textContent='送っています…';
-    window.__tanaKansou(name,t,function(m){box.querySelector('.msg').textContent=m});
+    window.__tanaKansou(name,t,function(m){box.querySelector('.msg').textContent=m},b.getAttribute('data-ban'));
   };
 });
 </script>
