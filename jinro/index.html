@@ -387,6 +387,12 @@
           '<div class="face front"><div class="band"></div><div class="role-name">' + esc(role || "") + '</div>' + hintHtml + '<div class="band b2"></div></div>' +
           "</div></div>";
       }
+      /* 12/5 夜：中央のカードは、えらんだ時に初めて名前を入れる（前は伏せたままでも画面の字に名前が入っていた） */
+      function fillCard(el, role) {
+        el.setAttribute("data-role", role);
+        var n = el.querySelector(".role-name");
+        if (n) n.textContent = role;
+      }
       function copyText(text, btn) {
         function done() {
           if (!btn) return;
@@ -572,12 +578,13 @@
                 (function (idx) {
                   var slot = document.createElement("div");
                   slot.className = "card-slot";
-                  slot.innerHTML = cardHTML(cards[4 + idx], "mini") + '<div class="card-label">中央</div>';
+                  slot.innerHTML = cardHTML("", "mini") + '<div class="card-label">中央</div>';
                   var cardEl = slot.querySelector(".card3d");
                   cardEl.classList.add("clickable");
                   cardEl.addEventListener("click", function () {
                     if (picked) return;
                     picked = true;
+                    fillCard(cardEl, cards[4 + idx]);
                     cardEl.classList.add("is-flipped");
                     var all = row.querySelectorAll(".card3d");
                     for (var k = 0; k < all.length; k++) if (all[k] !== cardEl) all[k].classList.add("dimmed");
@@ -637,11 +644,12 @@
                 (function (idx) {
                   var slot = document.createElement("div");
                   slot.className = "card-slot";
-                  slot.innerHTML = cardHTML(cards[4 + idx], "mini") + '<div class="card-label">中央</div>';
+                  slot.innerHTML = cardHTML("", "mini") + '<div class="card-label">中央</div>';
                   var cardEl = slot.querySelector(".card3d");
                   cardEl.classList.add("clickable");
                   cardEl.addEventListener("click", function () {
                     if (locked || cardEl.classList.contains("is-flipped")) return;
+                    fillCard(cardEl, cards[4 + idx]);
                     cardEl.classList.add("is-flipped");
                     seen.push(cards[4 + idx]);
                     if (seen.length >= 2) {
