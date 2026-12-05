@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ねこねこワンナイト人狼｜4人で遊べる・コードでつなぐ人狼ゲーム</title>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0; color: #3a3238;
+    font-family: -apple-system, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #fff3d6;
+    background-image: radial-gradient(#ffd98a 12%, transparent 13%), radial-gradient(#ffd98a 12%, transparent 13%);
+    background-size: 56px 56px; background-position: 0 0, 28px 28px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 40px; }
+  h1 { font-size: 30px; text-align: center; margin: 10px 0 2px; color: #e2543e; letter-spacing: 1px; }
+  .subtitle { text-align: center; font-size: 15px; color: #8a6d3b; margin: 0 0 14px; font-weight: bold; }
+  .card { background: #fff; border-radius: 24px; padding: 20px 18px; margin-bottom: 16px; box-shadow: 0 4px 0 rgba(190,140,40,.18); }
+  .card h2 { font-size: 22px; margin: 0 0 10px; text-align: center; }
+  .card p { font-size: 16px; line-height: 1.7; margin: 8px 0; }
+  .center { text-align: center; }
+  .small { font-size: 13px; color: #877; line-height: 1.6; }
+  .steps { text-align: center; margin: 6px 0 14px; }
+  .step { display: inline-block; padding: 6px 11px; border-radius: 999px; background: #fff; margin: 2px 1px; font-size: 13px; font-weight: bold; color: #b09a7a; box-shadow: 0 2px 0 rgba(190,140,40,.15); }
+  .step.on { background: #ff7bac; color: #fff; }
+  .btn { display: block; width: 100%; box-sizing: border-box; border: none; border-radius: 999px; padding: 17px 14px; font-size: 20px; font-weight: bold; margin: 12px 0; cursor: pointer; background: #ffe1ec; color: #7a3b52; font-family: inherit; }
+  .btn-main { background: #ff7bac; color: #fff; box-shadow: 0 5px 0 #d14e7e; }
+  .btn-blue { background: #6ec6ff; color: #fff; box-shadow: 0 5px 0 #3f97d6; }
+  .btn-green { background: #7ed957; color: #fff; box-shadow: 0 5px 0 #4da82e; }
+  .btn-gray { background: #eee; color: #666; box-shadow: 0 5px 0 #ccc; }
+  .btn:disabled { opacity: .35; box-shadow: none; }
+  .btn:active { transform: translateY(3px); box-shadow: none; }
+  .codebox { display: block; width: 100%; box-sizing: border-box; font-size: 32px; text-align: center; letter-spacing: 3px; padding: 14px 6px; border: 3px dashed #ffb3cd; border-radius: 16px; background: #fff9f0; font-weight: bold; color: #c2437a; font-family: inherit; }
+  .codein { display: block; width: 100%; box-sizing: border-box; font-size: 24px; text-align: center; letter-spacing: 2px; padding: 14px 6px; border: 3px solid #ffd98a; border-radius: 16px; background: #fff; font-weight: bold; font-family: inherit; text-transform: uppercase; }
+  .err { color: #d33; font-weight: bold; font-size: 15px; text-align: center; min-height: 20px; margin: 6px 0; }
+  .ok-msg { color: #2e9e4f; font-weight: bold; text-align: center; font-size: 16px; min-height: 20px; }
+  .roleimg { width: 190px; height: 190px; border-radius: 28px; display: block; margin: 8px auto; }
+  .roleimg-s { width: 74px; height: 74px; border-radius: 16px; vertical-align: middle; }
+  .rolename { font-size: 30px; font-weight: bold; text-align: center; margin: 4px 0; }
+  .facedown { width: 190px; height: 190px; border-radius: 28px; margin: 8px auto; background: #ffb3cd; background-image: radial-gradient(#fff 14%, transparent 15%), radial-gradient(#fff 14%, transparent 15%); background-size: 34px 34px; background-position: 0 0, 17px 17px; display: block; border: 4px dashed #ff7bac; cursor: pointer; }
+  .facedown span { display: block; text-align: center; font-size: 64px; padding-top: 52px; }
+  .pbtn { font-size: 21px; text-align: left; padding-left: 22px; }
+  .guide { display: table; width: 100%; margin: 6px 0; }
+  .guide-row { display: table-row; }
+  .guide-img { display: table-cell; width: 84px; vertical-align: middle; padding: 6px 0; }
+  .guide-txt { display: table-cell; vertical-align: middle; padding: 6px 0 6px 10px; font-size: 15px; line-height: 1.6; }
+  .guide-txt b { font-size: 17px; }
+  .prow { border-top: 2px dotted #f0d9a0; padding: 10px 2px; font-size: 17px; }
+  .prow:first-child { border-top: none; }
+  .badge { display: inline-block; background: #e2543e; color: #fff; font-weight: bold; font-size: 13px; border-radius: 999px; padding: 3px 10px; margin-left: 6px; vertical-align: middle; }
+  .badge-safe { background: #bbb; }
+  .winner { font-size: 27px; font-weight: bold; text-align: center; padding: 16px 8px; border-radius: 20px; margin-bottom: 12px; color: #fff; }
+  .win-village { background: #7ed957; }
+  .win-wolf { background: #46586e; }
+  .hidden { display: none; }
+  .note { background: #fff9ec; border: 2px solid #ffd98a; border-radius: 16px; padding: 10px 14px; font-size: 15px; line-height: 1.7; margin: 10px 0; }
+  ol.howto { font-size: 16px; line-height: 1.8; padding-left: 22px; margin: 6px 0; }
+</style>
+
+<!-- 試作の棚（ドラが足した物：noindex・開いた印・感想） -->
+<meta name="robots" content="noindex,nofollow">
+
+<script>
+window.__tanaSend=window.__tanaSend||function(path,title,cb){
+  var i=new Image(),done=false;
+  i.onload=function(){if(!done){done=true;cb&&cb(true)}};
+  i.onerror=function(){if(!done){done=true;cb&&cb(false)}};
+  setTimeout(function(){if(!done){done=true;cb&&cb(false)}},10000);
+  i.src='https://kagishippo.goatcounter.com/count?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title||'')+'&e=true&s='+(screen.width||0)+'&rnd='+Math.random();
+};
+window.__tanaDev=window.__tanaDev||function(){
+  var u=navigator.userAgent||'';
+  if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';
+  if(/iPhone/.test(u))return 'iPhone';
+  if(/Android/.test(u))return 'Android';
+  if(/Macintosh/.test(u))return 'Mac';
+  if(/Windows/.test(u))return 'Windows';
+  return 'other';
+};
+window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
+  var path='tana-kansou/'+name+'/'+Date.now()+'_'+window.__tanaDev()+(ban?'_v'+ban:'');
+  window.__tanaSend(path,text.slice(0,300),function(ok){
+    if(ok){msg&&msg('届きました。数分で棚に出ます。')}
+    else{
+      var q=JSON.parse(localStorage.getItem('tana_machi')||'[]');q.push([path,text.slice(0,300)]);localStorage.setItem('tana_machi',JSON.stringify(q));
+      msg&&msg('届きませんでした（電波か広告よけ）。次に開いたとき、自動で送りなおします。');
+    }
+  });
+};
+(function(){
+  var q=JSON.parse(localStorage.getItem('tana_machi')||'[]');if(!q.length)return;
+  localStorage.setItem('tana_machi','[]');
+  q.forEach(function(x){window.__tanaSend(x[0],x[1],function(ok){if(!ok){var r=JSON.parse(localStorage.getItem('tana_machi')||'[]');r.push(x);localStorage.setItem('tana_machi',JSON.stringify(r))}})});
+})();
+</script>
+<script>
+(function(){
+  var NAME="ねこねこワンナイト人狼（ポップ版）",BAN="1";
+  var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
+  if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
+  function pad(n){return(n<10?'0':'')+n}
+  var d=new Date(),st=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+  if(!skip)window.__tanaSend('tana-open/'+NAME+'/'+st+'_'+window.__tanaDev()+(BAN?'_v'+BAN:''),'open');
+})();
+</script>
+
+<div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
+  <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
+  <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 1</div>
+    <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
+      <button id="tana-k-close" style="border:0;border-radius:8px;padding:8px;background:#ddd">とじる</button>
+    </div>
+    <div id="tana-k-msg" style="margin-top:4px;color:#5a3e2b"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var NAME="ねこねこワンナイト人狼（ポップ版）",BAN="1";
+  var $=function(i){return document.getElementById(i)};
+  $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
+  $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
+  $('tana-k-send').onclick=function(e){
+    e.stopPropagation();var t=$('tana-k-text').value.trim();if(!t)return;
+    $('tana-k-text').value='';$('tana-k-msg').textContent='送っています…';
+    window.__tanaKansou(NAME,t,function(m){$('tana-k-msg').textContent=m},BAN);
+  };
+  ['touchstart','touchend','mousedown','keydown'].forEach(function(ev){$('tana-kansou').addEventListener(ev,function(e){e.stopPropagation()})});
+})();
+</script>
+
+</head>
+<body>
+<div class="wrap">
+
+  <h1>🐾 ねこねこワンナイト人狼 🐾</h1>
+  <p class="subtitle">4人で遊ぶ、1ゲーム約10分の人狼ゲーム<br>チャットに「コード」を貼り合って遊びます</p>
+
+  <div class="steps" id="stepbar">
+    <span class="step" id="step1">① カードを配る</span>
+    <span class="step" id="step2">② 夜</span>
+    <span class="step" id="step3">③ 投票</span>
+    <span class="step" id="step4">④ 結果</span>
+  </div>
+
+  <!-- ===== トップ ===== -->
+  <div class="screen" id="scr-top">
+    <div class="card">
+      <button class="btn btn-main" onclick="startDeal()">🎲 ゲームをはじめる（カードを配る人）</button>
+      <button class="btn btn-blue" onclick="goCodeIn('night')">🌙 夜の行動をする（コードを持っている人）</button>
+      <button class="btn btn-green" onclick="goCodeIn('vote')">🗳 投票する（話し合いが終わった人）</button>
+      <button class="btn" onclick="showTally()">🏆 結果を集計する（投票コードが4つ集まったら）</button>
+      <p class="small center">はじめての方は、下の「遊び方」を先に読んでください。</p>
+    </div>
+
+    <div class="card">
+      <h2>📖 遊び方</h2>
+      <ol class="howto">
+        <li>配る人が「ゲームをはじめる」を押すと、<b>夜コード</b>が出ます。チャットに貼ってください。</li>
+        <li>全員が、そのコードを入力して自分の役を見て、<b>夜の行動</b>をします。行動が終わると新しいコードが出るので、チャットに貼ってください。次の人は<b>一番新しいコード</b>を使ってください。</li>
+        <li>全員の夜の行動が終わったら、画面の外で<b>話し合い</b>（3分くらいが目安）。</li>
+        <li>全員がこのページで<b>投票</b>して、<b>投票コード</b>をチャットに貼ります。</li>
+        <li>だれか1人が、4人分の投票コードを集計すると<b>結果</b>が出ます。</li>
+      </ol>
+      <div class="note">プレイヤー番号（1〜4）は、遊ぶ前にチャットで決めておいてください（例：1＝ドラ、2＝タマ、3＝タダシ、4＝BJ）。<br>カードは全部で6枚。人狼2枚・占い師1枚・怪盗1枚・村人2枚を、4人に1枚ずつ配り、残り2枚は中央に伏せて置きます。</div>
+      <p><b>勝ち負け：</b>人狼を1人でも処刑できれば<b>村人チームの勝ち</b>。人狼がだれも処刑されなければ<b>人狼チームの勝ち</b>です。人狼が2枚とも中央にあったときは、だれも処刑されなければ村人チームの勝ち、村人を処刑してしまうと人狼チームの勝ちです。</p>
+    </div>
+
+    <div class="card">
+      <h2>🎭 役の紹介</h2>
+      <div class="guide">
+        <div class="guide-row"><div class="guide-img"><img class="roleimg-s" src="img/wolf.jpg" alt="人狼"></div><div class="guide-txt"><b>人狼（2枚）</b><br>村人のふりをして、処刑を逃れましょう。夜に、もう1人の人狼がだれか分かります。</div></div>
+        <div class="guide-row"><div class="guide-img"><img class="roleimg-s" src="img/seer.jpg" alt="占い師"></div><div class="guide-txt"><b>占い師（1枚）</b><br>夜に、だれか1人のカードか、中央のカード2枚を、こっそり見ることができます。</div></div>
+        <div class="guide-row"><div class="guide-img"><img class="roleimg-s" src="img/robber.jpg" alt="怪盗"></div><div class="guide-txt"><b>怪盗（1枚）</b><br>夜に、だれか1人のカードと自分のカードを交換できます。最後に持っていたカードが、自分の役になります。</div></div>
+        <div class="guide-row"><div class="guide-img"><img class="roleimg-s" src="img/villager.jpg" alt="村人"></div><div class="guide-txt"><b>村人（2枚）</b><br>特別な力はありません。話し合いと推理で人狼を見つけましょう。</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 配布 ===== -->
+  <div class="screen hidden" id="scr-deal">
+    <div class="card">
+      <h2>🎲 カードを配りました！</h2>
+      <p>これが<b>夜コード</b>です。チャットに貼って、全員に知らせてください。</p>
+      <input class="codebox" id="dealCode" readonly value="">
+      <button class="btn btn-main" onclick="copyFrom('dealCode', this)">📋 コードをコピーする</button>
+      <p class="ok-msg" id="dealCopied"></p>
+      <p>全員がこのコードを使って、自分の役を見て夜の行動をします。配った人も忘れずに、自分の夜の行動をしてください。</p>
+      <button class="btn btn-blue" onclick="dealToNight()">🌙 自分の夜の行動へ進む</button>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== コード入力 ===== -->
+  <div class="screen hidden" id="scr-codein">
+    <div class="card">
+      <h2 id="codeinTitle">コードを入力してください</h2>
+      <p id="codeinDesc"></p>
+      <input class="codein" id="codeInput" placeholder="例：NXXXXXX" autocomplete="off" autocapitalize="characters">
+      <p class="err" id="codeinErr"></p>
+      <button class="btn btn-main" onclick="loadCode()">読みこむ</button>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== だれ？ ===== -->
+  <div class="screen hidden" id="scr-whoami">
+    <div class="card">
+      <h2>🐱 あなたはだれですか？</h2>
+      <p class="center">自分のプレイヤー番号を選んでください。</p>
+      <div id="whoButtons"></div>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== 役を見る ===== -->
+  <div class="screen hidden" id="scr-role">
+    <div class="card">
+      <h2>🤫 あなたの役は…</h2>
+      <p class="center">まわりの人に見せないでください。<br>準備ができたら、カードをタップ！</p>
+      <div class="facedown" id="faceDown" onclick="revealRole()"><span>🐾</span></div>
+      <div class="hidden" id="roleReveal">
+        <img class="roleimg" id="roleImg" src="" alt="あなたの役">
+        <p class="rolename" id="roleName"></p>
+        <p class="center" id="roleDesc"></p>
+      </div>
+      <button class="btn btn-main hidden" id="toNightBtn" onclick="renderNight()">🌙 夜の行動へ進む</button>
+    </div>
+  </div>
+
+  <!-- ===== 夜の行動 ===== -->
+  <div class="screen hidden" id="scr-night">
+    <div class="card">
+      <h2>🌙 夜の行動</h2>
+      <p class="center small">行動の順番の目安：人狼 → 占い師 → 怪盗 → 村人</p>
+      <div id="nightBody"></div>
+      <button class="btn btn-main" id="finishNightBtn" onclick="finishNight()">✅ 行動をおわる（コードを受け取る）</button>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== 夜コード出力 ===== -->
+  <div class="screen hidden" id="scr-codeout">
+    <div class="card">
+      <h2>📩 新しい夜コードです</h2>
+      <p id="codeoutMsg"></p>
+      <input class="codebox" id="outCode" readonly value="">
+      <button class="btn btn-main" onclick="copyFrom('outCode', this)">📋 コードをコピーする</button>
+      <p class="ok-msg" id="outCopied"></p>
+      <p>このコードをチャットに貼ってください。次の人は、このコードを使って夜の行動をします。</p>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== 投票 ===== -->
+  <div class="screen hidden" id="scr-vote">
+    <div class="card">
+      <h2>🗳 投票しましょう</h2>
+      <p class="center">人狼だと思う人を1人選んでください。<br>（自分には投票できません）</p>
+      <div id="voteButtons"></div>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== 投票コード出力 ===== -->
+  <div class="screen hidden" id="scr-voteout">
+    <div class="card">
+      <h2>📩 あなたの投票コードです</h2>
+      <p>このコードをチャットに貼ってください。4人分が集まったら、だれか1人が集計してください。</p>
+      <input class="codebox" id="voteCode" readonly value="">
+      <button class="btn btn-main" onclick="copyFrom('voteCode', this)">📋 コードをコピーする</button>
+      <p class="ok-msg" id="voteCopied"></p>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== 集計 ===== -->
+  <div class="screen hidden" id="scr-tally">
+    <div class="card">
+      <h2>🏆 結果を集計します</h2>
+      <p>チャットに集まった<b>投票コード4つ</b>を、1つずつ貼ってください（順番はどれでも大丈夫です）。</p>
+      <input class="codein" id="tally0" placeholder="投票コード 1" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tally1" placeholder="投票コード 2" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tally2" placeholder="投票コード 3" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tally3" placeholder="投票コード 4" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <p class="err" id="tallyErr"></p>
+      <button class="btn btn-main" onclick="doTally()">🏆 結果を見る！</button>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== 結果 ===== -->
+  <div class="screen hidden" id="scr-result">
+    <div class="card">
+      <div class="winner" id="winnerBanner"></div>
+      <p class="center" id="resultReason"></p>
+      <h2>みんなのカード</h2>
+      <div id="resultPlayers"></div>
+      <h2 style="margin-top:18px;">中央のカード</h2>
+      <div id="resultCenter" class="center"></div>
+      <h2 style="margin-top:18px;">投票の内訳</h2>
+      <p class="center" id="resultVotes"></p>
+      <button class="btn btn-main" onclick="goTop()">🐾 もう一度あそぶ</button>
+    </div>
+  </div>
+
+  <p class="small center">ねこねこワンナイト人狼｜4人＋中央2枚・人狼2／占い師1／怪盗1／村人2</p>
+</div>
+
+<script type="text/javascript">
+/* ===== ゲームのしくみ =====
+   カードは6枚：プレイヤー1〜4（0〜3番）と中央2枚（4・5番）。
+   役は数字で表す：0=人狼 1=占い師 2=怪盗 3=村人。
+   コードは数字だけを符号化したもので、役の名前は含まれません。
+   伏せた中央カードの役は、このページのどこにも表示しません
+   （占い師が自分の行動で見たときと、最後の結果画面だけ例外）。 */
+var ROLE_WOLF = 0, ROLE_SEER = 1, ROLE_ROBBER = 2, ROLE_VILLAGER = 3;
+var ROLES = [
+  { name: '人狼',   img: 'img/wolf.jpg',     desc: '村人のふりをして、処刑を逃れましょう。夜のあいだに、もう1人の人狼がだれか分かります。' },
+  { name: '占い師', img: 'img/seer.jpg',     desc: 'だれか1人のカードか、中央のカード2枚を、こっそり見ることができます。' },
+  { name: '怪盗',   img: 'img/robber.jpg',   desc: 'だれか1人のカードと、自分のカードを交換できます。最後に持っていたカードが、自分の役になります。' },
+  { name: '村人',   img: 'img/villager.jpg', desc: '特別な力はありません。話し合いと推理で人狼を見つけましょう。' }
+];
+var PLAYER_NAMES = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4'];
+var PLAYER_EMOJI = ['🐱', '🐈', '😺', '😸'];
+
+function shuffleCards() {
+  var deck = [0, 0, 1, 2, 3, 3], i, j, t;
+  for (i = deck.length - 1; i > 0; i--) {
+    j = Math.floor(Math.random() * (i + 1));
+    t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+  }
+  return deck;
+}
+function cardsToNum(c) { var v = 0, i; for (i = 0; i < 6; i++) { v = v * 4 + c[i]; } return v; }
+function numToCards(v) { var c = [0,0,0,0,0,0], i; for (i = 5; i >= 0; i--) { c[i] = v % 4; v = Math.floor(v / 4); } return c; }
+function validCards(c) {
+  var n = [0,0,0,0], i;
+  for (i = 0; i < 6; i++) { if (c[i] < 0 || c[i] > 3) return false; n[c[i]]++; }
+  return n[0] === 2 && n[1] === 1 && n[2] === 1 && n[3] === 2;
+}
+function cleanCode(s) { if (!s) return ''; return ('' + s).replace(/[\s\-_]/g, '').toUpperCase(); }
+
+/* 夜コード：配られたカード＋今のカード＋行動ずみの印（4人分）を1つの数字にして36進数で表す */
+function encodeNight(st) {
+  var v = cardsToNum(st.dealt);
+  v = v * 4096 + cardsToNum(st.cur);
+  v = v * 16 + st.done;
+  return 'N' + v.toString(36).toUpperCase();
+}
+function decodeNight(code) {
+  code = cleanCode(code);
+  if (code.charAt(0) !== 'N' || code.length < 2) return null;
+  var v = parseInt(code.substring(1), 36);
+  if (isNaN(v) || v < 0) return null;
+  var done = v % 16; v = Math.floor(v / 16);
+  var cur = numToCards(v % 4096); v = Math.floor(v / 4096);
+  if (v >= 4096) return null;
+  var dealt = numToCards(v);
+  if (!validCards(dealt) || !validCards(cur)) return null;
+  return { dealt: dealt, cur: cur, done: done };
+}
+/* 投票コード：今のカード＋投票した人＋投票された人を符号化 */
+function encodeVote(curCards, voter, target) {
+  var v = cardsToNum(curCards);
+  v = v * 4 + voter; v = v * 4 + target;
+  return 'V' + v.toString(36).toUpperCase();
+}
+function decodeVote(code) {
+  code = cleanCode(code);
+  if (code.charAt(0) !== 'V' || code.length < 2) return null;
+  var v = parseInt(code.substring(1), 36);
+  if (isNaN(v) || v < 0) return null;
+  var target = v % 4; v = Math.floor(v / 4);
+  var voter = v % 4; v = Math.floor(v / 4);
+  if (v >= 4096) return null;
+  var cur = numToCards(v);
+  if (!validCards(cur)) return null;
+  if (voter === target) return null;
+  return { cur: cur, voter: voter, target: target };
+}
+/* 勝敗の判定：votes[投票した人] = 投票された人 */
+function judge(cur, votes) {
+  var counts = [0,0,0,0], i, max = 0;
+  for (i = 0; i < 4; i++) { counts[votes[i]]++; }
+  for (i = 0; i < 4; i++) { if (counts[i] > max) max = counts[i]; }
+  var allSame = (counts[0] === counts[1] && counts[1] === counts[2] && counts[2] === counts[3]);
+  var executed = [];
+  if (!allSame) { for (i = 0; i < 4; i++) { if (counts[i] === max) executed.push(i); } }
+  var wolfInPlay = false, wolfExecuted = false;
+  for (i = 0; i < 4; i++) { if (cur[i] === ROLE_WOLF) wolfInPlay = true; }
+  for (i = 0; i < executed.length; i++) { if (cur[executed[i]] === ROLE_WOLF) wolfExecuted = true; }
+  var villageWin;
+  if (wolfExecuted) villageWin = true;
+  else if (executed.length > 0) villageWin = false;
+  else villageWin = !wolfInPlay;
+  return { counts: counts, executed: executed, villageWin: villageWin, wolfInPlay: wolfInPlay };
+}
+
+/* ===== 画面の動き ===== */
+var S = null;        /* 今の夜の状態 {dealt, cur, done} */
+var ME = -1;         /* 自分のプレイヤー番号 */
+var MODE = 'night';  /* コード入力の目的：'night' か 'vote' */
+
+function el(id) { return document.getElementById(id); }
+function show(phase, id) {
+  var screens = document.getElementsByClassName('screen'), i;
+  for (i = 0; i < screens.length; i++) { screens[i].className = 'screen hidden'; }
+  el(id).className = 'screen';
+  for (i = 1; i <= 4; i++) { el('step' + i).className = 'step' + (i === phase ? ' on' : ''); }
+  window.scrollTo(0, 0);
+}
+function goTop() { show(0, 'scr-top'); }
+
+function copyFrom(id, btn) {
+  var input = el(id);
+  var msgs = btn.parentNode.getElementsByClassName('ok-msg');
+  var msg = msgs.length ? msgs[0] : null;
+  function done() { if (msg) msg.innerHTML = '✅ コピーしました！チャットに貼ってください。'; }
+  function fallback() {
+    input.focus(); input.select();
+    try { input.setSelectionRange(0, input.value.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (ok) { done(); }
+    else if (msg) { msg.innerHTML = 'コードを長押しして、コピーしてください。'; }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(done, fallback);
+  } else { fallback(); }
+}
+
+/* --- 配る --- */
+function startDeal() {
+  var dealt = shuffleCards();
+  S = { dealt: dealt, cur: dealt.slice(0), done: 0 };
+  el('dealCode').value = encodeNight(S);
+  el('dealCopied').innerHTML = '';
+  show(1, 'scr-deal');
+}
+function dealToNight() { MODE = 'night'; buildWho(); show(2, 'scr-whoami'); }
+
+/* --- コード入力 --- */
+function goCodeIn(mode) {
+  MODE = mode;
+  el('codeInput').value = '';
+  el('codeinErr').innerHTML = '';
+  if (mode === 'night') {
+    el('codeinTitle').innerHTML = '🌙 夜コードを入力してください';
+    el('codeinDesc').innerHTML = 'チャットに貼られた、<b>一番新しい夜コード</b>（Nではじまる文字）を入力してください。';
+    show(2, 'scr-codein');
+  } else {
+    el('codeinTitle').innerHTML = '🗳 投票の準備';
+    el('codeinDesc').innerHTML = '全員の夜の行動が終わった、<b>一番新しい夜コード</b>（Nではじまる文字）を入力してください。';
+    show(3, 'scr-codein');
+  }
+}
+function loadCode() {
+  var st = decodeNight(el('codeInput').value);
+  if (!st) {
+    el('codeinErr').innerHTML = 'コードが読めませんでした。夜コード（Nではじまる文字）か、確かめてください。';
+    return;
+  }
+  S = st;
+  buildWho();
+  show(MODE === 'night' ? 2 : 3, 'scr-whoami');
+}
+
+/* --- だれ？ --- */
+function buildWho() {
+  var html = '', i;
+  for (i = 0; i < 4; i++) {
+    html += '<button class="btn pbtn" onclick="pickPlayer(' + i + ')">' + PLAYER_EMOJI[i] + ' ' + PLAYER_NAMES[i] + '</button>';
+  }
+  el('whoButtons').innerHTML = html;
+}
+function pickPlayer(i) {
+  ME = i;
+  if (MODE === 'night') {
+    el('faceDown').className = 'facedown';
+    el('roleReveal').className = 'hidden';
+    el('toNightBtn').className = 'btn btn-main hidden';
+    show(2, 'scr-role');
+  } else {
+    renderVote();
+    show(3, 'scr-vote');
+  }
+}
+
+/* --- 役を見る --- */
+function revealRole() {
+  var r = ROLES[S.dealt[ME]];
+  el('roleImg').src = r.img;
+  el('roleName').innerHTML = r.name;
+  el('roleDesc').innerHTML = r.desc;
+  el('faceDown').className = 'facedown hidden';
+  el('roleReveal').className = '';
+  el('toNightBtn').className = 'btn btn-main';
+}
+
+/* --- 夜の行動 --- */
+function roleCardHtml(roleId) {
+  var r = ROLES[roleId];
+  return '<div class="center"><img class="roleimg" src="' + r.img + '" alt="' + r.name + '"><p class="rolename">' + r.name + '</p></div>';
+}
+function renderNight() {
+  var myRole = S.dealt[ME];
+  var info = '', choices = '', i, html = '';
+  el('finishNightBtn').disabled = false;
+  if (S.done & (1 << ME)) {
+    info = '<p class="center">あなたは、もう夜の行動を終えています。<br>そのまま下のボタンを押して、コードを受け取ってください。</p>';
+    el('nightBody').innerHTML = info;
+    show(2, 'scr-night');
+    return;
+  }
+  if (myRole === ROLE_WOLF) {
+    var partner = -1;
+    for (i = 0; i < 4; i++) { if (i !== ME && S.dealt[i] === ROLE_WOLF) partner = i; }
+    if (partner >= 0) {
+      info = '<p class="center">もう1人の人狼は…<br><b style="font-size:24px;">' + PLAYER_EMOJI[partner] + ' ' + PLAYER_NAMES[partner] + '</b> です！<br>2人で協力して、処刑を逃れましょう。</p>';
+    } else {
+      info = '<p class="center">もう1枚の人狼カードは、<b>中央に伏せて置かれて</b>います。<br>場に仲間はいません。1人で処刑を逃れましょう。</p>';
+    }
+    html = roleCardHtml(myRole) + info;
+  } else if (myRole === ROLE_SEER) {
+    html = roleCardHtml(myRole) + '<p class="center">だれのカードを見ますか？</p>';
+    for (i = 0; i < 4; i++) {
+      if (i !== ME) choices += '<button class="btn pbtn" onclick="seerPlayer(' + i + ')">👀 ' + PLAYER_EMOJI[i] + ' ' + PLAYER_NAMES[i] + ' のカードを見る</button>';
+    }
+    choices += '<button class="btn pbtn" onclick="seerCenter()">👀 中央のカード2枚を見る</button>';
+    el('finishNightBtn').disabled = true;
+    html += '<div id="nightChoices">' + choices + '</div><div id="nightResult"></div>';
+  } else if (myRole === ROLE_ROBBER) {
+    html = roleCardHtml(myRole) + '<p class="center">だれのカードと交換しますか？</p>';
+    for (i = 0; i < 4; i++) {
+      if (i !== ME) choices += '<button class="btn pbtn" onclick="robberSwap(' + i + ')">🔄 ' + PLAYER_EMOJI[i] + ' ' + PLAYER_NAMES[i] + ' と交換する</button>';
+    }
+    choices += '<button class="btn pbtn" onclick="robberPass()">交換しない</button>';
+    el('finishNightBtn').disabled = true;
+    html += '<div id="nightChoices">' + choices + '</div><div id="nightResult"></div>';
+  } else {
+    html = roleCardHtml(myRole) + '<p class="center">村人は、夜にすることはありません。<br>そのまま下のボタンを押してください。</p>';
+  }
+  el('nightBody').innerHTML = html;
+  show(2, 'scr-night');
+}
+function seerPlayer(j) {
+  el('nightChoices').innerHTML = '';
+  el('nightResult').innerHTML = '<p class="center">' + PLAYER_EMOJI[j] + ' ' + PLAYER_NAMES[j] + ' さんのカードは…</p>' + roleCardHtml(S.cur[j]) + '<p class="center">このことは、ほかの人には内緒です。</p>';
+  el('finishNightBtn').disabled = false;
+}
+function seerCenter() {
+  el('nightChoices').innerHTML = '';
+  el('nightResult').innerHTML = '<p class="center">中央のカード2枚は…</p>' +
+    '<div class="center"><img class="roleimg-s" src="' + ROLES[S.cur[4]].img + '" alt=""> <b style="font-size:20px;">' + ROLES[S.cur[4]].name + '</b></div>' +
+    '<div class="center" style="margin-top:8px;"><img class="roleimg-s" src="' + ROLES[S.cur[5]].img + '" alt=""> <b style="font-size:20px;">' + ROLES[S.cur[5]].name + '</b></div>' +
+    '<p class="center">このことは、ほかの人には内緒です。</p>';
+  el('finishNightBtn').disabled = false;
+}
+function robberSwap(j) {
+  var t = S.cur[ME]; S.cur[ME] = S.cur[j]; S.cur[j] = t;
+  el('nightChoices').innerHTML = '';
+  el('nightResult').innerHTML = '<p class="center">' + PLAYER_EMOJI[j] + ' ' + PLAYER_NAMES[j] + ' さんのカードと交換しました。<br>あなたの新しい役は…</p>' + roleCardHtml(S.cur[ME]) + '<p class="center">交換したことは、相手には分かりません。</p>';
+  el('finishNightBtn').disabled = false;
+}
+function robberPass() {
+  el('nightChoices').innerHTML = '';
+  el('nightResult').innerHTML = '<p class="center">交換しませんでした。あなたの役はそのままです。</p>';
+  el('finishNightBtn').disabled = false;
+}
+function countDone(done) { var n = 0, i; for (i = 0; i < 4; i++) { if (done & (1 << i)) n++; } return n; }
+function finishNight() {
+  S.done = S.done | (1 << ME);
+  el('outCode').value = encodeNight(S);
+  el('outCopied').innerHTML = '';
+  var n = countDone(S.done);
+  if (n >= 4) {
+    el('codeoutMsg').innerHTML = '🎉 <b>全員の夜の行動が終わりました！</b><br>このコードをチャットに貼って、話し合いをはじめてください。話し合いのあとは、全員がこのコードで投票します。';
+  } else {
+    el('codeoutMsg').innerHTML = '夜の行動が終わった人：<b>' + n + '／4人</b>（あと' + (4 - n) + '人）。';
+  }
+  show(2, 'scr-codeout');
+}
+
+/* --- 投票 --- */
+function renderVote() {
+  var html = '', i;
+  if (S.done !== 15) {
+    html += '<div class="note">⚠ まだ夜の行動が終わっていない人がいるようです（' + countDone(S.done) + '／4人）。全員が終わってから投票するのがおすすめです。</div>';
+  }
+  for (i = 0; i < 4; i++) {
+    if (i !== ME) html += '<button class="btn pbtn" onclick="castVote(' + i + ')">' + PLAYER_EMOJI[i] + ' ' + PLAYER_NAMES[i] + '</button>';
+  }
+  el('voteButtons').innerHTML = html;
+}
+function castVote(j) {
+  el('voteCode').value = encodeVote(S.cur, ME, j);
+  el('voteCopied').innerHTML = '';
+  show(3, 'scr-voteout');
+}
+
+/* --- 集計と結果 --- */
+function showTally() {
+  el('tallyErr').innerHTML = '';
+  show(4, 'scr-tally');
+}
+function doTally() {
+  var codes = [], i, d, votes = [ -1, -1, -1, -1 ], curKey = null, cur = null;
+  for (i = 0; i < 4; i++) {
+    var raw = el('tally' + i).value;
+    if (cleanCode(raw) === '') { el('tallyErr').innerHTML = '投票コードが足りません（' + (i + 1) + 'つ目が空です）。'; return; }
+    d = decodeVote(raw);
+    if (!d) { el('tallyErr').innerHTML = (i + 1) + 'つ目のコードが読めませんでした。投票コード（Vではじまる文字）か確かめてください。'; return; }
+    var key = cardsToNum(d.cur);
+    if (curKey === null) { curKey = key; cur = d.cur; }
+    else if (key !== curKey) { el('tallyErr').innerHTML = '投票コードがそろっていません。同じゲームのコードかどうか、確かめてください。'; return; }
+    if (votes[d.voter] !== -1) { el('tallyErr').innerHTML = '同じ人の投票コードが重なっています。4人分そろえてください。'; return; }
+    votes[d.voter] = d.target;
+    codes.push(d);
+  }
+  var res = judge(cur, votes);
+  renderResult(cur, votes, res);
+  show(4, 'scr-result');
+}
+function renderResult(cur, votes, res) {
+  var banner = el('winnerBanner'), i;
+  if (res.villageWin) { banner.className = 'winner win-village'; banner.innerHTML = '🎉 村人チームの勝ち！'; }
+  else { banner.className = 'winner win-wolf'; banner.innerHTML = '🐺 人狼チームの勝ち！'; }
+  var names = [];
+  for (i = 0; i < res.executed.length; i++) { names.push(PLAYER_NAMES[res.executed[i]]); }
+  var reason = '';
+  if (res.executed.length > 0) {
+    var wasWolf = false;
+    for (i = 0; i < res.executed.length; i++) { if (cur[res.executed[i]] === ROLE_WOLF) wasWolf = true; }
+    if (wasWolf) { reason = '処刑された ' + names.join('・') + ' さんの中に、人狼がいました。'; }
+    else {
+      reason = '処刑された ' + names.join('・') + ' さんは、人狼ではありませんでした。';
+      if (!res.wolfInPlay) reason += '人狼は2枚とも、中央にありました。';
+    }
+  } else {
+    reason = '票が割れて、だれも処刑されませんでした。';
+    if (!res.wolfInPlay) reason += '人狼は2枚とも、中央にありました。';
+  }
+  el('resultReason').innerHTML = reason;
+  var html = '';
+  for (i = 0; i < 4; i++) {
+    var ex = res.executed.indexOf(i) >= 0;
+    html += '<div class="prow"><img class="roleimg-s" src="' + ROLES[cur[i]].img + '" alt="' + ROLES[cur[i]].name + '"> ' +
+      PLAYER_EMOJI[i] + ' <b>' + PLAYER_NAMES[i] + '</b>' + (ex ? '<span class="badge">処刑</span>' : '') + '：' + ROLES[cur[i]].name + '（' + res.counts[i] + '票）</div>';
+  }
+  el('resultPlayers').innerHTML = html;
+  el('resultCenter').innerHTML =
+    '<img class="roleimg-s" src="' + ROLES[cur[4]].img + '" alt="' + ROLES[cur[4]].name + '"> <b>' + ROLES[cur[4]].name + '</b>　' +
+    '<img class="roleimg-s" src="' + ROLES[cur[5]].img + '" alt="' + ROLES[cur[5]].name + '"> <b>' + ROLES[cur[5]].name + '</b>';
+  var vtxt = [];
+  for (i = 0; i < 4; i++) { vtxt.push(PLAYER_EMOJI[i] + PLAYER_NAMES[i] + ' → ' + PLAYER_NAMES[votes[i]]); }
+  el('resultVotes').innerHTML = vtxt.join('<br>');
+}
+</script>
+</body>
+</html>

@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" as="image" href="img/wolf.jpg">
+<link rel="preload" as="image" href="img/seer.jpg">
+<link rel="preload" as="image" href="img/robber.jpg">
+<link rel="preload" as="image" href="img/villager.jpg">
 <title>ねこねこワンナイト人狼｜4人で遊べる・コードでつなぐ人狼ゲーム</title>
 <style>
   * { -webkit-tap-highlight-color: transparent; }
@@ -318,6 +322,8 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
    伏せた中央カードの役は、このページのどこにも表示しません
    （占い師が自分の行動で見たときと、最後の結果画面だけ例外）。 */
 var ROLE_WOLF = 0, ROLE_SEER = 1, ROLE_ROBBER = 2, ROLE_VILLAGER = 3;
+/* 役の絵を先に読みこんでおく（タップしてから絵が出るまでの待ちをなくす） */
+['wolf', 'seer', 'robber', 'villager'].forEach(function (n) { var im = new Image(); im.src = 'img/' + n + '.jpg'; });
 var ROLES = [
   { name: '人狼',   img: 'img/wolf.jpg',     desc: '村人のふりをして、処刑を逃れましょう。夜のあいだに、もう1人の人狼がだれか分かります。' },
   { name: '占い師', img: 'img/seer.jpg',     desc: 'だれか1人のカードか、中央のカード2枚を、こっそり見ることができます。' },
@@ -406,11 +412,22 @@ var ME = -1;         /* 自分のプレイヤー番号 */
 var MODE = 'night';  /* コード入力の目的：'night' か 'vote' */
 
 function el(id) { return document.getElementById(id); }
+/* 役を見た画面・夜の行動の画面に残った役名・説明・絵を、DOMから消す。
+   画面が隠れてもテキストが残っていると、伏せた役が読めてしまうため、
+   次の画面へ進むたびに消す（役は revealRole が、夜の中身は renderNight が毎回入れ直す）。
+   夜の画面を表示するときだけ、その中身は残す。 */
+function scrubRoleTraces(keepNight) {
+  el('roleName').innerHTML = '';
+  el('roleDesc').innerHTML = '';
+  el('roleImg').removeAttribute('src');
+  if (!keepNight) { el('nightBody').innerHTML = ''; }
+}
 function show(phase, id) {
   var screens = document.getElementsByClassName('screen'), i;
   for (i = 0; i < screens.length; i++) { screens[i].className = 'screen hidden'; }
   el(id).className = 'screen';
   for (i = 1; i <= 4; i++) { el('step' + i).className = 'step' + (i === phase ? ' on' : ''); }
+  scrubRoleTraces(id === 'scr-night');
   window.scrollTo(0, 0);
 }
 function goTop() { show(0, 'scr-top'); }
