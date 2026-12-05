@@ -200,7 +200,9 @@
         .deal-in { animation: none; }
         .btn:active { transform: none; }
       }
-    </style>
+          .first-win { border: 2px solid #f1c40f; background: rgba(241, 196, 15, 0.15); font-size: 1.15em; animation: firstwin 1.2s ease-out; }
+      @keyframes firstwin { 0% { transform: scale(0.8); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+</style>
   </head>
   <body>
     <main class="wrap" id="app"></main>
@@ -208,7 +210,7 @@
     <script>
       "use strict";
       /* ================= 基本データ ================= */
-      var NAMES = ["BJさん", "ドラ社長", "タマさん", "タダシ"];
+      var NAMES = ["BJさん", "ドラ社長", "タマ", "タダシ"];
       var DECK = ["人狼", "人狼", "占い師", "怪盗", "村人", "村人"];
       var ROLE_HINT = {
         "人狼": "もう1人の人狼を\n確認します",
@@ -347,12 +349,35 @@
         }
         return rec;
       }
+      /* 12/6 BJ さん「それやりましょう」：まだ一度も勝っていない人が初めて勝ったら、お祝いを出す。
+         12/1 朝〜12/5 夜の10戦で、BJさん・ドラ社長・タダシは勝ちあり、タマは0勝。どの端末で答え合わせを開いても同じに出るよう、元の分はここに書く */
+      var EVER_WON_BASE = [true, true, false, true];
+      var GAMES_BEFORE = 10;
+      var EVER_KEY = "jinro2-everwon-v1";
+      function everWon(i) {
+        if (EVER_WON_BASE[i]) return true;
+        var e = loadRec(EVER_KEY);
+        return !!(e && e.won && e.won[i]);
+      }
+      function markEverWon(i) {
+        var e = loadRec(EVER_KEY) || { won: [false, false, false, false] };
+        if (!e.won) e.won = [false, false, false, false];
+        e.won[i] = true;
+        saveRec(EVER_KEY, e);
+      }
       function teamOf(role) { return role === "人狼" ? "人狼チーム" : "村チーム"; }
       function recordWin(seed, final, judge) {
         var rec = loadWins();
         if (rec.seeds.indexOf(seed) >= 0) return rec;
         rec.seeds.push(seed);
-        for (var i = 0; i < 4; i++) if (teamOf(final[i]) === judge.winner) rec.counts[i]++;
+        if (!rec.firsts) rec.firsts = [];
+        for (var i = 0; i < 4; i++) if (teamOf(final[i]) === judge.winner) {
+          rec.counts[i]++;
+          if (!everWon(i)) {
+            rec.firsts.push({ seat: i, game: GAMES_BEFORE + rec.seeds.length, seed: seed });
+            markEverWon(i);
+          }
+        }
         saveRec(WINS_KEY, rec);
         return rec;
       }
@@ -360,9 +385,19 @@
         var rows = "";
         for (var i = 0; i < 4; i++) {
           var star = rec.counts[i] >= 3 ? " 🏆" : "";
+          if ((rec.firsts || []).some(function (f) { return f.seat === i; })) star += " 🎉初勝利";
           rows += '<div class="vote-line"><span>' + esc(NAMES[i]) + '</span><strong>' + rec.counts[i] + "勝" + star + "</strong></div>";
         }
         return '<div class="panel"><h3>今夜の勝ち数（先に3勝で優勝）</h3>' + rows + "</div>";
+      }
+      function firstWinNotice(rec, seed) {
+        var html = "";
+        (rec.firsts || []).forEach(function (f) {
+          if (seed && f.seed !== seed) return;
+          html += '<div class="notice first-win"><strong>🎉 ' + esc(NAMES[f.seat]) + "、初勝利！おめでとう！</strong><br>" +
+            "12/1 から数えて " + f.game + " 戦目で、はじめての勝ちです。</div>";
+        });
+        return html;
       }
       function championNotice(rec) {
         var champs = [];
@@ -899,7 +934,7 @@
           '<div class="panel"><h3>投票</h3>' + voteHtml +
           '<p style="margin-top:10px"><strong>' + esc(execLine) + "</strong></p></div>" +
           '<div class="notice"><strong>結果：' + esc(judge.winner) + 'の勝ち</strong><br>' + esc(judge.reason) + "</div>" +
-          championNotice(wins) + winsBoardHTML(wins) +
+          firstWinNotice(wins, seed) + championNotice(wins) + winsBoardHTML(wins) +
           '<button class="btn primary" id="flipAll">ぜんぶめくる</button>' +
           "<h2>プレイヤー</h2>" + '<div class="cards-row">';
         for (i = 0; i < 4; i++) {
