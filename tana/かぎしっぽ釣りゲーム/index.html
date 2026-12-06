@@ -53,7 +53,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-9";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-10";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -65,7 +65,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-9</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-10</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -76,7 +76,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-9";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-10";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -1096,39 +1096,58 @@ function drawPier(){
   ctx.strokeStyle='rgba(74,44,20,0.5)'; ctx.lineWidth=3;
   for(var px=90;px<W;px+=90){ ctx.beginPath(); ctx.moveTo(px,PIER_Y+6); ctx.lineTo(px,PIER_Y+34); ctx.stroke(); }
 }
-/* クーラーボックス（版3-9・BJさんの案）：ドラの横（桟橋の上）に置く、釣れた魚の入れ物。
-   蓋のすき間から魚のしっぽがのぞき、正面の魚の印で「魚の入れ物」と分かる形にした。
-   場面の邪魔にならないよう、ドラより小さく、竿や小窓と重ならない位置（x288〜396・y246〜336）に置く */
+/* クーラーボックス（版3-9で追加・版3-10で大きく直した）：ドラのすぐ右横（桟橋の上）に置く、釣れた魚の入れ物。
+   青い蓋が少し開いて、すき間から魚のしっぽがはっきりのぞき、正面の魚の印で一目で分かる形。
+   竿（ドラの手から右上へ）・小窓（右下）・リング（水面）と重ならない位置（x296〜452・y196〜336） */
 function drawCoolerBox(){
   ctx.save();
-  ctx.fillStyle='rgba(40,30,18,0.20)'; ctx.beginPath(); ctx.ellipse(342,339,58,8,0,0,7); ctx.fill();
-  /* 蓋のすき間からのぞく魚のしっぽ（蓋より先に描いて、根元を隠す） */
-  ctx.save(); ctx.translate(308,268); ctx.rotate(-0.42);
-  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-13,-24); ctx.quadraticCurveTo(-2,-17,3,-22); ctx.lineTo(14,-26); ctx.quadraticCurveTo(9,-10,4,0); ctx.closePath();
-  ctx.fillStyle='#f0832e'; ctx.fill(); ctx.lineWidth=3.4; ctx.lineJoin='round'; ctx.strokeStyle=OUT; ctx.stroke();
-  ctx.restore();
+  ctx.lineJoin='round';
+  /* 影 */
+  ctx.fillStyle='rgba(40,30,18,0.20)'; ctx.beginPath(); ctx.ellipse(374,340,84,9,0,0,7); ctx.fill();
   /* 右の側面 */
-  ctx.beginPath(); ctx.moveTo(380,280); ctx.lineTo(392,266); ctx.lineTo(392,322); ctx.lineTo(380,336); ctx.closePath();
-  ctx.fillStyle='#9fc9d8'; ctx.fill(); ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(438,262); ctx.lineTo(452,248); ctx.lineTo(452,322); ctx.lineTo(438,336); ctx.closePath();
+  ctx.fillStyle='#9fc9d8'; ctx.fill(); ctx.lineWidth=4.5; ctx.strokeStyle=OUT; ctx.stroke();
+  /* 側面の取っ手 */
+  ctx.beginPath(); ctx.arc(446,288,9,-1.2,1.2); ctx.lineWidth=5; ctx.strokeStyle='#2f7fa3'; ctx.stroke();
   /* 正面の体 */
-  ctx.fillStyle='#e8f6f9'; rr(294,280,86,56,8); ctx.fill();
-  ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
-  ctx.save(); rr(294,280,86,56,8); ctx.clip();
-  ctx.fillStyle='#bfe0ea'; ctx.fillRect(294,320,86,16);
-  ctx.strokeStyle='rgba(47,127,163,0.45)'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(312,286); ctx.lineTo(312,334); ctx.moveTo(362,286); ctx.lineTo(362,334); ctx.stroke();
+  ctx.fillStyle='#e8f6f9'; rr(304,262,134,74,10); ctx.fill();
+  ctx.lineWidth=4.5; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.save(); rr(304,262,134,74,10); ctx.clip();
+  ctx.fillStyle='#bfe0ea'; ctx.fillRect(304,316,134,20);
+  ctx.strokeStyle='rgba(47,127,163,0.45)'; ctx.lineWidth=3.5;
+  ctx.beginPath();
+  ctx.moveTo(326,268); ctx.lineTo(326,334);
+  ctx.moveTo(416,268); ctx.lineTo(416,334);
+  ctx.stroke();
   ctx.restore();
-  /* 正面の魚の印 */
-  ctx.save(); ctx.translate(337,310); drawFishShadowShape(56,21); ctx.restore();
-  /* 蓋（上面＋前面の帯） */
-  ctx.beginPath(); ctx.moveTo(290,266); ctx.lineTo(302,252); ctx.lineTo(396,252); ctx.lineTo(384,266); ctx.closePath();
-  ctx.fillStyle='#3590b5'; ctx.fill(); ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle=OUT; ctx.stroke();
-  ctx.fillStyle='#2f7fa3'; rr(290,266,94,16,6); ctx.fill();
-  ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
+  /* 正面の魚の印（大きく） */
+  ctx.save(); ctx.translate(371,302); drawFishShadowShape(80,30); ctx.restore();
+  /* 開いた口（暗いすき間） */
+  ctx.fillStyle='#274b5c'; rr(308,250,128,16,7); ctx.fill();
+  ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
+  /* すき間からのぞく魚のしっぽ（大きく・蓋より先に描いて根元を隠す） */
+  ctx.save(); ctx.translate(340,258); ctx.rotate(-0.30);
+  ctx.beginPath();
+  ctx.moveTo(-7,4); ctx.lineTo(-26,-46);
+  ctx.quadraticCurveTo(-10,-38,-1,-44);
+  ctx.lineTo(16,-52);
+  ctx.quadraticCurveTo(13,-28,9,4);
+  ctx.closePath();
+  ctx.fillStyle='#f0832e'; ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.strokeStyle='rgba(160,70,10,0.65)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(-12,-16); ctx.quadraticCurveTo(0,-22,10,-18); ctx.stroke();
+  ctx.restore();
+  /* 青い蓋（右を蝶番にして、左が少し開いた形） */
+  ctx.save(); ctx.translate(452,252); ctx.rotate(-0.13);
+  ctx.beginPath(); ctx.moveTo(-158,-4); ctx.lineTo(-144,-22); ctx.lineTo(0,-22); ctx.lineTo(-14,-4); ctx.closePath();
+  ctx.fillStyle='#46a3c7'; ctx.fill(); ctx.lineWidth=4.5; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.fillStyle='#2f7fa3'; rr(-158,-6,146,20,7); ctx.fill();
+  ctx.lineWidth=4.5; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.restore();
   /* 留め金 */
-  ctx.fillStyle='#f0832e'; rr(330,280,14,18,4); ctx.fill();
-  ctx.lineWidth=3.4; ctx.strokeStyle=OUT; ctx.stroke();
-  ctx.fillStyle='#fff3df'; ctx.beginPath(); ctx.arc(337,289,3,0,7); ctx.fill();
+  ctx.fillStyle='#f0832e'; rr(363,262,16,20,4); ctx.fill();
+  ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.fillStyle='#fff3df'; ctx.beginPath(); ctx.arc(371,272,3.4,0,7); ctx.fill();
   ctx.restore();
 }
 function drawRing(){
@@ -1641,7 +1660,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-9',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-10',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2685,7 +2704,7 @@ function draw(){
   drawShadow();
   drawTeaser();
   drawPier();
-  drawCoolerBox();   /* ドラの横のクーラーボックス（版3-9） */
+  drawCoolerBox();   /* ドラのすぐ右横のクーラーボックス（版3-9追加・3-10で大きく） */
   if(state==='fight'&&noriLevel()===3) drawZoneCalm();
   drawDoraTail();
   drawDora();
