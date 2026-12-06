@@ -71,7 +71,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-ippon",BAN="9";
+  var NAME="maguro-ippon",BAN="10";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -83,7 +83,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 9</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 10</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -94,7 +94,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="maguro-ippon",BAN="9";
+  var NAME="maguro-ippon",BAN="10";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -159,6 +159,11 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
    休みの間は影を止めず小さくもせずゆっくりただよわせ、竿のしなり（張り）をゆるめるだけ。
    「止まる・小さくなる・泡」は合図だけに取っておく（衝撃とKATAは無変更）。
    版9：その休みを1秒→2秒にだけのばした（ほかは一切変えていない）。
+   版10：BJさんの感想「マグロは少し迫力が足りない。釣ってる時かな」への演出だけの直し。
+   竿のしなり・影の大きさと濃さ・走る／潜る時の水面の荒れ・画面のゆれ・
+   ギンゾーの踏ん張り・音（糸の張る音／低い引きの音／水しぶき）を強くした。
+   数・率・合図・字幕・タイミングは一切変えていない。合図の間は演出と音を静かにして、
+   「止まる・小さくなる・泡・水しぶき」の見分けやすさを守っている。
    ============================================================ */
 var MAGURO_BASE = {
   REEL_RATE: 1.5, EV_K: 2.9, // 版3：2.55→1.5（巻き取りを遅くして戦いを約20秒に）
@@ -462,6 +467,7 @@ var biteAt = 0, waitT = 0;
 var shadowX = 600, shadowY = 420, shadowT = 0;
 var climax = null, bendVis = 0.12, waveT = 0;
 var buzzT = 0, lastShockId = -1;
+var shakeAmp = 0, fxPrevCyc = "", fxPrevDive = false, fxPrevShockId = -1; // 版10：演出用（画面のゆれ・音のきっかけ）
 var lastTellKey = ""; // 検証用：合図の段階の移り変わりを記録する
 var lastRestKey = false; // 検証用：版8の休みの出入りを記録する
 var lastCycKey = ""; // 検証用：走り／休み／疲れの移り変わりを記録する
@@ -518,6 +524,8 @@ function startCast(){
 }
 function startFight(){
   lastCycKey = "";
+  fxPrevCyc = ""; fxPrevDive = false; shakeAmp = Math.max(shakeAmp, 3); // 版10：かかった瞬間のゆれ
+  splashSound(0.22, 0.7);
   setPhase("fight");
   $("msg").textContent = "かかった！";
   buzz(200);
@@ -577,6 +585,64 @@ function showCard(){
   $("card").style.display = "block";
 }
 
+/* ---------- 音（版10：WebAudioの合成音。仕組みには触らない） ----------
+   糸の張る音（張りが強いほど高く）／低い引きの音（走る・跳ねで大きく）／
+   水しぶきの音（走り出し・潜り・跳ねの衝撃）。合図の間は静かにして、
+   合図の見分けやすさを守る。音は最初のタップで始まる。 */
+var AC = null, lineOsc = null, lineGain = null, rumOsc = null, rumGain = null, noiseBuf = null;
+function initAudio(){
+  if(AC){ if(AC.state === "suspended") AC.resume(); return; }
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    AC = new Ctx();
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 1.2, AC.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for(var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    lineOsc = AC.createOscillator(); lineOsc.type = "triangle"; lineOsc.frequency.value = 300;
+    var lineFilter = AC.createBiquadFilter(); lineFilter.type = "bandpass";
+    lineFilter.frequency.value = 1400; lineFilter.Q.value = 6;
+    lineGain = AC.createGain(); lineGain.gain.value = 0;
+    lineOsc.connect(lineFilter); lineFilter.connect(lineGain); lineGain.connect(AC.destination);
+    lineOsc.start();
+    rumOsc = AC.createOscillator(); rumOsc.type = "sine"; rumOsc.frequency.value = 46;
+    rumGain = AC.createGain(); rumGain.gain.value = 0;
+    rumOsc.connect(rumGain); rumGain.connect(AC.destination);
+    rumOsc.start();
+  }catch(e){ AC = null; }
+}
+function splashSound(strength, dur){
+  if(!AC || AC.state !== "running") return;
+  try{
+    var src = AC.createBufferSource(); src.buffer = noiseBuf;
+    src.playbackRate.value = 0.7 + Math.random() * 0.5;
+    var f = AC.createBiquadFilter(); f.type = "lowpass";
+    f.frequency.setValueAtTime(2400, AC.currentTime);
+    f.frequency.exponentialRampToValueAtTime(500, AC.currentTime + dur);
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, strength), AC.currentTime + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    src.connect(f); f.connect(g); g.connect(AC.destination);
+    src.start(); src.stop(AC.currentTime + dur + 0.05);
+  }catch(e){}
+}
+function updateAudio(){
+  if(!AC || AC.state !== "running") return;
+  var t = AC.currentTime;
+  var inFight = (phase === "fight" && F);
+  var tp = inFight ? tellPhaseOf(F) : -1;
+  var tension = inFight ? F.tension : 0;
+  var running = inFight && F.cyc === "run" && tp < 0;
+  var shock = inFight && F.jump && F.jump.stage === "shock";
+  var lineVol = (inFight && tp < 0) ? clamp((tension - 0.45) / 0.55, 0, 1) * 0.05 : 0;
+  lineGain.gain.setTargetAtTime(lineVol, t, 0.06);
+  lineOsc.frequency.setTargetAtTime(280 + tension * 620 + Math.sin(waveT * 31) * 14 * tension, t, 0.05);
+  var rumVol = running ? 0.10 + tension * 0.08 : (shock ? 0.13 : (inFight && tp < 0 ? tension * 0.03 : 0));
+  rumGain.gain.setTargetAtTime(rumVol, t, 0.08);
+  rumOsc.frequency.setTargetAtTime(running ? 52 : 44, t, 0.1);
+}
+
 /* ---------- 更新 ---------- */
 function fishXY(){
   var x = clamp(300 + F.dist * 3.4, 330, 925);
@@ -603,6 +669,7 @@ function fishXY(){
 }
 function update(dt){
   phaseT += dt; waveT += dt;
+  shakeAmp *= Math.exp(-8 * dt); if(shakeAmp < 0.05) shakeAmp = 0; // 版10：画面のゆれの減衰
   if(phase === "wait"){
     waitT += dt; shadowT += dt;
     shadowX += Math.sin(shadowT * 0.7) * 22 * dt;
@@ -637,6 +704,21 @@ function update(dt){
     if(F.jump && F.jump.stage === "shock" && F.jump.id !== lastShockId){ lastShockId = F.jump.id; buzz(B.VIB_STAGE5_MS); }
     if(st === 4 && buzzT > 0.4){ buzzT = 0; buzz(B.VIB_STAGE4_MS); }
     if(st >= 5 && buzzT > 0.3){ buzzT = 0; buzz(B.VIB_STAGE5_MS); }
+    // 版10の演出：走り出し・潜り始め・跳ねの衝撃で、画面のゆれと水しぶきの音。
+    // 合図の間（tellPhaseOf>=0）は出さない。合図の見分けやすさを守るため
+    var tpFx = tellPhaseOf(F);
+    if(F.cyc === "run" && fxPrevCyc !== "run" && tpFx < 0){
+      shakeAmp = Math.max(shakeAmp, 2.2 + F.s * 1.8);
+      splashSound(0.16, 0.5);
+    }
+    fxPrevCyc = F.cyc;
+    if(F.dive && !fxPrevDive) splashSound(0.12, 0.7);
+    fxPrevDive = !!F.dive;
+    if(F.jump && F.jump.stage === "shock" && F.jump.id !== fxPrevShockId){
+      fxPrevShockId = F.jump.id;
+      shakeAmp = Math.max(shakeAmp, 5 + F.s * 2.5);
+      splashSound(0.30, 0.9);
+    }
     if(r === "climax"){ startClimax(); return; }
     if(r === "escape"){ doEscape(); return; }
     return;
@@ -685,23 +767,47 @@ function drawCat(x, y, s, opt){
   ctx.restore();
 }
 function draw(){
-  ctx.fillStyle = "#7ec8e3"; ctx.fillRect(0, 0, W, SEA_Y);
-  ctx.fillStyle = "#1d6f9f"; ctx.fillRect(0, SEA_Y, W, H - SEA_Y);
-  ctx.fillStyle = "#2b84b8"; ctx.fillRect(0, SEA_Y, W, 10);
-  ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
+  ctx.save();
+  if(shakeAmp > 0) ctx.translate(rand(-shakeAmp, shakeAmp), rand(-shakeAmp, shakeAmp) * 0.7); // 版10：画面のゆれ
+  ctx.fillStyle = "#7ec8e3"; ctx.fillRect(-28, -28, W + 56, SEA_Y + 28);
+  ctx.fillStyle = "#1d6f9f"; ctx.fillRect(-28, SEA_Y, W + 56, H - SEA_Y + 28);
+  ctx.fillStyle = "#2b84b8"; ctx.fillRect(-28, SEA_Y, W + 56, 10);
+  // 版10：戦いの間は海が荒れる（張りが強いほど波が高く、白波が立つ）
+  var rough = (phase === "fight" && F) ? clamp(F.tension, 0, 1) : 0;
+  ctx.strokeStyle = "rgba(255,255,255," + (0.35 + rough * 0.3).toFixed(2) + ")";
+  ctx.lineWidth = 2 + rough * 1.6;
   for(var i = 0; i < 7; i++){
-    var wx = (i * 150 + (waveT * 30) % 150) - 60, wy = SEA_Y + 34 + (i % 3) * 46;
-    ctx.beginPath(); ctx.arc(wx, wy, 16, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    var wx = (i * 150 + (waveT * (30 + rough * 55)) % 150) - 60;
+    var wy = SEA_Y + 34 + (i % 3) * 46 + Math.sin(waveT * 2.2 + i * 1.7) * rough * 5;
+    ctx.beginPath(); ctx.arc(wx, wy, 16 + rough * 12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+  if(rough > 0.25){
+    ctx.fillStyle = "rgba(255,255,255," + (0.25 + rough * 0.4).toFixed(2) + ")";
+    for(var wi = 0; wi < 14; wi++){
+      var capX = (wi * 173 + waveT * (60 + rough * 90)) % (W + 80) - 40;
+      var capY = SEA_Y + 6 + (wi % 4) * 9 + Math.sin(waveT * 3 + wi * 2.3) * 3;
+      ctx.beginPath(); ctx.ellipse(capX, capY, 9 + rough * 10, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    }
   }
   ctx.fillStyle = "#5a4632";
   ctx.beginPath(); ctx.moveTo(40, SEA_Y - 6); ctx.lineTo(330, SEA_Y - 6); ctx.lineTo(292, SEA_Y + 52); ctx.lineTo(74, SEA_Y + 52); ctx.closePath(); ctx.fill();
+  if(phase === "fight" && F && F.cyc === "run" && tellPhaseOf(F) < 0){
+    // 版10：引かれる船べりの泡
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    for(var bj = 0; bj < 7; bj++){
+      ctx.beginPath();
+      ctx.ellipse(268 + bj * 13 + Math.sin(waveT * 6 + bj * 2.1) * 4, SEA_Y + 8 + (bj % 3) * 5,
+                  15 - bj, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   ctx.fillStyle = "#e8e2d2"; ctx.fillRect(120, SEA_Y - 52, 120, 48);
   ctx.fillStyle = "#20303c"; ctx.font = "bold 25px sans-serif"; ctx.textAlign = "center";
   ctx.fillText("銀造丸", 185, SEA_Y + 36);
   ctx.font = "bold 20px sans-serif"; ctx.fillStyle = "#fff";
   ctx.fillText("ギンゾー マグロ一本釣り", 480, 44);
   ctx.font = "16px sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.9)";
-  if(phase !== "title") ctx.fillText("版：8（試作・仮の絵）", 480, 68);
+  if(phase !== "title") ctx.fillText("版：10（試作・仮の絵）", 480, 68);
 
   if(phase === "wait"){
     ctx.fillStyle = "rgba(8,40,60,0.55)";
@@ -747,36 +853,121 @@ function draw(){
         ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, Math.PI * 2); ctx.fill();
       }
     }
-    ctx.fillStyle = surf ? "#33566b" : "rgba(8,40,60," + (0.6 * fp.alphaMul).toFixed(2) + ")";
-    ctx.save(); ctx.translate(fp.x, fp.y);
-    var sc = (0.55 + F.s * 0.35) * fp.scaleMul;
-    ctx.scale(sc, sc);
-    ctx.beginPath(); ctx.ellipse(0, 0, 62, 17, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-60, 0); ctx.lineTo(-88, -15); ctx.lineTo(-88, 15); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(6, -14); ctx.lineTo(22, -30); ctx.lineTo(30, -12); ctx.closePath(); ctx.fill();
-    ctx.restore();
-    if(F.cyc === "run" && phase === "fight"){
-      ctx.fillStyle = "rgba(255,255,255,0.7)";
-      for(var j = 0; j < 5; j++){ ctx.beginPath(); ctx.arc(fp.x + rand(-40, 40), SEA_Y + rand(0, 10), rand(2, 5), 0, Math.PI * 2); ctx.fill(); }
+    /* 版10の戦いの演出。合図の間（tp>=0）は出さない。
+       泡が上がる・波の輪・影が止まって小さくなる、は合図だけの印のままにする */
+    var shockNow = (phase === "fight" && F.jump && F.jump.stage === "shock");
+    if(phase === "fight" && tp < 0 && !shockNow){
+      if(F.cyc === "run"){
+        // 走る：水面に泡の航跡と低いしぶき、水中では尾の暴れ
+        for(var fj = 0; fj < 9; fj++){
+          var fx2 = fp.x - 16 - fj * 24 - (waveT * 130 + fj * 37) % 24;
+          var fw = 30 - fj * 2.4;
+          ctx.fillStyle = "rgba(255,255,255," + (0.75 - fj * 0.07).toFixed(2) + ")";
+          ctx.beginPath(); ctx.ellipse(fx2, SEA_Y + 5 + (fj % 3) * 4, fw, 4.6 - fj * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        for(var sj = 0; sj < 16; sj++){
+          var sx2 = fp.x - 24 - Math.random() * 170;
+          var sy2 = SEA_Y - 2 - Math.random() * (10 + F.tension * 22);
+          ctx.beginPath(); ctx.arc(sx2, sy2, 1.6 + Math.random() * 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(220,245,255,0.55)"; ctx.lineWidth = 3;
+        for(var tj = 0; tj < 3; tj++){
+          var tph = (waveT * 2.6 + tj / 3) % 1;
+          ctx.beginPath();
+          ctx.ellipse(fp.x - 96 * F.s, fp.y, 14 + tph * 44, (14 + tph * 44) * 0.42, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if(F.dive){
+        // 潜る：真上の水面が泡立って渦を巻く（輪の線ではなく、泡の塊で見せる）
+        for(var dj = 0; dj < 18; dj++){
+          var dang = dj * 2.4 + waveT * 2.8;
+          var drad = 12 + (dj % 5) * 15 + Math.sin(waveT * 4 + dj) * 5;
+          ctx.fillStyle = "rgba(255,255,255," + (0.35 + (dj % 4) * 0.13).toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.ellipse(fp.x + Math.cos(dang) * drad, SEA_Y + 7 + Math.sin(dang) * drad * 0.30,
+                      10 + (dj % 3) * 6, 3.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if(F.tension > 0.55){
+        // 休み・疲れでも張りが強い間は、真上の水面がざわつく
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        for(var rj = 0; rj < 8; rj++){
+          ctx.beginPath();
+          ctx.ellipse(fp.x + Math.sin(rj * 2.7 + waveT * 3) * 52, SEA_Y + 5 + (rj % 3) * 4,
+                      13, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
+    if(shockNow && F.jump.t < 0.45){
+      // 跳ねの衝撃：水面から大きな水柱としぶき（合図のあとなので、派手でよい）
+      var pSh = clamp(F.jump.t / 0.45, 0, 1);
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      for(var kj = 0; kj < 26; kj++){
+        var kang = Math.PI * (0.06 + 0.88 * kj / 25);
+        var ksp = 60 + (kj % 5) * 26;
+        var kx = fp.x + Math.cos(kang) * ksp * pSh * 1.7;
+        var ky = SEA_Y + 2 - Math.sin(kang) * ksp * Math.sin(pSh * Math.PI) * 1.5;
+        ctx.beginPath(); ctx.arc(kx, ky, 2.4 + (kj % 3), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.beginPath(); ctx.ellipse(fp.x, SEA_Y + 7, 58 + pSh * 52, 9, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if(phase === "climax"){
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for(var cj = 0; cj < 18; cj++){
+        var cang = Math.PI * (0.08 + 0.84 * cj / 17);
+        var csp = 44 + (cj % 4) * 20;
+        ctx.beginPath();
+        ctx.arc(fp.x + Math.cos(cang) * csp * 1.5, SEA_Y + 2 - Math.sin(cang) * csp * 0.9,
+                2.2 + (cj % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      ctx.beginPath(); ctx.ellipse(fp.x, SEA_Y + 7, 84, 10, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // 版10：影は大きく濃く。走る間は体をくねらせて暴れる
+    ctx.fillStyle = surf ? "#26485e" : "rgba(6,32,50," + (0.82 * fp.alphaMul).toFixed(2) + ")";
+    ctx.save(); ctx.translate(fp.x, fp.y);
+    if(phase === "fight" && tp < 0 && F.cyc === "run") ctx.rotate(Math.sin(waveT * 11) * 0.055);
+    var sc = (0.55 + F.s * 0.35) * fp.scaleMul * 1.45;
+    ctx.scale(sc, sc);
+    ctx.beginPath(); ctx.ellipse(0, 0, 62, 19, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-60, 0); ctx.lineTo(-92, -19); ctx.lineTo(-92, 19); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(6, -16); ctx.lineTo(24, -34); ctx.lineTo(32, -14); ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
   var noHachi = (phase === "ginzo" || phase === "members" || phase === "card");
+  // 版10：ギンゾーの踏ん張り。引かれるほど体を後ろへ倒し、張りが強いと震える
+  var lean = (phase === "fight" || phase === "climax") ? -(0.05 + bendVis * 0.19) : 0;
+  var tremble = (phase === "fight" && F && F.tension > 0.65) ? (F.tension - 0.65) * 7 : 0;
+  ctx.save();
+  ctx.translate(185 + rand(-tremble, tremble), SEA_Y - 40);
+  ctx.rotate(lean);
+  ctx.translate(-185, -(SEA_Y - 40));
   drawCat(185, SEA_Y - 78, 1.15, { color: "#98a2ab", glasses: true, hachi: !noHachi, smile: noHachi });
-  // しっぽ竿：tensionの段階でしなる
-  var stageBend = [0.10, 0.26, 0.46, 0.70, 0.95][bendStage(F ? F.tension : 0) - 1];
+  ctx.restore();
+  // しっぽ竿：tensionの段階でしなる。版10：限界近くまで曲がり、先が水面へ引かれる
+  var stageBend = [0.16, 0.38, 0.64, 0.92, 1.22][bendStage(F ? F.tension : 0) - 1];
   var bendTarget = (phase === "fight" || phase === "climax") ? stageBend : 0.12;
   if(phase === "fight" && firstRestNow(F)) bendTarget = 0.10; // 版8の休み：竿のしなりをゆるめる
   bendVis += (bendTarget - bendVis) * 0.25;
-  var tipX = 268 - bendVis * 30, tipY = 62 + bendVis * 78;
-  ctx.strokeStyle = "#98a2ab"; ctx.lineWidth = 9; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(212, SEA_Y - 66);
-  ctx.quadraticCurveTo(268, 84, tipX, tipY); ctx.stroke();
+  var tipX = 272 - bendVis * 18, tipY = 58 + bendVis * 122;
+  ctx.strokeStyle = "#98a2ab"; ctx.lineWidth = 10; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(212 + lean * 38, SEA_Y - 66);
+  ctx.quadraticCurveTo(272 - bendVis * 16, 66 + bendVis * 30, tipX, tipY); ctx.stroke();
   ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tipX, tipY, 5, 0, Math.PI * 2); ctx.stroke();
   if(phase === "wait" || phase === "fight" || phase === "climax" || phase === "silence"){
     var ex = (phase === "wait") ? shadowX : (fp ? fp.x - 40 : 600);
     var ey = (phase === "wait") ? shadowY : (fp ? fp.y : 420);
-    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(ex, ey); ctx.stroke();
+    // 版10：張りが強いほど糸が震える
+    var lineJit = (phase === "fight" && F && F.tension > 0.5) ? (F.tension - 0.5) * 11 : 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.6 + (lineJit ? 0.7 : 0);
+    ctx.beginPath(); ctx.moveTo(tipX, tipY);
+    ctx.quadraticCurveTo((tipX + ex) / 2 + rand(-lineJit, lineJit),
+                         (tipY + ey) / 2 + rand(-lineJit, lineJit), ex, ey);
+    ctx.stroke();
   }
   if(phase === "ginzo"){
     var line = (F && F.nushi) ? "…お前も、待ってたのか" : "…待った分だけ、重いゾウ";
@@ -796,6 +987,7 @@ function draw(){
     ctx.fillText("‥え？ つれた！？", 792, by - 50);
     ctx.fillText("パス♪…じゃなくて、つれた！", 872, by - 56);
   }
+  ctx.restore(); // 版10：画面のゆれのぶんを戻す
   // ふちの赤さ：tension 0.65（段階4）から
   var vg = (phase === "fight" || phase === "climax") && F ? clamp((F.tension - B.EDGE_RED_FROM) / (1 - B.EDGE_RED_FROM), 0, 1) : 0;
   $("vignette").style.opacity = vg.toFixed(2);
@@ -811,13 +1003,13 @@ function roundRect(x, y, w, h, r){
 /* ---------- 入力 ---------- */
 function press(on){
   holding = on;
-  if(on) pressedFlag = true;
+  if(on){ pressedFlag = true; initAudio(); } // 版10：最初のタップで音を始める
 }
 $("wrap").addEventListener("touchstart", function(e){ press(true); }, { passive: true });
 $("wrap").addEventListener("touchend", function(e){ press(false); }, { passive: true });
 $("wrap").addEventListener("mousedown", function(){ press(true); });
 window.addEventListener("mouseup", function(){ press(false); });
-$("startBtn").addEventListener("click", function(){ if(phase === "title") startCast(); });
+$("startBtn").addEventListener("click", function(){ initAudio(); if(phase === "title") startCast(); });
 $("nextBtn").addEventListener("click", function(){
   $("card").style.display = "none";
   setPhase("title");
@@ -867,7 +1059,7 @@ var lastT = 0;
 function loop(ts){
   var dt = Math.min((ts - lastT) / 1000, 0.05);
   lastT = ts;
-  if(dt > 0){ update(dt); draw(); }
+  if(dt > 0){ update(dt); draw(); updateAudio(); }
   requestAnimationFrame(loop);
 }
 if(SIM){ runSim(); }
@@ -880,7 +1072,7 @@ else {
       if(phase === "title" && done < 6) startCast();
       if(done >= 6 && (phase === "title" || phase === "card")) clearInterval(iv);
     }, 300);
-    setInterval(function(){ update(1 / 60); draw(); }, 16);
+    setInterval(function(){ update(1 / 60); draw(); updateAudio(); }, 16);
   } else {
     requestAnimationFrame(loop);
   }
