@@ -100,7 +100,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="jinro-pop",BAN="3";
+  var NAME="jinro-pop",BAN="4";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -112,7 +112,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 4</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -123,7 +123,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="jinro-pop",BAN="3";
+  var NAME="jinro-pop",BAN="4";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -141,7 +141,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div class="wrap">
 
   <h1>🐾 ねこねこワンナイト人狼 🐾</h1>
-  <p class="subtitle">4人で遊ぶ、1ゲーム約10分の人狼ゲーム<br>チャットに「コード」を貼り合って遊びます</p>
+  <p class="subtitle">4人で遊ぶ、1ゲーム約5分の人狼ゲーム<br>チャットに「コード」を貼り合って遊びます</p>
 
   <div class="steps" id="stepbar">
     <span class="step" id="step1">① カードを配る</span>
@@ -154,21 +154,19 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
   <div class="screen" id="scr-top">
     <div class="card">
       <button class="btn btn-main" onclick="startDeal()">🎲 ゲームをはじめる（カードを配る人）</button>
-      <button class="btn btn-blue" onclick="goCodeIn('night')">🌙 夜の行動をする（コードを持っている人）</button>
-      <button class="btn btn-green" onclick="goCodeIn('vote')">🗳 投票する（話し合いが終わった人）</button>
-      <button class="btn" onclick="goCodeIn('review')">🔍 自分の役を見直す（話し合いのとき）</button>
-      <button class="btn" onclick="showTally()">🏆 結果を集計する（投票コードが4つ集まったら）</button>
+      <button class="btn btn-blue" onclick="goCodeIn()">📩 配布コードを入力する</button>
+      <button class="btn" onclick="showTally()">🏆 結果を集計する（コードが全部集まったら）</button>
       <p class="small center">はじめての方は、下の「遊び方」を先に読んでください。</p>
     </div>
 
     <div class="card">
       <h2>📖 遊び方</h2>
       <ol class="howto">
-        <li>配る人が「ゲームをはじめる」を押すと、<b>夜コード</b>が出ます。チャットに貼ってください。</li>
-        <li>全員が、そのコードを入力して自分の役を見て、<b>夜の行動</b>をします。行動が終わると新しいコードが出るので、チャットに貼ってください。次の人は<b>一番新しいコード</b>を使ってください。</li>
-        <li>全員の夜の行動が終わったら、画面の外で<b>話し合い</b>（3分くらいが目安）。</li>
-        <li>全員がこのページで<b>投票</b>して、<b>投票コード</b>をチャットに貼ります。</li>
-        <li>だれか1人が、4人分の投票コードを集計すると<b>結果</b>が出ます。</li>
+        <li>配る人が「ゲームをはじめる」を押すと、<b>配布コード</b>が出ます。チャットに貼ってください。</li>
+        <li>全員が、配布コードを入力して自分の役を見て、<b>夜の行動</b>をします。終わると自分の<b>行動コード</b>が出るので、チャットに貼ってください。<b>順番はありません。</b>全員が同時にやって大丈夫です。</li>
+        <li>行動コードが4つ集まったら、画面の外で<b>話し合い</b>（3分くらいが目安）。</li>
+        <li>全員が、配布コードから<b>投票</b>して、<b>投票コード</b>をチャットに貼ります。投票も全員同時で大丈夫です。</li>
+        <li>だれか1人が、配布コード・行動コード4つ・投票コード4つを集計すると<b>結果</b>が出ます。</li>
       </ol>
       <div class="note">プレイヤー番号（1〜4）は、遊ぶ前にチャットで決めておいてください（例：1＝ドラ、2＝タマ、3＝タダシ、4＝BJ）。<br>カードは全部で6枚。人狼2枚・占い師1枚・怪盗1枚・村人2枚を、4人に1枚ずつ配り、残り2枚は中央に伏せて置きます。</div>
       <div class="note"><b>夜の行動は、全員同時にしていることになります。</b>占い師が見たり、人狼が仲間を確かめたりするのは「配られたときのカード」で、怪盗の交換は最後の結果にだけ効きます。だから、だれが先にコードを入力しても、結果は変わりません。</div>
@@ -185,16 +183,15 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
       </div>
     </div>
   </div>
-
   <!-- ===== 配布 ===== -->
   <div class="screen hidden" id="scr-deal">
     <div class="card">
       <h2>🎲 カードを配りました！</h2>
-      <p>これが<b>夜コード</b>です。チャットに貼って、全員に知らせてください。</p>
+      <p>これが<b>配布コード</b>です。チャットに貼って、全員に知らせてください。</p>
       <input class="codebox" id="dealCode" readonly value="">
       <button class="btn btn-main" onclick="copyFrom('dealCode', this)">📋 コードをコピーする</button>
       <p class="ok-msg" id="dealCopied"></p>
-      <p>全員がこのコードを使って、自分の役を見て夜の行動をします。配った人も忘れずに、自分の夜の行動をしてください。</p>
+      <p>全員がこのコードを使って、自分の役を見て夜の行動をします。<b>順番はありません。</b>配った人も忘れずに、自分の夜の行動をしてください。</p>
       <button class="btn btn-blue" onclick="dealToNight()">🌙 自分の夜の行動へ進む</button>
       <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
     </div>
@@ -203,11 +200,24 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
   <!-- ===== コード入力 ===== -->
   <div class="screen hidden" id="scr-codein">
     <div class="card">
-      <h2 id="codeinTitle">コードを入力してください</h2>
-      <p id="codeinDesc"></p>
+      <h2>📩 配布コードを入力してください</h2>
+      <p>チャットに貼られた<b>配布コード</b>（Nではじまる文字）を入力してください。</p>
       <input class="codein" id="codeInput" placeholder="例：NXXXXXX" autocomplete="off" autocapitalize="characters">
       <p class="err" id="codeinErr"></p>
       <button class="btn btn-main" onclick="loadCode()">読みこむ</button>
+      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
+    </div>
+  </div>
+
+  <!-- ===== ハブ（コードで何をする？） ===== -->
+  <div class="screen hidden" id="scr-hub">
+    <div class="card">
+      <h2>🐾 このコードで何をしますか？</h2>
+      <p class="center">したいことを選んでください。</p>
+      <button class="btn btn-blue" style="font-size:23px; padding:20px 14px;" onclick="hubGo('night')">🌙 夜の行動をする</button>
+      <button class="btn btn-green" style="font-size:23px; padding:20px 14px;" onclick="hubGo('vote')">🗳 投票する</button>
+      <button class="btn" style="font-size:23px; padding:20px 14px;" onclick="hubGo('review')">🔍 自分の役を見直す</button>
+      <button class="btn" style="font-size:23px; padding:20px 14px;" onclick="hubTally()">🏆 結果を集計する</button>
       <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
     </div>
   </div>
@@ -243,22 +253,22 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
       <h2>🌙 夜の行動</h2>
       <p class="center small">夜の行動は全員同時です。見るカードは、配られたときのものです。</p>
       <div id="nightBody"></div>
-      <button class="btn btn-main" id="finishNightBtn" onclick="finishNight()">✅ 行動をおわる（コードを受け取る）</button>
+      <button class="btn btn-main" id="finishNightBtn" onclick="finishAction()">✅ 行動をおわる（行動コードを受け取る）</button>
       <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
     </div>
   </div>
 
-  <!-- ===== 夜コード出力 ===== -->
-  <div class="screen hidden" id="scr-codeout">
+  <!-- ===== 行動コード出力 ===== -->
+  <div class="screen hidden" id="scr-actout">
     <div class="card">
-      <h2>📩 新しい夜コードです</h2>
-      <p id="codeoutMsg"></p>
-      <input class="codebox" id="outCode" readonly value="">
-      <button class="btn btn-main" onclick="copyFrom('outCode', this)">📋 コードをコピーする</button>
-      <p class="ok-msg" id="outCopied"></p>
-      <p>このコードをチャットに貼ってください。次の人は、このコードを使って夜の行動をします。</p>
-      <button class="btn btn-green hidden" id="codeoutVoteBtn" style="font-size:24px; padding:22px 14px;" onclick="afterNight('vote')">🗳 投票する</button>
-      <button class="btn hidden" id="codeoutReviewBtn" onclick="afterNight('review')">🔍 自分の役を見直す</button>
+      <h2>📩 あなたの行動コードです</h2>
+      <p>このコードをチャットに貼ってください。夜の行動はこれで終わりです。<br>全員が、ほかの人を待たずに自分の行動コードを出してください。</p>
+      <input class="codebox" id="actCode" readonly value="">
+      <button class="btn btn-main" onclick="copyFrom('actCode', this)">📋 コードをコピーする</button>
+      <p class="ok-msg" id="actCopied"></p>
+      <p>行動コードが4つ集まったら、画面の外で<b>話し合い</b>をしてください。そのあとは投票です。</p>
+      <button class="btn btn-green" style="font-size:24px; padding:22px 14px;" onclick="actToVote()">🗳 投票する</button>
+      <button class="btn" onclick="actToReview()">🔍 自分の役を見直す</button>
       <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
     </div>
   </div>
@@ -277,7 +287,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
   <div class="screen hidden" id="scr-voteout">
     <div class="card">
       <h2>📩 あなたの投票コードです</h2>
-      <p>このコードをチャットに貼ってください。4人分が集まったら、だれか1人が集計してください。</p>
+      <p>このコードをチャットに貼ってください。配布コード・行動コード4つ・投票コード4つが集まったら、だれか1人が集計してください。</p>
       <input class="codebox" id="voteCode" readonly value="">
       <button class="btn btn-main" onclick="copyFrom('voteCode', this)">📋 コードをコピーする</button>
       <p class="ok-msg" id="voteCopied"></p>
@@ -285,21 +295,10 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
     </div>
   </div>
 
-  <!-- ===== 夜おわり（最終コード入力後） ===== -->
-  <div class="screen hidden" id="scr-after">
-    <div class="card">
-      <h2>🌙 夜は終わりました！</h2>
-      <p class="center">全員の夜の行動が終わっているコードです。<br>画面の外で<b>話し合い</b>をしてから、投票してください。</p>
-      <button class="btn btn-green" style="font-size:26px; padding:24px 14px;" onclick="afterNight('vote')">🗳 投票する</button>
-      <button class="btn" onclick="afterNight('review')">🔍 自分の役を見直す</button>
-      <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
-    </div>
-  </div>
-
   <!-- ===== 役の見直し ===== -->
   <div class="screen hidden" id="scr-review">
     <div class="card">
-      <h2>🔍 あなたの今の役</h2>
+      <h2>🔍 あなたの役</h2>
       <div id="reviewBody"></div>
       <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
     </div>
@@ -309,11 +308,19 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
   <div class="screen hidden" id="scr-tally">
     <div class="card">
       <h2>🏆 結果を集計します</h2>
-      <p>チャットに集まった<b>投票コード4つ</b>を、1つずつ貼ってください（順番はどれでも大丈夫です）。</p>
-      <input class="codein" id="tally0" placeholder="投票コード 1" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
-      <input class="codein" id="tally1" placeholder="投票コード 2" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
-      <input class="codein" id="tally2" placeholder="投票コード 3" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
-      <input class="codein" id="tally3" placeholder="投票コード 4" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <p>チャットに集まったコードを貼ってください。<b>配布コード1つ・行動コード4つ・投票コード4つ</b>が必要です（順番はどれでも大丈夫です）。</p>
+      <p style="margin:10px 0 2px;"><b>配布コード</b>（Nではじまる文字）</p>
+      <input class="codein" id="tallyDeal" placeholder="配布コード" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <p style="margin:10px 0 2px;"><b>行動コード</b>（Aではじまる文字）×4</p>
+      <input class="codein" id="tallyAct0" placeholder="行動コード 1" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tallyAct1" placeholder="行動コード 2" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tallyAct2" placeholder="行動コード 3" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tallyAct3" placeholder="行動コード 4" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <p style="margin:10px 0 2px;"><b>投票コード</b>（Vではじまる文字）×4</p>
+      <input class="codein" id="tallyVote0" placeholder="投票コード 1" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tallyVote1" placeholder="投票コード 2" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tallyVote2" placeholder="投票コード 3" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
+      <input class="codein" id="tallyVote3" placeholder="投票コード 4" autocomplete="off" autocapitalize="characters" style="margin:8px 0;">
       <p class="err" id="tallyErr"></p>
       <button class="btn btn-main" onclick="doTally()">🏆 結果を見る！</button>
       <button class="btn btn-gray" onclick="goTop()">トップへ戻る</button>
@@ -342,9 +349,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 /* ===== ゲームのしくみ =====
    カードは6枚：プレイヤー1〜4（0〜3番）と中央2枚（4・5番）。
    役は数字で表す：0=人狼 1=占い師 2=怪盗 3=村人。
+   流れは「配布コード1つ」で全員が同時に動く形（版4）：
+   配布コード（N）＝種＋配られたカード。行動コード（A）＝それに行動した人と
+   怪盗の交換先を足したもの。投票コード（V）＝投票した人と相手。
+   集計は、配布コード＋行動コード4つ＋投票コード4つから最終配置を出す。
    夜は「全員同時」：占い師・人狼が見たり確かめたりするのは配られたときの
-   カード（dealt）だけ。怪盗の交換（swap）は、最後の結果（computeFinal）に
-   だけ効く。コードは、ゲームごとの種（seed）と一緒に符号をかき混ぜてあり、
+   カード（dealt）だけ。怪盗の交換は、最後の結果にだけ効く。
+   コードは、ゲームごとの種（seed）と一緒に符号をかき混ぜてあり、
    役の名前は含まれず、パターンからも読めない形にしてある。
    伏せた中央カードの役は、このページのどこにも表示しません
    （占い師が自分の行動で見たときと、最後の結果画面だけ例外）。 */
@@ -383,11 +394,13 @@ function cleanCode(s) {
 
 /* コードの符号化：
    文字は、似た文字（0とO、1とIなど）を外した32文字だけを使う。
-   中身（種・配布・交換・行動ずみ／票）は40ビットの数字に詰め、
+   中身（種・配布・行動・票）は40ビットまでの数字に詰め、
    Feistel型の置換で全体をかき混ぜてから文字にする。
    1か所の違いでコード全体が変わるので、パターンから役や票は読めない。
    静的ページなので完全な暗号化ではないが、推測・パターン読みはできない形。
-   最後の1文字はチェック用で、打ちまちがいは「コードが違います」で止まる。 */
+   最後の1文字はチェック用で、打ちまちがいは「コードが違います」で止まる。
+   種類ごとにチェックの種（typeBit）を変えてあるので、
+   版3のコード（N/V）も、新しいコードとは混ざらない。 */
 var CODE_ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var FEISTEL_KEYS = [0x9E377, 0x85EB3, 0xC2B2A, 0x27D4E, 0x1656C, 0xD3A58];
 function feistelF(x, k) {
@@ -433,52 +446,70 @@ function unpackCode(code, prefix, typeBit) {
   for (i = 0; i < 8; i++) { y = y * 32 + digs[i]; }
   return unscramble40(y);
 }
-/* 夜コード：種＋配られたカード＋怪盗の交換先＋行動ずみの印（4人分） */
-function encodeNight(st) {
-  var p = st.seed;
-  p = p * 4096 + cardsToNum(st.dealt);
-  p = p * 8 + (st.swap + 1);
-  p = p * 16 + st.done;
-  return packCode('N', p, 7);
+/* 配布コード：種＋配られたカード */
+function encodeDeal(st) {
+  var p = st.seed * 4096 + cardsToNum(st.dealt);
+  return packCode('N', p, 11);
 }
-function decodeNight(code) {
-  var p = unpackCode(code, 'N', 7);
+function decodeDeal(code) {
+  var p = unpackCode(code, 'N', 11);
   if (p === null) return null;
-  var done = p % 16; p = Math.floor(p / 16);
-  var swap = (p % 8) - 1; p = Math.floor(p / 8);
-  if (swap < -1 || swap > 3) return null;
   var dealt = numToCards(p % 4096); p = Math.floor(p / 4096);
   if (p >= 1048576) return null;
   if (!validCards(dealt)) return null;
-  return { seed: p, dealt: dealt, swap: swap, done: done };
+  return { seed: p, dealt: dealt };
 }
-/* 最終配置：配られたカードに、怪盗の交換だけを効かせたもの。
-   結果・勝敗・見直しは、こちらを使う。 */
-function computeFinal(st) {
-  var fin = st.dealt.slice(0), r = -1, i;
-  if (st.swap >= 0) {
-    for (i = 0; i < 4; i++) { if (st.dealt[i] === ROLE_ROBBER) r = i; }
-    if (r >= 0 && r !== st.swap) { fin[r] = st.dealt[st.swap]; fin[st.swap] = st.dealt[r]; }
-  }
-  return fin;
+/* 行動コード：種＋配られたカード＋行動した人＋行動の中身。
+   行動の中身（act）は、怪盗だけ意味を持つ：0＝交換しない、1〜4＝交換相手の番号＋1。
+   ほかの役は必ず0。占い師が何を見たかは、結果に影響しないのでコードには入れない。 */
+function encodeAction(st, actor, act) {
+  var p = st.seed * 4096 + cardsToNum(st.dealt);
+  p = p * 4 + actor;
+  p = p * 8 + act;
+  return packCode('A', p, 23);
 }
-/* 投票コード：種＋最終配置＋投票した人＋投票された人 */
-function encodeVote(seed, curCards, voter, target) {
-  var p = seed;
-  p = p * 4096 + cardsToNum(curCards);
-  p = p * 4 + voter; p = p * 4 + target;
-  return packCode('V', p, 19);
+function decodeAction(code) {
+  var p = unpackCode(code, 'A', 23);
+  if (p === null) return null;
+  var act = p % 8; p = Math.floor(p / 8);
+  var actor = p % 4; p = Math.floor(p / 4);
+  var dealt = numToCards(p % 4096); p = Math.floor(p / 4096);
+  if (p >= 1048576) return null;
+  if (!validCards(dealt)) return null;
+  if (dealt[actor] === ROLE_ROBBER) {
+    if (act > 4) return null;
+    if (act === actor + 1) return null;
+  } else if (act !== 0) return null;
+  return { seed: p, dealt: dealt, actor: actor, act: act };
+}
+/* 投票コード：種＋配られたカード＋投票した人＋投票された人 */
+function encodeVote(st, voter, target) {
+  var p = st.seed * 4096 + cardsToNum(st.dealt);
+  p = p * 4 + voter;
+  p = p * 4 + target;
+  return packCode('V', p, 5);
 }
 function decodeVote(code) {
-  var p = unpackCode(code, 'V', 19);
+  var p = unpackCode(code, 'V', 5);
   if (p === null) return null;
   var target = p % 4; p = Math.floor(p / 4);
   var voter = p % 4; p = Math.floor(p / 4);
-  var cur = numToCards(p % 4096); p = Math.floor(p / 4096);
+  var dealt = numToCards(p % 4096); p = Math.floor(p / 4096);
   if (p >= 1048576) return null;
-  if (!validCards(cur)) return null;
+  if (!validCards(dealt)) return null;
   if (voter === target) return null;
-  return { seed: p, cur: cur, voter: voter, target: target };
+  return { seed: p, dealt: dealt, voter: voter, target: target };
+}
+/* 最終配置：配られたカードに、怪盗の交換だけを効かせたもの。
+   結果・勝敗・見直し（交換の反映）は、こちらを使う。
+   swap は交換相手の番号（交換なしは -1）。 */
+function finalFrom(dealt, swap) {
+  var fin = dealt.slice(0), r = -1, i;
+  if (swap >= 0) {
+    for (i = 0; i < 4; i++) { if (dealt[i] === ROLE_ROBBER) r = i; }
+    if (r >= 0 && r !== swap) { fin[r] = dealt[swap]; fin[swap] = dealt[r]; }
+  }
+  return fin;
 }
 /* 勝敗の判定：votes[投票した人] = 投票された人 */
 function judge(cur, votes) {
@@ -499,21 +530,29 @@ function judge(cur, votes) {
 }
 
 /* ===== 画面の動き ===== */
-var S = null;        /* 今の夜の状態 {seed, dealt, swap, done} */
-var ME = -1;         /* 自分のプレイヤー番号 */
-var MODE = 'night';  /* コード入力の目的：'night' か 'vote' か 'review' */
+var S = null;         /* 配布コードの状態 {seed, dealt} */
+var ME = -1;          /* 自分のプレイヤー番号 */
+var FLOW = 'night';   /* 「だれ？」の行き先：'night' か 'vote' か 'review' */
+var ACT = 0;          /* 自分の行動の中身（怪盗の交換相手＋1。それ以外は0） */
+var ACT_READY = false;/* 行動が確定したか（占い師・怪盗は選択が必要） */
 
 function el(id) { return document.getElementById(id); }
-/* 役を見た画面・夜の行動の画面に残った役名・説明・絵を、DOMから消す。
+/* 役を見た画面・夜の行動の画面・見直し・結果に残った役名・説明・絵を、DOMから消す。
    画面が隠れてもテキストが残っていると、伏せた役が読めてしまうため、
-   次の画面へ進むたびに消す（役は revealRole が、夜の中身は renderNight が毎回入れ直す）。
-   夜の画面を表示するときだけ、その中身は残す。 */
+   次の画面へ進むたびに消す（中身は各画面が表示のたびに入れ直す）。 */
 function scrubRoleTraces(keepId) {
   el('roleName').innerHTML = '';
   el('roleDesc').innerHTML = '';
   el('roleImg').removeAttribute('src');
   if (keepId !== 'scr-night') { el('nightBody').innerHTML = ''; }
   if (keepId !== 'scr-review') { el('reviewBody').innerHTML = ''; }
+  if (keepId !== 'scr-result') {
+    el('winnerBanner').innerHTML = '';
+    el('resultReason').innerHTML = '';
+    el('resultPlayers').innerHTML = '';
+    el('resultCenter').innerHTML = '';
+    el('resultVotes').innerHTML = '';
+  }
 }
 function show(phase, id) {
   var screens = document.getElementsByClassName('screen'), i;
@@ -546,48 +585,37 @@ function copyFrom(id, btn) {
 /* --- 配る --- */
 function startDeal() {
   var dealt = shuffleCards();
-  S = { seed: Math.floor(Math.random() * 1048576), dealt: dealt, swap: -1, done: 0 };
-  el('dealCode').value = encodeNight(S);
+  S = { seed: Math.floor(Math.random() * 1048576), dealt: dealt };
+  el('dealCode').value = encodeDeal(S);
   el('dealCopied').innerHTML = '';
   show(1, 'scr-deal');
 }
-function dealToNight() { MODE = 'night'; buildWho(); show(2, 'scr-whoami'); }
+function dealToNight() { FLOW = 'night'; buildWho(); show(2, 'scr-whoami'); }
 
-/* --- コード入力 --- */
-function goCodeIn(mode) {
-  MODE = mode;
+/* --- コード入力 → ハブ --- */
+function goCodeIn() {
   el('codeInput').value = '';
   el('codeinErr').innerHTML = '';
-  if (mode === 'night') {
-    el('codeinTitle').innerHTML = '🌙 夜コードを入力してください';
-    el('codeinDesc').innerHTML = 'チャットに貼られた、<b>一番新しい夜コード</b>（Nではじまる文字）を入力してください。';
-    show(2, 'scr-codein');
-  } else if (mode === 'review') {
-    el('codeinTitle').innerHTML = '🔍 自分の役を見直します';
-    el('codeinDesc').innerHTML = 'チャットに貼られた、<b>一番新しい夜コード</b>（Nではじまる文字）を入力してください。表示されるのは、あなたの今の役だけです。';
-    show(2, 'scr-codein');
-  } else {
-    el('codeinTitle').innerHTML = '🗳 投票の準備';
-    el('codeinDesc').innerHTML = '全員の夜の行動が終わった、<b>一番新しい夜コード</b>（Nではじまる文字）を入力してください。';
-    show(3, 'scr-codein');
-  }
+  show(2, 'scr-codein');
 }
 function loadCode() {
-  var st = decodeNight(el('codeInput').value);
+  var st = decodeDeal(el('codeInput').value);
   if (!st) {
-    el('codeinErr').innerHTML = 'コードが違います。打ちまちがいがないか、一番新しい夜コードかどうか、確かめてください。';
+    el('codeinErr').innerHTML = 'コードが違います。打ちまちがいがないか、配布コード（Nではじまる文字）かどうか、確かめてください。';
     return;
   }
   S = st;
-  if (MODE === 'night' && S.done === 15) { show(3, 'scr-after'); return; }
-  buildWho();
-  show(MODE === 'vote' ? 3 : 2, 'scr-whoami');
+  show(2, 'scr-hub');
 }
-/* 夜おわり画面・夜コード出力画面から、投票／見直しへ進む */
-function afterNight(mode) {
-  MODE = mode;
+function hubGo(flow) {
+  FLOW = flow;
   buildWho();
-  show(mode === 'vote' ? 3 : 2, 'scr-whoami');
+  show(flow === 'vote' ? 3 : 2, 'scr-whoami');
+}
+function hubTally() {
+  el('tallyDeal').value = encodeDeal(S);
+  el('tallyErr').innerHTML = '';
+  show(4, 'scr-tally');
 }
 
 /* --- だれ？ --- */
@@ -600,23 +628,17 @@ function buildWho() {
 }
 function pickPlayer(i) {
   ME = i;
-  if (MODE === 'night') {
+  if (FLOW === 'night') {
     el('faceDown').className = 'facedown';
     el('roleReveal').className = 'hidden';
     el('toNightBtn').className = 'btn btn-main hidden';
     show(2, 'scr-role');
-  } else if (MODE === 'review') {
+  } else if (FLOW === 'review') {
     renderReview();
   } else {
     renderVote();
     show(3, 'scr-vote');
   }
-}
-/* --- 役の見直し（自分の現在の役だけ・最終配置から） --- */
-function renderReview() {
-  var fin = computeFinal(S);
-  el('reviewBody').innerHTML = '<p class="center">交換も含めた、あなたの<b>今の役</b>は…</p>' + roleCardHtml(fin[ME]) + '<p class="center">ほかの人の役は、ここには出ません。</p>';
-  show(2, 'scr-review');
 }
 
 /* --- 役を見る --- */
@@ -629,22 +651,18 @@ function revealRole() {
   el('roleReveal').className = '';
   el('toNightBtn').className = 'btn btn-main';
 }
-
-/* --- 夜の行動 --- */
 function roleCardHtml(roleId) {
   var r = ROLES[roleId];
   return '<div class="center"><img class="roleimg" src="' + r.img + '" alt="' + r.name + '"><p class="rolename">' + r.name + '</p></div>';
 }
+
+/* --- 夜の行動（全員同時・配布コードだけを使う） --- */
 function renderNight() {
   var myRole = S.dealt[ME];
   var info = '', choices = '', i, html = '';
-  el('finishNightBtn').disabled = false;
-  if (S.done & (1 << ME)) {
-    info = '<p class="center">あなたは、もう夜の行動を終えています。<br>そのまま下のボタンを押して、コードを受け取ってください。</p>';
-    el('nightBody').innerHTML = info;
-    show(2, 'scr-night');
-    return;
-  }
+  ACT = 0;
+  ACT_READY = (myRole === ROLE_WOLF || myRole === ROLE_VILLAGER);
+  el('finishNightBtn').disabled = !ACT_READY;
   if (myRole === ROLE_WOLF) {
     var partner = -1;
     for (i = 0; i < 4; i++) { if (i !== ME && S.dealt[i] === ROLE_WOLF) partner = i; }
@@ -660,7 +678,6 @@ function renderNight() {
       if (i !== ME) choices += '<button class="btn pbtn" onclick="seerPlayer(' + i + ')">👀 ' + PLAYER_EMOJI[i] + ' ' + PLAYER_NAMES[i] + ' のカードを見る</button>';
     }
     choices += '<button class="btn pbtn" onclick="seerCenter()">👀 中央のカード2枚を見る</button>';
-    el('finishNightBtn').disabled = true;
     html += '<div id="nightChoices">' + choices + '</div><div id="nightResult"></div>';
   } else if (myRole === ROLE_ROBBER) {
     html = roleCardHtml(myRole) + '<p class="center">だれのカードと交換しますか？</p>';
@@ -668,7 +685,6 @@ function renderNight() {
       if (i !== ME) choices += '<button class="btn pbtn" onclick="robberSwap(' + i + ')">🔄 ' + PLAYER_EMOJI[i] + ' ' + PLAYER_NAMES[i] + ' と交換する</button>';
     }
     choices += '<button class="btn pbtn" onclick="robberPass()">交換しない</button>';
-    el('finishNightBtn').disabled = true;
     html += '<div id="nightChoices">' + choices + '</div><div id="nightResult"></div>';
   } else {
     html = roleCardHtml(myRole) + '<p class="center">村人は、夜にすることはありません。<br>そのまま下のボタンを押してください。</p>';
@@ -679,6 +695,7 @@ function renderNight() {
 function seerPlayer(j) {
   el('nightChoices').innerHTML = '';
   el('nightResult').innerHTML = '<p class="center">' + PLAYER_EMOJI[j] + ' ' + PLAYER_NAMES[j] + ' さんのカードは…</p>' + roleCardHtml(S.dealt[j]) + '<p class="center">このことは、ほかの人には内緒です。</p>';
+  ACT_READY = true;
   el('finishNightBtn').disabled = false;
 }
 function seerCenter() {
@@ -687,50 +704,80 @@ function seerCenter() {
     '<div class="center"><img class="roleimg-s" src="' + ROLES[S.dealt[4]].img + '" alt=""> <b style="font-size:20px;">' + ROLES[S.dealt[4]].name + '</b></div>' +
     '<div class="center" style="margin-top:8px;"><img class="roleimg-s" src="' + ROLES[S.dealt[5]].img + '" alt=""> <b style="font-size:20px;">' + ROLES[S.dealt[5]].name + '</b></div>' +
     '<p class="center">このことは、ほかの人には内緒です。</p>';
+  ACT_READY = true;
   el('finishNightBtn').disabled = false;
 }
 function robberSwap(j) {
-  S.swap = j;
+  ACT = j + 1;
   el('nightChoices').innerHTML = '';
   el('nightResult').innerHTML = '<p class="center">' + PLAYER_EMOJI[j] + ' ' + PLAYER_NAMES[j] + ' さんのカードと交換しました。<br>あなたの新しい役は…</p>' + roleCardHtml(S.dealt[j]) + '<p class="center">交換は、最後の結果にだけ効きます。交換したことは、相手には分かりません。</p>';
+  ACT_READY = true;
   el('finishNightBtn').disabled = false;
 }
 function robberPass() {
+  ACT = 0;
   el('nightChoices').innerHTML = '';
   el('nightResult').innerHTML = '<p class="center">交換しませんでした。あなたの役はそのままです。</p>';
+  ACT_READY = true;
   el('finishNightBtn').disabled = false;
 }
-function countDone(done) { var n = 0, i; for (i = 0; i < 4; i++) { if (done & (1 << i)) n++; } return n; }
-function finishNight() {
-  S.done = S.done | (1 << ME);
-  el('outCode').value = encodeNight(S);
-  el('outCopied').innerHTML = '';
-  var n = countDone(S.done);
-  el('codeoutVoteBtn').className = 'btn btn-green' + (n >= 4 ? '' : ' hidden');
-  el('codeoutReviewBtn').className = 'btn' + (n >= 4 ? '' : ' hidden');
-  if (n >= 4) {
-    el('codeoutMsg').innerHTML = '🎉 <b>全員の夜の行動が終わりました！</b><br>このコードをチャットに貼って、話し合いをはじめてください。話し合いのあとは、全員がこのコードで投票します。';
-  } else {
-    el('codeoutMsg').innerHTML = '夜の行動が終わった人：<b>' + n + '／4人</b>（あと' + (4 - n) + '人）。';
-  }
-  show(2, 'scr-codeout');
+function finishAction() {
+  if (!ACT_READY) return;
+  el('actCode').value = encodeAction(S, ME, ACT);
+  el('actCopied').innerHTML = '';
+  show(2, 'scr-actout');
 }
+function actToVote() {
+  FLOW = 'vote';
+  renderVote();
+  show(3, 'scr-vote');
+}
+function actToReview() { renderReview(); }
 
-/* --- 投票 --- */
+/* --- 投票（全員同時・配布コードから） --- */
 function renderVote() {
   var html = '', i;
-  if (S.done !== 15) {
-    html += '<div class="note">⚠ まだ夜の行動が終わっていない人がいるようです（' + countDone(S.done) + '／4人）。全員が終わってから投票するのがおすすめです。</div>';
-  }
   for (i = 0; i < 4; i++) {
     if (i !== ME) html += '<button class="btn pbtn" onclick="castVote(' + i + ')">' + PLAYER_EMOJI[i] + ' ' + PLAYER_NAMES[i] + '</button>';
   }
   el('voteButtons').innerHTML = html;
 }
 function castVote(j) {
-  el('voteCode').value = encodeVote(S.seed, computeFinal(S), ME, j);
+  el('voteCode').value = encodeVote(S, ME, j);
   el('voteCopied').innerHTML = '';
   show(3, 'scr-voteout');
+}
+
+/* --- 役の見直し（自分の役だけ） ---
+   配布コードと自分の番号で「配られた役」を出す。
+   怪盗の行動コードが入れられたら、交換を反映した「今の役」も出す。
+   ほかの人の役は、ここには一切出さない。 */
+function renderReview() {
+  var html = '<p class="center">あなたに<b>配られた役</b>は…</p>' + roleCardHtml(S.dealt[ME]);
+  html += '<div class="note">怪盗と交換されていたら、今の役は変わっていることがあります。<br>怪盗の<b>行動コード</b>（Aではじまる文字）を持っていたら、下に入れてください。交換を反映した今の役を出します。</div>';
+  html += '<input class="codein" id="reviewActInput" placeholder="怪盗の行動コード（任意）" autocomplete="off" autocapitalize="characters">';
+  html += '<p class="err" id="reviewErr"></p>';
+  html += '<button class="btn btn-blue" onclick="applyReviewSwap()">🔄 交換を反映して見直す</button>';
+  html += '<div id="reviewNow"></div>';
+  el('reviewBody').innerHTML = html;
+  show(2, 'scr-review');
+}
+function applyReviewSwap() {
+  var raw = el('reviewActInput').value;
+  var err = el('reviewErr');
+  if (cleanCode(raw) === '') { err.innerHTML = '怪盗の行動コードを入力してください（入れなくても、配られた役は上の通りです）。'; return; }
+  var d = decodeAction(raw);
+  if (!d) { err.innerHTML = 'コードが違います。怪盗の行動コード（Aではじまる文字）か、打ちまちがいがないか確かめてください。'; return; }
+  if (d.seed !== S.seed || cardsToNum(d.dealt) !== cardsToNum(S.dealt)) { err.innerHTML = 'そのコードは、このゲームのものではありません。'; return; }
+  if (d.dealt[d.actor] !== ROLE_ROBBER) { err.innerHTML = 'それは怪盗の行動コードではありません。'; return; }
+  err.innerHTML = '';
+  var fin = finalFrom(S.dealt, d.act - 1);
+  var msg;
+  if (d.act === 0) { msg = '怪盗は、だれとも交換しませんでした。'; }
+  else if (ME === d.actor) { msg = 'あなたは ' + PLAYER_NAMES[d.act - 1] + ' さんと交換しました。'; }
+  else if (ME === d.act - 1) { msg = 'あなたは怪盗と交換されました。'; }
+  else { msg = '交換されたのは、ほかの2人です。あなたの役は変わっていません。'; }
+  el('reviewNow').innerHTML = '<p class="center">' + msg + '<br>あなたの<b>今の役</b>は…</p>' + roleCardHtml(fin[ME]);
 }
 
 /* --- 集計と結果 --- */
@@ -738,22 +785,54 @@ function showTally() {
   el('tallyErr').innerHTML = '';
   show(4, 'scr-tally');
 }
+function playerList(idxs) {
+  var names = [], i;
+  for (i = 0; i < idxs.length; i++) { names.push(PLAYER_NAMES[idxs[i]]); }
+  return names.join('・');
+}
 function doTally() {
-  var codes = [], i, d, votes = [ -1, -1, -1, -1 ], curKey = null, cur = null;
+  var err = el('tallyErr'), i, raw, d;
+  function fail(msg) { err.innerHTML = msg; }
+  /* 配布コード */
+  raw = el('tallyDeal').value;
+  if (cleanCode(raw) === '') { fail('配布コードが足りません。配布コードを入力してください。'); return; }
+  var deal = decodeDeal(raw);
+  if (!deal) { fail('配布コードが違います。Nではじまる文字か、打ちまちがいがないか確かめてください。'); return; }
+  var key = deal.seed + ':' + cardsToNum(deal.dealt);
+  /* 行動コード×4 */
+  var acts = [null, null, null, null];
   for (i = 0; i < 4; i++) {
-    var raw = el('tally' + i).value;
-    if (cleanCode(raw) === '') { el('tallyErr').innerHTML = '投票コードが足りません（' + (i + 1) + 'つ目が空です）。'; return; }
-    d = decodeVote(raw);
-    if (!d) { el('tallyErr').innerHTML = (i + 1) + 'つ目のコードが違います。投票コード（Vではじまる文字）か、打ちまちがいがないか確かめてください。'; return; }
-    var key = d.seed + ':' + cardsToNum(d.cur);
-    if (curKey === null) { curKey = key; cur = d.cur; }
-    else if (key !== curKey) { el('tallyErr').innerHTML = '投票コードがそろっていません。同じゲームのコードかどうか、確かめてください。'; return; }
-    if (votes[d.voter] !== -1) { el('tallyErr').innerHTML = '同じ人の投票コードが重なっています。4人分そろえてください。'; return; }
-    votes[d.voter] = d.target;
-    codes.push(d);
+    raw = el('tallyAct' + i).value;
+    if (cleanCode(raw) === '') { fail('行動コードが足りません（' + (i + 1) + 'つ目が空です）。4人分そろえてください。'); return; }
+    d = decodeAction(raw);
+    if (!d) { fail((i + 1) + 'つ目の行動コードが違います。Aではじまる文字か、打ちまちがいがないか確かめてください。'); return; }
+    if ((d.seed + ':' + cardsToNum(d.dealt)) !== key) { fail('行動コードの中に、このゲームではないコードが混ざっています。'); return; }
+    if (acts[d.actor]) { fail(PLAYER_NAMES[d.actor] + ' の行動コードが重なっています。4人分そろえてください。'); return; }
+    acts[d.actor] = d;
   }
-  var res = judge(cur, votes);
-  renderResult(cur, votes, res);
+  var missing = [];
+  for (i = 0; i < 4; i++) { if (!acts[i]) missing.push(i); }
+  if (missing.length) { fail('行動コードが足りません：' + playerList(missing) + ' の分がありません。'); return; }
+  /* 投票コード×4 */
+  var votes = [-1, -1, -1, -1];
+  for (i = 0; i < 4; i++) {
+    raw = el('tallyVote' + i).value;
+    if (cleanCode(raw) === '') { fail('投票コードが足りません（' + (i + 1) + 'つ目が空です）。4人分そろえてください。'); return; }
+    d = decodeVote(raw);
+    if (!d) { fail((i + 1) + 'つ目の投票コードが違います。Vではじまる文字か、打ちまちがいがないか確かめてください。'); return; }
+    if ((d.seed + ':' + cardsToNum(d.dealt)) !== key) { fail('投票コードの中に、このゲームではないコードが混ざっています。'); return; }
+    if (votes[d.voter] !== -1) { fail(PLAYER_NAMES[d.voter] + ' の投票コードが重なっています。4人分そろえてください。'); return; }
+    votes[d.voter] = d.target;
+  }
+  missing = [];
+  for (i = 0; i < 4; i++) { if (votes[i] === -1) missing.push(i); }
+  if (missing.length) { fail('投票コードが足りません：' + playerList(missing) + ' の分がありません。'); return; }
+  /* 最終配置：怪盗の行動コードから交換を取り出す */
+  var swap = -1;
+  for (i = 0; i < 4; i++) { if (deal.dealt[i] === ROLE_ROBBER) { swap = acts[i].act - 1; } }
+  var fin = finalFrom(deal.dealt, swap);
+  var res = judge(fin, votes);
+  renderResult(fin, votes, res);
   show(4, 'scr-result');
 }
 function renderResult(cur, votes, res) {
