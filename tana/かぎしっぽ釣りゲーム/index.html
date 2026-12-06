@@ -52,7 +52,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-5";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-6";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -64,7 +64,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-5</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-6</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -75,7 +75,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-5";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-6";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -604,7 +604,7 @@ function cancelPull(){ if(state==='pulling'){ pull=null; state='ready'; } }
 function pullPreviewX(tier){ return tier===2?432 : tier===0?322 : 380; }
 function waitDuration(){
   var r=Math.random();
-  var dur=(r<0.05)?rand(45.0,65.0):(r<0.25)?rand(20.0,40.0):rand(3.0,15.0);   /* ふだん3〜15秒・時々（約2割）20〜40秒・まれに（約5%）1分近い45〜65秒（12/3 BJさん：「長くて1分ぐらいかかってもいい」） */
+  var dur=(r<0.05)?rand(20.0,30.0):(r<0.25)?rand(15.0,20.0):rand(3.0,15.0);   /* ふだん3〜15秒・時々（約2割）15〜20秒・まれに（約5%）だけ20〜30秒（12/6 BJさん：待ちは最大20秒まで、特別な長い待ちだけ30秒まで。1分は長すぎるという意見を受けて上限を入れた。もとは ふだん3〜15／時々20〜40／まれに45〜65秒） */
   if(ringHit) dur=3.0+(dur-3.0)*0.6;                          /* リングヒットは少し早め（今までの決まり） */
   return dur;
 }
@@ -640,7 +640,7 @@ function beginFight(){
   if(TEST.on) TEST.log.push('bite-cue');
   if(TEST.on) TEST.log.push('gakun:str='+Math.round(gs*100)/100+':'+fish.species);
   fight={phase:'rest', phaseT:0, elapsed:0, phaseDur:Math.max(0.45,Math.min(1.4,fish.spec.restMs/2000)), runsLeft:randInt(fish.spec.runs[0],fish.spec.runs[1]), runDir:Math.random()<0.5?-1:1, tired:false, extraRun:false, strainLeft:0, strainNext:rand(1.8,2.8), finalRun:false, finalRunActive:false, runsFaced:0, runsClean:0, maxHook:0, firstRunPop:false, firstRestPop:false, isFirst:(fightsPlayed===1&&!tutorialDone)};
-  fish.dist=fish.dist0; fish.hook=0; fish.slack=0; fish.stillT=0; fish.runReelT=0; fish.runReelMax=0;
+  fish.dist=fish.dist0; fish.hook=0; fish.overT=0; fish.slack=0; fish.stillT=0; fish.runReelT=0; fish.runReelMax=0;
   nori=0; prevLevel=0; noteIdx=0; if(TEST.on) TEST.fightMaxLevel=0;
   shakeT=0.18;
   state='fight';
@@ -933,8 +933,10 @@ function update(dt){
     if(TEST.on) TEST.debug={dist:Math.round(fish.dist*10)/10,hook:Math.round(fish.hook*100)/100,slack:Math.round(fish.slack*100)/100,phase:fight.phase,runsLeft:fight.runsLeft,tired:fight.tired,vel:Math.round(reelVel*10)/10,band:Math.round(speedBand*1000)/1000,nori:Math.round(nori*100)/100,lv:noriLevel(),rf:Math.round(rot.factor*100)/100,rr:Math.round(rot.radius),T:Math.round(T)};
     fight.maxHook=Math.max(fight.maxHook||0,fish.hook);
     /* --- endings --- */
+    if(fish.hook>1.2) fish.hook=1.2;   /* 限界を超えた猶予の間、かぎの開きの表示が行き過ぎないよう上限（12/6） */
+    if(fish.hook>=1) fish.overT=(fish.overT||0)+dt; else fish.overT=0;   /* 限界（かぎの開き1.0）を超えてから切れるまでの猶予＝2秒（12/6：赤ゾーンに入ってからの許容を約2秒長く。超えたまま巻き続けると2秒で切れ、止めて開きが戻れば助かる） */
     if(fish.dist<=0){ doCaught(); }
-    else if(fish.hook>=1){ doEscape('hook'); }
+    else if(fish.hook>=1&&(fish.overT||0)>=2.0){ doEscape('hook'); }
     else if(fish.slack>=1){ doEscape('slack'); }
   }
   else if(state==='caught'&&result){
@@ -1497,7 +1499,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-5',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-6',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2114,18 +2116,18 @@ function drawTako(f,cx,cy,w){
   var h=w*0.58, lw=Math.max(2.6,w*0.02);
   ctx.save(); ctx.translate(cx,cy);
   ctx.lineJoin='round'; ctx.lineCap='round';
-  ctx.strokeStyle='#a34d68';
+  ctx.strokeStyle='#b04f52';
   for(var ai=0;ai<5;ai++){
     var ax=-w*0.30+ai*w*0.13, sway=((ai%2)?1:-1)*h*0.10;
     ctx.lineWidth=lw*1.7;
     ctx.beginPath(); ctx.moveTo(ax,h*0.18);
     ctx.quadraticCurveTo(ax-w*0.05,h*0.44, ax+sway,h*0.52);
     ctx.stroke();
-    ctx.beginPath(); ctx.arc(ax+sway,h*0.52,Math.max(1.6,lw*0.55),0,7); ctx.fillStyle='#a34d68'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ax+sway,h*0.52,Math.max(1.6,lw*0.55),0,7); ctx.fillStyle='#b04f52'; ctx.fill();
   }
   ctx.beginPath(); ctx.ellipse(-w*0.02,-h*0.08,w*0.36,h*0.40,0,0,7);
   var g=ctx.createLinearGradient(0,-h*0.5,0,h*0.35);
-  g.addColorStop(0,'#c06a84'); g.addColorStop(1,'#a34d68');
+  g.addColorStop(0,'#c66a63'); g.addColorStop(1,'#b04f52');
   ctx.fillStyle=g; ctx.fill();
   ctx.lineWidth=lw; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.fillStyle='rgba(255,240,240,0.5)';
