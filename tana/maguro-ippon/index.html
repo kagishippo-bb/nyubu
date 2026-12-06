@@ -71,7 +71,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-ippon",BAN="4";
+  var NAME="maguro-ippon",BAN="6";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -83,7 +83,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 4</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 6</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -94,7 +94,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="maguro-ippon",BAN="4";
+  var NAME="maguro-ippon",BAN="6";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -143,6 +143,15 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
    巻き取りの効きと張りの増え方を土台側で調整して、3型とも63〜66%にそろえ直した。
    新しい人の最初の2匹は走る→潜るに固定し、跳ねる型は3匹目から。
    はじめて跳ねる型が来たときだけ、ギンゾー監督の字幕を1回出す。
+   版5：タマさんの案の続き。字幕は、はじめて跳ねる型がかかった直後、
+   最初の合図より前に出す（字幕の間は最初の跳ねを止める）。
+   合図①「影が止まって小さくなる」を0.30→0.47秒に長くし（合計1.02秒）、
+   影が止まるときに小さな波の輪を1つ出す。衝撃は1.18→1.14秒にして
+   3型の釣れる率を63〜66%にそろえ直した（KATAは無変更）。
+   版6：はじめて会う跳ねる型の最初の跳ね1回だけ、跳ね止めを7秒にした
+   （衝撃とKATAは無変更）。字幕は7秒の頭に出して読み終えてから最初の合図が来る。
+   7秒の間も走り・張り・巻き取りはふつうに働く「跳ねない走り」で、
+   2回目の跳ねと2匹目の跳ねる型からはいつもどおり。
    ============================================================ */
 var MAGURO_BASE = {
   REEL_RATE: 1.5, EV_K: 2.9, // 版3：2.55→1.5（巻き取りを遅くして戦いを約20秒に）
@@ -155,9 +164,15 @@ var MAGURO_BASE = {
   RUN_TAKE: 10, RESCUE_AFTER: 30, SAFETY_SEC: 70,
   SURFACE: 0.12, NUSHI_RATE: 0.03, NUSHI_KG: [330, 420],
   WINDOW_MIN_MS: 280, WINDOW_NARROW: 0.75, WINDOW_SIZE_CUT: 0.22,
-  JUMP_TELL: 0.28, JUMP_SHOCK_DUR: 1.18, // 版4：衝撃 1.26→1.18秒（崖の手前へ少しもどした。1.3秒を超えると釣れる率が崖のように落ちる）
-  // 版4：跳ねの合図は毎回同じ順・同じ長さ。影が止まって小さくなる→泡→水しぶき（計0.85秒）
-  JUMP_TELL_SEQ: [0.30, 0.28, 0.27],
+  JUMP_TELL: 0.28, JUMP_SHOCK_DUR: 1.14, // 版5：衝撃 1.18→1.14秒（合図①を長くした分、3型の率を63〜66%にそろえ直す調整。1.16秒を超えると跳ねる型の率が崖のように落ちる）
+  // 版4：跳ねの合図は毎回同じ順・同じ長さ。影が止まって小さくなる→泡→水しぶき
+  // 版5：合図①を0.30→0.47秒に長くした（合計0.85→1.02秒）。影が止まるときに小さな波の輪を1つ出す
+  JUMP_TELL_SEQ: [0.47, 0.28, 0.27],
+  // 版5：はじめて跳ねる型がかかった直後に出す字幕の長さ（7秒の頭に出し、読み終えてから最初の合図が来る）
+  FIRST_HANERU_SUB_SEC: 2.4,
+  // 版6：はじめて会う跳ねる型の、最初の跳ね1回だけの跳ね止め（秒）。
+  // この間も走り・張り・巻き取りはふつうに働く（跳ねない走り）。2回目の跳ねからは止めない
+  FIRST_HANERU_JUMP_HOLD_SEC: 7.0,
   // 版4：合図の間、魚は沈んでいく。巻いてもほとんど進まず（効き×0.25）、
   // 沈む魚に逆らって巻くと張りが少し増える（×0.06）。合図で離すのが正解になる調整
   TELL_REEL_EFF: 0.25, TELL_RISE_MUL: 0.06,
@@ -248,7 +263,7 @@ function makeFishState(typeKey, forceKg){
     elapsed: 0, graceT: 0, stillT: 0, diveStillT: 0,
     cyc: "run", cycT: randRange(K.runMs) / 1000, runElapsed: 0,
     runsLeft: randInt(K.runs) - 1, jumpsLeft: randInt(K.jumpN),
-    dive: null, jump: null, jumpSeq: 0,
+    dive: null, jump: null, jumpSeq: 0, jumpBlockUntil: 0,
     misses: 0, result: null, cause: null
   };
 }
@@ -285,7 +300,7 @@ function stepFight(F, dt, reeling){
   if(F.dive){ F.dive.t += dt; if(F.dive.t >= F.dive.dur) F.dive = null; }
   /* --- 跳ね（合図→衝撃）。合図は毎回同じ順・同じ長さ（版4） --- */
   var jumpShockNow = false;
-  if(!F.jump && F.jumpsLeft > 0 && !F.dive && Math.random() < K.jumpRate * dt){
+  if(!F.jump && F.jumpsLeft > 0 && !F.dive && F.elapsed >= (F.jumpBlockUntil || 0) && Math.random() < K.jumpRate * dt){
     F.jump = { stage: "tell", t: 0, id: ++F.jumpSeq, tell: B.JUMP_TELL_SEQ[0] + B.JUMP_TELL_SEQ[1] + B.JUMP_TELL_SEQ[2] };
   }
   if(F.jump){
@@ -412,6 +427,7 @@ var shadowX = 600, shadowY = 420, shadowT = 0;
 var climax = null, bendVis = 0.12, waveT = 0;
 var buzzT = 0, lastShockId = -1;
 var lastTellKey = ""; // 検証用：合図の段階の移り変わりを記録する
+var lastCycKey = ""; // 検証用：走り／休み／疲れの移り変わりを記録する
 var autoP = null, climaxWindowT = -1;
 var subClearAt = -1; // 字幕を消す時刻（phaseT基準）
 
@@ -464,15 +480,19 @@ function startCast(){
   setPhase("wait");
 }
 function startFight(){
+  lastCycKey = "";
   setPhase("fight");
   $("msg").textContent = "かかった！";
   buzz(200);
-  /* 版4：はじめて跳ねる型が来たときだけ、ギンゾー監督の字幕を1回出す */
+  /* 版5→版6：はじめて跳ねる型がかかった直後、7秒の頭に字幕を1回出す。
+     最初の跳ねだけ7秒止めるが、その間も走り・張り・巻き取りはふつうに働く（跳ねない走り）。
+     字幕を読み終えてから最初の合図が来る。2回目の跳ねと2匹目からはいつもどおり */
   if(fish && fish.type === "haneru" && !storeGet("maguroIppon.haneruSeen")){
     storeSet("maguroIppon.haneruSeen", "1");
     $("sub").textContent = "…沈んだら、来るゾウ";
-    subClearAt = 3.0;
-    logPhase("subtitle haneru first");
+    subClearAt = B.FIRST_HANERU_SUB_SEC;
+    if(F) F.jumpBlockUntil = B.FIRST_HANERU_JUMP_HOLD_SEC;
+    logPhase("subtitle haneru first t=0.00 hold=" + B.FIRST_HANERU_JUMP_HOLD_SEC.toFixed(1));
   }
 }
 function startClimax(){
@@ -550,12 +570,15 @@ function update(dt){
   if(phase === "fight"){
     if(phaseT > 0.9 && $("msg").textContent === "かかった！") $("msg").textContent = "";
     if(phaseT > 0.7 && $("msg").textContent === "潜った…！") $("msg").textContent = "";
-    if(subClearAt >= 0 && phaseT >= subClearAt){ $("sub").textContent = ""; subClearAt = -1; }
+    if(subClearAt >= 0 && phaseT >= subClearAt){ $("sub").textContent = ""; subClearAt = -1;
+      if(TEST) logPhase("subtitle clear t=" + F.elapsed.toFixed(2)); }
     var reeling = TEST ? autoReeling(autoP, F, F.elapsed + dt) : holding;
     var r = stepFight(F, dt, reeling);
     if(TEST){
+      if(F.cyc !== lastCycKey){ lastCycKey = F.cyc;
+        logPhase("cyc " + F.cyc + " t=" + F.elapsed.toFixed(2) + " tension=" + F.tension.toFixed(2) + " dist=" + F.dist.toFixed(0)); }
       var tk = F.jump ? (F.jump.id + ":" + F.jump.stage + ":" + tellPhaseOf(F)) : "";
-      if(tk && tk !== lastTellKey){ lastTellKey = tk; logPhase("tell " + tk); }
+      if(tk && tk !== lastTellKey){ lastTellKey = tk; logPhase("tell " + tk + " t=" + F.elapsed.toFixed(2)); }
       if(!F.jump) lastTellKey = "";
     }
     // ふるえ（段階4＝弱い・段階5＝強い、跳ねの衝撃でも1回）
@@ -628,7 +651,7 @@ function draw(){
   ctx.font = "bold 20px sans-serif"; ctx.fillStyle = "#fff";
   ctx.fillText("ギンゾー マグロ一本釣り", 480, 44);
   ctx.font = "16px sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.9)";
-  if(phase !== "title") ctx.fillText("版：4（試作・仮の絵）", 480, 68);
+  if(phase !== "title") ctx.fillText("版：6（試作・仮の絵）", 480, 68);
 
   if(phase === "wait"){
     ctx.fillStyle = "rgba(8,40,60,0.55)";
@@ -640,6 +663,14 @@ function draw(){
     fp = fishXY();
     var surf = fp.y < SEA_Y + 6;
     var tp = (phase === "fight") ? tellPhaseOf(F) : -1;
+    if(tp === 0){
+      /* 合図①（版5）：影が止まるときに、小さな波の輪を1つ出す */
+      var seq0 = B.JUMP_TELL_SEQ, pR = clamp(F.jump.t / seq0[0], 0, 1);
+      var ringR = 12 + pR * 34;
+      ctx.strokeStyle = "rgba(255,255,255," + (0.85 * (1 - pR * 0.55)).toFixed(2) + ")";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(fp.x, SEA_Y + 8, ringR, ringR * 0.32, 0, 0, Math.PI * 2); ctx.stroke();
+    }
     if(tp === 1){
       /* 合図②：泡が影から水面へ上がる */
       var seq1 = B.JUMP_TELL_SEQ, pB = clamp((F.jump.t - seq1[0]) / seq1[1], 0, 1);
@@ -742,10 +773,11 @@ $("nextBtn").addEventListener("click", function(){
 });
 
 /* ---------- 検証（sim）：ふつうの人のまねで各型300回 ---------- */
-function runBatch(tp, N, profile){
+function runBatch(tp, N, profile, opts){
   var caught = 0, kgSum = 0, durSum = 0, causes = {};
   for(var i = 0; i < N; i++){
     var f = makeFishState(tp), p = makeAutoPlayer(profile), dt = 1 / 60, t = 0, done = null;
+    if(opts && opts.jumpBlockUntil) f.jumpBlockUntil = opts.jumpBlockUntil;
     while(t < 150 && !done){
       t += dt;
       var r = stepFight(f, dt, autoReeling(p, f, t));
@@ -765,10 +797,11 @@ function runSim(){
     var s = runBatch(types[ti], N, null);
     out.push(KATA[types[ti]].label + "：釣れる率 " + s.rate + "% / 1キャスト平均 " + s.avgKg.toFixed(1) + "kg / 釣れた長さ平均 " + (s.dur ? s.dur.toFixed(1) : "-") + "秒 / 逃げ原因 " + JSON.stringify(s.causes));
   }
-  /* はじめての人（反応0.7秒・見逃し30%と仮置き）の、最初の跳ねる型の釣れる率 */
+  /* はじめての人（反応0.7秒・見逃し30%と仮置き）の、最初の跳ねる型の釣れる率。
+     最初の跳ねだけ7秒止まる（版6）。その間も走り・張り・巻き取りはふつうに働く */
   var beg = { react: 0.7, miss: 0.30, pressErrMax: 0.50 };
-  var b1 = runBatch("haneru", N, beg);
-  out.push("よく跳ねる・はじめての人（合図0.85秒）：釣れる率 " + b1.rate + "%");
+  var b1 = runBatch("haneru", N, beg, { jumpBlockUntil: B.FIRST_HANERU_JUMP_HOLD_SEC });
+  out.push("よく跳ねる・はじめての人（合図1.02秒）：釣れる率 " + b1.rate + "%");
   var el = $("testlog");
   el.style.display = "block";
   el.textContent = "SIM結果（ふつうの人のまね・各型" + N + "回）\n" + out.join("\n");
