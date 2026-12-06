@@ -71,7 +71,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-ippon",BAN="2";
+  var NAME="maguro-ippon",BAN="3";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -83,7 +83,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 2</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -94,7 +94,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="maguro-ippon",BAN="2";
+  var NAME="maguro-ippon",BAN="3";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -135,20 +135,23 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
    版2：タマさんの数（決定帳「見てほしい物/1206_マグロ型3つの数（タマ）.md」）に差しかえ。
    土台の式もタマさんの紙の式（dist・tension 0〜1・slack・引き上げの窓）に合わせた。
    紙に無い項目だけ、仮の数のまま（biteWait・PLAYER_REEL_VEL・全長・ギンゾー/部員の間の長さ）。
+   版3：KATA（型ごとのタマさんの数）は変えず、土台側だけを調整して
+   3型の釣れる率を63〜66%・戦いの長さを約20秒に寄せた（下のMAGURO_BASEの変更点）。
    ============================================================ */
 var MAGURO_BASE = {
-  REEL_RATE: 2.55, EV_K: 2.9,
+  REEL_RATE: 1.5, EV_K: 2.9, // 版3：2.55→1.5（巻き取りを遅くして戦いを約20秒に）
   BAND_LO: 0.8 * 2 * Math.PI, BAND_HI: 1.4 * 2 * Math.PI,
-  GRACE: 0.12, GRACE_NUSHI: 0.18,
+  GRACE: 0.24, GRACE_NUSHI: 0.18, // 版3：GRACE 0.12→0.24（見逃した走りからの回復の猶予）
   STILL_BEFORE_SLACK: 0.90, SLACK_UP: 0.18,
   SLACK_DOWN_REST: 0.55, SLACK_DOWN_RUN: 0.20,
-  TENSION_DOWN_STOP: 0.11, TENSION_DOWN_REST: 0.085,
-  HOOK_K: 0.92, HOOK_EASE_IN: 0.12, HOOK_EASE_SPAN: 0.23,
+  TENSION_DOWN_STOP: 0.088, TENSION_DOWN_REST: 0.06, // 版3：0.11→0.088 / 0.085→0.06（張りの土台を少し残す）
+  HOOK_K: 0.80, HOOK_EASE_IN: 0.05, HOOK_EASE_SPAN: 0.45, // 版3：0.92→0.80 / 0.12→0.05 / 0.23→0.45（走りの張りの上がり方）
   RUN_TAKE: 10, RESCUE_AFTER: 30, SAFETY_SEC: 70,
   SURFACE: 0.12, NUSHI_RATE: 0.03, NUSHI_KG: [330, 420],
   WINDOW_MIN_MS: 280, WINDOW_NARROW: 0.75, WINDOW_SIZE_CUT: 0.22,
-  JUMP_TELL: 0.28, JUMP_SHOCK_DUR: 0.48,
-  DIVE_DUR: [0.90, 1.35], DIVE_STILL_BEFORE: 0.22, DIVE_SLACK_UP: 0.70,
+  JUMP_TELL: 0.28, JUMP_SHOCK_DUR: 1.26, // 版3：衝撃 0.48→1.26秒（跳ねを見逃すと重い。1.3秒を超えると釣れる率が崖のように落ちるので注意）
+  DIVE_DUR: [0.68, 1.02], DIVE_STILL_BEFORE: 0.22, DIVE_SLACK_UP: 0.70, // 版3：潜りの長さ [0.90,1.35]→[0.68,1.02]
+  DIVE_RISE_MUL: 0.60, // 版3：潜り中に巻いた時の張りの上がり方（版2までは式の中の固定値0.5）
   SILENCE_MS: 1000, SILENCE_BIG_MS: 1600, SILENCE_BIG_KG: 200, SILENCE_NUSHI_MS: 2200,
   BEND: [0, 0.20, 0.42, 0.65, 0.85, 1], // 5段階の境
   EDGE_RED_FROM: 0.65, VIB_STAGE4_MS: 16, VIB_STAGE5_MS: 32
@@ -192,7 +195,7 @@ var KATA = {
 };
 /* 紙に無い仮の数 */
 var EXTRA = {
-  biteWaitMin: 8, biteWaitMax: 25, biteWaitCap: 30, // 食いつきまでの待ち（秒）。決め：このモードは最大30秒
+  biteWaitMin: 4, biteWaitMax: 12.5, biteWaitCap: 30, // 食いつきまでの待ち（秒）。版3：ふだんの待ちを半分ほどに（8〜25秒→4〜12.5秒）。決めの最大30秒は上限として残す
   playerReelVel: 5.5,   // 長押しで巻く速さ（rad/s）。タマさんの「ふつうの人」の巻く速さに合わせた
   ginzoSec: 2.4, membersSec: 1.9 // 一言と部員の間の長さ（版1のまま）
 };
@@ -295,7 +298,7 @@ function stepFight(F, dt, reeling){
   if(reeling && (running || jumpShockNow || F.dive)){
     var rise = (reelVel / 7) * K.pull * B.HOOK_K * K.hookMul;
     if(running) rise *= clamp((F.runElapsed - B.HOOK_EASE_IN) / B.HOOK_EASE_SPAN, 0, 1);
-    if(F.dive && !running && !jumpShockNow) rise *= 0.5; // 潜り中に強く巻くと、じわっと増える
+    if(F.dive && !running && !jumpShockNow) rise *= B.DIVE_RISE_MUL; // 潜り中に強く巻くと、じわっと増える
     F.tension += rise * dt;
     if(jumpShockNow) F.tension += K.jumpShock * (dt / B.JUMP_SHOCK_DUR);
   } else if(reeling){
@@ -400,7 +403,10 @@ function setPhase(p){
   phase = p; phaseT = 0;
   logPhase(p + (fish ? " / " + fish.epithet : ""));
   $("msg").textContent = ""; $("sub").textContent = "";
-  if(p === "title"){ $("startBtn").style.display = "block"; $("hint").textContent = "ギンゾー監督と、銀造丸でマグロ一本釣り"; }
+  if(p === "title"){ $("startBtn").style.display = "block"; $("hint").textContent = "ギンゾー監督と、銀造丸でマグロ一本釣り";
+    // 版3：操作の説明を投げる前に大きく出す（1匹目で何もできずに逃さないため）
+    $("msg").textContent = "長押し＝巻く／はなす＝ゆるめる";
+    $("sub").textContent = "走ったら はなす。跳ねたら合図のあとタップで引き上げ"; }
   if(p === "wait"){ $("startBtn").style.display = "none"; $("hint").textContent = "影を待つ…"; }
   if(p === "fight"){ $("hint").textContent = "長押し＝巻く／はなす＝ゆるめる。走ったら ゆるめる"; }
   if(p === "card"){ $("nextBtn").style.display = "block"; $("hint").textContent = ""; }
@@ -469,7 +475,7 @@ function fishXY(){
   if(F.dive) y += 80 * Math.sin(Math.PI * clamp(F.dive.t / F.dive.dur, 0, 1));
   if(F.jump){
     if(F.jump.stage === "tell") y = 400 + (SEA_Y + 46 - 400) * clamp(F.jump.t / F.jump.tell, 0, 1); // 予告：水面へ寄る
-    if(F.jump.stage === "shock") y -= Math.sin(clamp(F.jump.t / 0.9, 0, 1) * Math.PI) * 300;
+    if(F.jump.stage === "shock") y -= Math.sin(clamp(F.jump.t / B.JUMP_SHOCK_DUR, 0, 1) * Math.PI) * 300;
   }
   x += Math.sin(F.elapsed * 0.9) * 8;
   if(phase === "climax"){ x = 430; y = SEA_Y - 120 + Math.sin(Math.min(phaseT / 0.5, 1) * Math.PI) * 30; }
@@ -560,7 +566,7 @@ function draw(){
   ctx.font = "bold 20px sans-serif"; ctx.fillStyle = "#fff";
   ctx.fillText("ギンゾー マグロ一本釣り", 480, 44);
   ctx.font = "16px sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.9)";
-  if(phase !== "title") ctx.fillText("版：2（試作・仮の絵）", 480, 68);
+  if(phase !== "title") ctx.fillText("版：3（試作・仮の絵）", 480, 68);
 
   if(phase === "wait"){
     ctx.fillStyle = "rgba(8,40,60,0.55)";

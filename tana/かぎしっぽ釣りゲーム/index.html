@@ -12,6 +12,7 @@
   #wrap{position:relative;line-height:0}
   canvas{display:block;touch-action:none}
   #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff3df;font-size:18px;line-height:1.4}
+  #endingVideo{position:absolute;inset:0;width:100%;height:100%;background:#000;display:none;object-fit:contain}
 </style>
 
 <!-- 試作の棚（ドラが足した物：noindex・開いた印・感想） -->
@@ -52,7 +53,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-7";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-8";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -64,7 +65,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-7</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-8</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -75,7 +76,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-7";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-8";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -90,7 +91,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
 </head>
 <body>
-<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="かぎしっぽ釣りゲーム。ドラが竿とリールで釣りをします。下に引っ張って離してルアーを投げ、魚がかかったら、画面の下半分で指をぐるぐる回して巻き上げます。"></canvas><div id="loading">よみこみ中…</div></div>
+<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="かぎしっぽ釣りゲーム。ドラが竿とリールで釣りをします。下に引っ張って離してルアーを投げ、魚がかかったら、画面の下半分で指をぐるぐる回して巻き上げます。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video></div>
 <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">かぎしっぽ釣り試作：下に引っ張って離してルアーを投げ、魚がかかったら画面の下半分で円を描くように指を回して巻き上げる釣りゲームです。魚が走っている間に巻くとルアーのかぎが開いて逃げられます。止めすぎても糸がたるんで逃げられます。</p>
 <script>
 (function(){
@@ -105,6 +106,41 @@ var TEST={on:/[?&]test=1/.test(location.search),done:false,results:{},shots:{},e
 if(TEST.on){ window.onerror=function(m){ TEST.errors.push(String(m)); }; }
 window.__TEST__=TEST;
 var TS=1; (function(){ var m=/[?&]ts=([0-9.]+)/.exec(location.search); if(m)TS=parseFloat(m[1])||1; })();
+
+/* ---------- エンディング動画の受け口（版3-8） ----------
+   ぬしを釣ったあとに流れる動画（エマさん作・12/12まで）。流れは
+   ①金の魚拓カード（数字の所は空けてあり、ゲームがその人の数字を入れる）
+   →②水の音・桟橋→部室→③魚拓を壁に貼る→④LINEスタンプのふきだし→⑤空いた木の札と案内1行（全部15〜20秒）。
+   ①はゲーム側の画面で先に出し、②〜⑤は動画が担当する。
+   動画ファイル（MP4）が届いたら、この index.html と同じ場所に置き、
+   下の ENDING_VIDEO_SRC にそのファイル名を書くだけで、受け口がそのまま本番になる。
+   空文字の間は、動画の場所に仮表示が出る（タップで進める） */
+var ENDING_VIDEO_SRC='';   /* 例：'ending-nushi.mp4' */
+var endingVideoEl=null;
+function endingVideoShow(){
+  if(!ENDING_VIDEO_SRC) return false;
+  if(!endingVideoEl) endingVideoEl=document.getElementById('endingVideo');
+  if(!endingVideoEl) return false;
+  if(!endingVideoEl.__wired){
+    endingVideoEl.__wired=true;
+    endingVideoEl.addEventListener('ended',function(){ if(result&&result.ending&&result.ending.phase==='video') advanceEnding(); });
+    endingVideoEl.addEventListener('error',function(){ endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
+    endingVideoEl.addEventListener('pointerdown',function(e){ e.preventDefault(); if(result&&result.ending&&result.ending.phase==='video') advanceEnding(); });   /* 動画の上でも、タップで進める */
+  }
+  try{
+    if(endingVideoEl.getAttribute('src')!==ENDING_VIDEO_SRC) endingVideoEl.src=ENDING_VIDEO_SRC;
+    endingVideoEl.style.display='block';
+    var pr=endingVideoEl.play();
+    if(pr&&pr.catch) pr.catch(function(){ endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
+    return true;
+  }catch(e){ return false; }
+}
+function endingVideoHide(){
+  if(!endingVideoEl) endingVideoEl=document.getElementById('endingVideo');
+  if(!endingVideoEl) return;
+  try{ endingVideoEl.pause(); }catch(e){}
+  endingVideoEl.style.display='none';
+}
 
 /* ---------- sizing ---------- */
 function fit(){
@@ -1515,7 +1551,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-7',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-8',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2373,7 +2409,7 @@ function advanceSteal(){
   if(t<2.2) result.stealT=2.2;
   else if(t<4.4) result.stealT=4.4;
   else if(t<6.8) result.stealT=6.8;
-  else { result.stealScene=false; if(TEST.on) TEST.log.push('steal:end'); }   /* 終わったら結果の画面に戻る（カードを作る機会を残す・版3-1） */
+  else { result.stealScene=false; if(TEST.on) TEST.log.push('steal:end'); if(!result.endingPlayed) startEnding(); }   /* 終わったら結果の画面に戻る（カードを作る機会を残す・版3-1）。版3-8：戻る前に、ぬしのエンディング（金のカード→動画）へ進む */
 }
 function drawStealScene(){
   var f=result.fish, t=result.stealT||0;
@@ -2434,6 +2470,82 @@ function drawStealScene(){
   } else {
     ctx.fillStyle='rgba(122,84,40,0.55)'; ctx.font='bold 19px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.fillText('タップで すすむ',W/2,712);
+  }
+}
+/* ---------- ぬしのエンディング（版3-8・受け口） ----------
+   持ち帰り場面が終わると進む。①金の魚拓カード（ゲーム側の画面：そのぬしの数字を入れて見せる）
+   → ②〜⑤の動画（今は仮表示。ファイルが届いたら ENDING_VIDEO_SRC に名前を書くだけで流れる）
+   → 結果の画面に戻る。ぬし以外では進まない */
+function startEnding(){
+  if(!result||result.fish.species!=='nushi') return;
+  result.ending={phase:'card',t:0};
+  result.endingPlayed=true;
+  soundZukan();
+  if(TEST.on) TEST.log.push('ending:card:'+result.fish.cm+'cm:best='+(result.isBest?'1':'0'));
+}
+function advanceEnding(){
+  if(!result||!result.ending) return;
+  if(result.ending.phase==='card'){
+    result.ending.phase='video'; result.ending.t=0;
+    soundTap();
+    if(TEST.on) TEST.log.push('ending:video');
+    endingVideoShow();
+    return;
+  }
+  /* 動画の場面：タップか、動画の終わり（'ended' からも呼ばれる）で、結果の画面に戻る */
+  endingVideoHide();
+  result.ending=null;
+  if(TEST.on) TEST.log.push('ending:end');
+}
+function drawEnding(){
+  var f=result.fish;
+  ctx.fillStyle='rgba(43,26,14,0.62)'; ctx.fillRect(0,0,W,H);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  if(result.ending.phase==='card'){
+    /* ①金の魚拓カード（仮の絵）：金色のカードに、釣れたぬし（金色の姿）と、その人の数字を入れて見せる。
+       動画が届いたら、ここの絵は動画①の絵に合わせる。数字を入れる並び（名前と大きさ→おもさ→日付→自己ベスト）が目安 */
+    var gx=60, gy=150, gw=600, gh=720;
+    var grad=ctx.createLinearGradient(0,gy,0,gy+gh);
+    grad.addColorStop(0,'#f7d774'); grad.addColorStop(0.5,'#e9b93c'); grad.addColorStop(1,'#c9930a');
+    ctx.fillStyle=grad; rr(gx,gy,gw,gh,30); ctx.fill();
+    ctx.lineWidth=6; ctx.strokeStyle='#8a5a00'; ctx.stroke();
+    ctx.lineWidth=2.5; ctx.strokeStyle='rgba(255,255,255,0.75)'; rr(gx+14,gy+14,gw-28,gh-28,22); ctx.stroke();
+    ctx.fillStyle='#7a5200'; ctx.font='bold 36px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText('金の魚拓カード',W/2,gy+58);
+    drawCaughtFish(f,W/2,gy+292,1.0);   /* ぬしは drawCaughtFish が金色の姿で描く */
+    ctx.fillStyle='#5e3f00'; ctx.font='bold 54px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText('ぬし　'+f.cm+'cm',W/2,gy+486);
+    ctx.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#7a5200';
+    ctx.fillText('おもさ '+fmtWeight(f.g),W/2,gy+540);
+    var d=new Date();
+    ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a6410';
+    ctx.fillText(d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',W/2,gy+592);
+    if(result.isBest){
+      ctx.fillStyle='#e06f1d'; rr(W/2-130,gy+622,260,46,23); ctx.fill();
+      ctx.lineWidth=3.5; ctx.strokeStyle='#8a5a00'; ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+      ctx.fillText('自己ベスト！',W/2,gy+646);
+    } else if(REC.nushi){
+      ctx.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a6410';
+      ctx.fillText('自己ベスト '+REC.nushi.cm+'cm',W/2,gy+646);
+    }
+    ctx.fillStyle='rgba(255,243,223,0.85)'; ctx.font='bold 21px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText('タップで すすむ',W/2,gy+gh+44);
+  } else {
+    /* ②〜⑤の動画の場所：動画が流れていない時（ファイル未着・読み込み失敗）だけ仮表示を出す。
+       動画が流れている間は <video> が画面を覆うので、こちらは暗幕だけになる */
+    if(!ENDING_VIDEO_SRC||result.ending.videoFailed){
+      panel(90,320,540,400);
+      ctx.fillStyle=OUT; ctx.font='bold 33px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+      ctx.fillText('エンディング動画は',W/2,462);
+      ctx.fillText('ここに 入ります',W/2,514);
+      ctx.font='bold 22px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a5a2e';
+      ctx.fillText('ぬしを釣った人だけが見られる動画です',W/2,580);
+      ctx.font='bold 20px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+      ctx.fillText('（ファイルが届いたら、差し込むだけで流れます）',W/2,618);
+      ctx.fillStyle='rgba(122,84,40,0.55)'; ctx.font='bold 19px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+      ctx.fillText('タップで もどる',W/2,678);
+    }
   }
 }
 function drawEscaped(){
@@ -2508,6 +2620,7 @@ function draw(){
   if(state==='zukan') drawZukan();
   if(state==='caught'&&result&&result.sakujiScene) drawSakujiScene();
   if(state==='caught'&&result&&result.stealScene) drawStealScene();
+  if(state==='caught'&&result&&result.ending) drawEnding();
   drawHUD();
   drawMuteBtn();
 }
@@ -2533,6 +2646,7 @@ canvas.addEventListener('pointerdown',function(e){
   if(state==='caught'&&result&&result.animT>0.55){
     if(result.sakujiScene){ result.sakujiScene=false; soundTap(); return; }   /* サクジ監督の場面は、どこを触っても閉じる */
     if(result.stealScene){ advanceSteal(); return; }   /* ぬし持ち帰り場面：タップで次の場面へ */
+    if(result.ending){ advanceEnding(); return; }   /* ぬしのエンディング（金のカード→動画）の間：タップで次の場面へ（版3-8） */
     if(result.fish.species!=='ball'&&p.x>=cardBtn.x&&p.x<=cardBtn.x+cardBtn.w&&p.y>=cardBtn.y&&p.y<=cardBtn.y+cardBtn.h){ soundTap(); makeCatchCard(); return; }
     if(result.fish.species==='nushi'&&!result.stealPlayed){ result.stealScene=true; result.stealPlayed=true; result.stealT=0; soundTap(); if(TEST.on) TEST.log.push('steal:start'); return; }   /* ぬしを釣ったら、金色の結果のあとに短い場面 */
     if(p.x>=againBtn.x&&p.x<=againBtn.x+againBtn.w&&p.y>=againBtn.y&&p.y<=againBtn.y+againBtn.h){ soundTap(); backToReady(); }
@@ -2569,6 +2683,7 @@ var testStep=0, testWaitUntil=0;
 var SLOPPY=/[?&]driver=sloppy/.test(location.search);
 var HUMAN=/[?&]driver=human/.test(location.search);
 var SUITE_NUSHI=/[?&]suite=nushi/.test(location.search);
+var SUITE_ENDING=/[?&]suite=ending/.test(location.search);
 var SUITE_DIST=/[?&]suite=dist/.test(location.search);
 var MANUAL=/[?&]manual=1/.test(location.search);   /* 実ポインタ確認用：自動ドライバを止める */
 var nushiCount=0, nushiCaught=0, nushiFightStart=0;
@@ -2618,10 +2733,43 @@ function distTestTick(){
   castTier=1;
   TEST.done=true;
 }
+var endingStep=0, endingWaitUntil=0, endingFightT0=0;
+function endingTestTick(){
+  /* ぬしのエンディング受け口の通し確認（版3-8）：ぬしを釣る→持ち帰り場面→金のカード（数字入り）→動画の仮表示→結果に戻る。
+     ふつうの魚ではエンディングへ進まないことも確かめる。場面の進め方は、タップの代わりに内部の関数を直接使う */
+  if(endingStep===0&&state==='ready'){ forceNext='nushi'; startCast(520,undefined,2); endingStep=1; endingFightT0=T; }
+  else if(endingStep===1&&state==='fight'){ TEST.vel=driverVel(); if(T-endingFightT0>70){ TEST.results.endingNushi='timeout'; TEST.done=true; } }
+  else if(endingStep===1&&state==='escaped'){ TEST.results.endingNushi='escaped:'+(escapeInfo?escapeInfo.kind:'?'); TEST.done=true; }
+  else if(endingStep===1&&state==='caught'){
+    var r=result;
+    TEST.results.endingNushi='caught:'+r.fish.cm+'cm:best='+(r.isBest?'1':'0');
+    r.stealScene=true; r.stealPlayed=true; r.stealT=6.8;
+    advanceSteal();   /* steal:end の先で startEnding() が呼ばれるはず */
+    TEST.results.endingAfterSteal=(r.ending&&r.ending.phase==='card')?'goldcard':'FAILED:'+(r.ending?r.ending.phase:'none');
+    endingStep=2; endingWaitUntil=T+0.35;
+  }
+  else if(endingStep===2&&T>=endingWaitUntil){
+    TEST.shots.endingCard=canvas.toDataURL('image/jpeg',0.55);
+    TEST.results.endingCardPhase=result&&result.ending?result.ending.phase:'none';
+    advanceEnding();
+    TEST.results.endingVideoPhase=result&&result.ending?result.ending.phase:'none';
+    endingStep=3; endingWaitUntil=T+0.35;
+  }
+  else if(endingStep===3&&T>=endingWaitUntil){
+    TEST.shots.endingVideo=canvas.toDataURL('image/jpeg',0.55);
+    advanceEnding();
+    TEST.results.endingBack=(result&&result.ending===null&&state==='caught')?'result':'FAILED';
+    backToReady(); forceNext='tai'; startCast(560,undefined,1); endingStep=4; endingFightT0=T;
+  }
+  else if(endingStep===4&&state==='fight'){ TEST.vel=driverVel(); if(T-endingFightT0>70){ TEST.results.endingTai='timeout'; TEST.done=true; } }
+  else if(endingStep===4&&state==='caught'){ TEST.results.endingTai=(result.ending==null&&!result.stealPlayed)?'no-ending':'FAILED'; TEST.done=true; }
+  else if(endingStep===4&&state==='escaped'){ TEST.results.endingTai='escaped:'+(escapeInfo?escapeInfo.kind:'?'); TEST.done=true; }
+}
 function testTick(){
   if(!TEST.on||TEST.done) return;
   if(MANUAL) return;
   if(state==='title'){ state='ready'; newRing(); }
+  if(SUITE_ENDING){ endingTestTick(); return; }
   if(SUITE_NUSHI){
     if(state==='ready'&&nushiCount<10){ forceNext='nushi'; nushiFightStart=T; startCast(520,undefined,2); }
     else if(state==='fight'){ TEST.vel=driverVel(); if(T-nushiFightStart>50){ nushiCount++; TEST.vel=null; backToReady(); } }
