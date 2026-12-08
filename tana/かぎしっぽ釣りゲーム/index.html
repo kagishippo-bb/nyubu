@@ -53,7 +53,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-12";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-13";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -65,7 +65,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-12</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-13</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -76,7 +76,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-12";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-13";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -91,8 +91,8 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
 </head>
 <body>
-<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="かぎしっぽ釣りゲーム。ドラが竿とリールで釣りをします。下に引っ張って離してルアーを投げ、魚がかかったら、画面の下半分で指をぐるぐる回して巻き上げます。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video></div>
-<p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">かぎしっぽ釣り試作：下に引っ張って離してルアーを投げ、魚がかかったら画面の下半分で円を描くように指を回して巻き上げる釣りゲームです。魚が走っている間に巻くとルアーのかぎが開いて逃げられます。止めすぎても糸がたるんで逃げられます。</p>
+<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="かぎしっぽ釣りゲーム。ドラが竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、押して巻き、魚が走ったら離します。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video></div>
+<p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">かぎしっぽ釣り試作：押して離してルアーを投げ、魚がかかったら押して巻き、魚が走ったら離す、ボタン1つの釣りゲームです。魚が走っている間に押し続けるとルアーのかぎが開いて逃げられます。離しすぎても糸がたるんで逃げられます。</p>
 <script>
 (function(){
 "use strict";
@@ -293,27 +293,27 @@ function soundStrain(){ tone(150,0,0.22,'sawtooth',0.026,82); tone(96,0.03,0.18,
 function buzz(ms){ try{ if(navigator.vibrate)navigator.vibrate(ms); }catch(e){} }
 
 /* ---------- species（暴れ方の癖＝pull・jitter・runs はタマの数。runMs/restMs の長さだけ BJ 指示で「ほとんど回す」配分に調整 12/3） ---------- */
-var SANMA={runMs:400, restMs:2400, runs:[4,6], pull:0.6, jitter:0.25};
-var TAI  ={runMs:450, restMs:3000, runs:[2,3], pull:1.0, jitter:0.10};
-var AJI  ={runMs:230, restMs:1500, runs:[5,7], pull:0.42, jitter:0.35};   /* アジ：小刻みで速い（短い走りを何度も） */
-var SABA ={runMs:520, restMs:2100, runs:[1,2], pull:0.92, jitter:0.12};   /* サバ：速い走りで、疲れるのが早い（走りの回数が少ない＝すぐ tired になる） */
-var SHISHAMO={runMs:280, restMs:1700, runs:[1,2], pull:0.22, jitter:0.30};   /* シシャモ：弱く短く、いちばん簡単に釣れる（初めての人向け） */
-var IWASHI={runMs:200, restMs:1300, runs:[4,6], pull:0.30, jitter:0.40};   /* イワシ：群れの魚で弱い・小刻み */
-var HAZE  ={runMs:260, restMs:1800, runs:[1,2], pull:0.18, jitter:0.30};   /* ハゼ：底の魚で、いちばん弱い（シシャモと同じくらい簡単） */
-var KISU  ={runMs:300, restMs:1600, runs:[3,5], pull:0.50, jitter:0.30};   /* キス：軽く速い引き */
-var KASAGO={runMs:380, restMs:2200, runs:[2,4], pull:0.95, jitter:0.15};   /* カサゴ：短く強い引きを数回 */
-var KAWAHAGI={runMs:340, restMs:1900, runs:[2,3], pull:0.55, jitter:0.22};   /* カワハギ：ついばむような小さい引きを数回（版3-0で追加） */
-var FUGU={runMs:300, restMs:1700, runs:[2,3], pull:0.45, jitter:0.28};   /* フグ：ぷくっと膨らむ。弱めの引き */
-var MEBARU={runMs:330, restMs:2000, runs:[2,3], pull:0.70, jitter:0.20};   /* メバル：短く確かな引き */
-var IKA={runMs:480, restMs:1900, runs:[3,4], pull:0.66, jitter:0.16};   /* イカ：ジェットで走る。走りは中くらい */
-var TAKO={runMs:420, restMs:2300, runs:[2,3], pull:0.88, jitter:0.10};   /* タコ：吸いついて重い。ずっしり */
-var KATSUO={runMs:560, restMs:2000, runs:[3,4], pull:1.05, jitter:0.10};   /* カツオ：速く力強い走り。ブリに近い */
-var EI={runMs:500, restMs:2600, runs:[2,3], pull:0.98, jitter:0.08};   /* エイ：底をはうように重く長く引く */
-var BURI  ={runMs:650, restMs:2400, runs:[3,4], pull:1.15, jitter:0.08};   /* ブリ：タイより速く長い走り（ぬしの次に強い通常魚） */
-var HIRAME={runMs:330, restMs:2600, runs:[2,3], pull:0.85, jitter:0.12};   /* ヒラメ：底の魚。走りは短く、ずっしり重い（reelMul で重さを出す） */
-var NUSHI={rate:0.01, runMs:700, restMs:1700, runs:[3,4], pull:1.3, dimMs:600};
-var BALLP={runMs:0, restMs:600, runs:[0,0], pull:0.3, jitter:0};
-var BASHUP={runMs:0, restMs:600, runs:[0,0], pull:0.35, jitter:0};   /* バッシュ：ボールと同じく、走らない・短く易しい「ひろいもの」（版3-9） */
+var SANMA={type:'jump', runMs:400, restMs:2400, runs:[4,6], pull:0.6, jitter:0.25};
+var TAI  ={type:'heavy', runMs:450, restMs:3000, runs:[2,3], pull:1.0, jitter:0.10};
+var AJI  ={type:'jump', runMs:230, restMs:1500, runs:[5,7], pull:0.42, jitter:0.35};   /* アジ：小刻みで速い（短い走りを何度も） */
+var SABA ={type:'dash', runMs:520, restMs:2100, runs:[1,2], pull:0.92, jitter:0.12};   /* サバ：速い走りで、疲れるのが早い（走りの回数が少ない＝すぐ tired になる） */
+var SHISHAMO={type:'jump', runMs:280, restMs:1700, runs:[1,2], pull:0.22, jitter:0.30};   /* シシャモ：弱く短く、いちばん簡単に釣れる（初めての人向け） */
+var IWASHI={type:'jump', runMs:200, restMs:1300, runs:[4,6], pull:0.30, jitter:0.40};   /* イワシ：群れの魚で弱い・小刻み */
+var HAZE  ={type:'heavy', runMs:260, restMs:1800, runs:[1,2], pull:0.18, jitter:0.30};   /* ハゼ：底の魚で、いちばん弱い（シシャモと同じくらい簡単） */
+var KISU  ={type:'dash', runMs:300, restMs:1600, runs:[3,5], pull:0.50, jitter:0.30};   /* キス：軽く速い引き */
+var KASAGO={type:'dive', runMs:380, restMs:2200, runs:[2,4], pull:0.95, jitter:0.15};   /* カサゴ：短く強い引きを数回 */
+var KAWAHAGI={type:'jump', runMs:340, restMs:1900, runs:[2,3], pull:0.55, jitter:0.22};   /* カワハギ：ついばむような小さい引きを数回（版3-0で追加） */
+var FUGU={type:'heavy', runMs:300, restMs:1700, runs:[2,3], pull:0.45, jitter:0.28};   /* フグ：ぷくっと膨らむ。弱めの引き */
+var MEBARU={type:'dive', runMs:330, restMs:2000, runs:[2,3], pull:0.70, jitter:0.20};   /* メバル：短く確かな引き */
+var IKA={type:'jump', runMs:480, restMs:1900, runs:[3,4], pull:0.66, jitter:0.16};   /* イカ：ジェットで走る。走りは中くらい */
+var TAKO={type:'dive', runMs:420, restMs:2300, runs:[2,3], pull:0.88, jitter:0.10};   /* タコ：吸いついて重い。ずっしり */
+var KATSUO={type:'dash', runMs:560, restMs:2000, runs:[3,4], pull:1.05, jitter:0.10};   /* カツオ：速く力強い走り。ブリに近い */
+var EI={type:'dive', runMs:500, restMs:2600, runs:[2,3], pull:0.98, jitter:0.08};   /* エイ：底をはうように重く長く引く */
+var BURI  ={type:'dash', runMs:650, restMs:2400, runs:[3,4], pull:1.15, jitter:0.08};   /* ブリ：タイより速く長い走り（ぬしの次に強い通常魚） */
+var HIRAME={type:'dive', runMs:330, restMs:2600, runs:[2,3], pull:0.85, jitter:0.12};   /* ヒラメ：底の魚。走りは短く、ずっしり重い（reelMul で重さを出す） */
+var NUSHI={type:'dash', rate:0.01, runMs:700, restMs:1700, runs:[3,4], pull:1.3, dimMs:600};
+var BALLP={type:'heavy', runMs:0, restMs:600, runs:[0,0], pull:0.3, jitter:0};
+var BASHUP={type:'heavy', runMs:0, restMs:600, runs:[0,0], pull:0.35, jitter:0};   /* バッシュ：ボールと同じく、走らない・短く易しい「ひろいもの」（版3-9） */
 var BALL_RATE=0.02, BASHU_RATE=0.02;   /* ひろいもの（ボール＋バッシュ）は合わせて約4%。図鑑集めの邪魔にならない、まれな笑い（版3-9） */
 function isHiroimono(sp){ return sp==='ball'||sp==='bashu'; }   /* ひろいもの：魚ではないので、図鑑・自己ベスト・大きさの数字には数えない（版3-9） */
 var NAMES={sanma:'サンマ',tai:'タイ',nushi:'ぬし',ball:'ボール',bashu:'バッシュ',aji:'アジ',saba:'サバ',iwashi:'イワシ',haze:'ハゼ',kasago:'カサゴ',buri:'ブリ',hirame:'ヒラメ',kawahagi:'カワハギ',fugu:'フグ',mebaru:'メバル',ika:'イカ',tako:'タコ',katsuo:'カツオ',ei:'エイ'};
@@ -366,7 +366,7 @@ function makeFish(){
   if(sp==='nushi'){ f.spec=NUSHI; f.cm=Math.round(rand(95,125)*10)/10; f.g=Math.round(0.009*f.cm*f.cm*f.cm); f.sizeNorm=1; }
   if(sp==='ball'){ f.spec=BALLP; f.sizeNorm=0.3; }
   if(sp==='bashu'){ f.spec=BASHUP; f.sizeNorm=0.34; }
-  f.dist0 = sp==='nushi'?185 : sp==='buri'?560 : sp==='ei'?540 : sp==='katsuo'?520 : sp==='tai'?490 : sp==='hirame'?420 : sp==='tako'?400 : sp==='saba'?360 : sp==='kasago'?300 : sp==='ika'?280 : sp==='mebaru'?240 : sp==='aji'?170 : sp==='iwashi'?140 : sp==='fugu'?160 : sp==='kawahagi'?150 : sp==='haze'?100 : sp==='ball'?70 : sp==='bashu'?80 : 250;   /* 戦いの長さは初期距離と巻き取りで調整（12/3 BJ：長く→その後「3〜5秒短くてよい」で短縮。タイ720は人の手に重いので短め）。シシャモ・ハゼは一番短く＝すぐ釣れる。ブリは通常魚で最長 */
+  f.dist0 = sp==='nushi'?185 : sp==='buri'?460 : sp==='ei'?455 : sp==='katsuo'?445 : sp==='tai'?435 : sp==='hirame'?420 : sp==='tako'?400 : sp==='saba'?360 : sp==='kasago'?300 : sp==='ika'?280 : sp==='mebaru'?240 : sp==='aji'?170 : sp==='iwashi'?140 : sp==='fugu'?160 : sp==='kawahagi'?150 : sp==='haze'?100 : sp==='ball'?70 : sp==='bashu'?80 : 250;   /* 戦いの長さは初期距離と巻き取りで調整（12/3 BJ：長く→その後「3〜5秒短くてよい」で短縮。タイ720は人の手に重いので短め）。シシャモ・ハゼは一番短く＝すぐ釣れる。ブリは通常魚で最長 */
   f.hookMul = sp==='nushi'?nushiHookMul() : sp==='buri'?1.25 : sp==='katsuo'?1.2 : sp==='ei'?1.15 : sp==='kasago'?1.1 : sp==='hirame'?1.1 : sp==='tako'?1.05 : sp==='iwashi'?0.9 : sp==='fugu'?0.85 : sp==='haze'?0.8 : isHiroimono(sp)?0 : 1;
   f.slackMul = sp==='nushi'?1.3 : sp==='buri'?1.15 : sp==='ei'?1.15 : sp==='hirame'?1.1 : sp==='tako'?1.1 : isHiroimono(sp)?0.5 : 1;
   f.reelMul = sp==='nushi'?nushiReelMul() : sp==='buri'?0.7 : sp==='katsuo'?0.72 : sp==='ei'?0.7 : sp==='hirame'?0.75 : sp==='tai'?0.8 : sp==='tako'?0.8 : sp==='saba'?0.9 : sp==='kasago'?0.95 : sp==='ika'?0.95 : sp==='iwashi'?1.05 : sp==='haze'?1.1 : sp==='bashu'?0.95 : 1;   /* ぬしは重くて巻き取りが効きにくい（走りが短くなった分、寄せにくさで希少度を保つ）。タイは距離短縮ぶん0.8。ヒラメはずっしり重い0.75 */
@@ -545,11 +545,11 @@ function rotPush(x,y){
     if(h1.t>h0.t) rot.inputVel=(h1.a-h0.a)/(h1.t-h0.t);
   }
 }
+var HOLD_VEL=8.2;   /* 版3-13：ボタン1つ。押している間はこの速さで巻く（帯0.8〜1.4回転/秒の中） */
 function currentInputVel(){
   if(TEST.on && TEST.vel!==null && state==='fight') return TEST.vel;
-  if(!rot.down) return 0;
-  if(rot.hist.length && T-rot.hist[rot.hist.length-1].t>0.22) return 0;  /* finger stopped moving */
-  return rot.inputVel;
+  if(state!=='fight'||!rot.down) return 0;
+  return HOLD_VEL;
 }
 
 /* ---------- flow ---------- */
@@ -697,18 +697,26 @@ function nextRestDur(){   /* 休みの長さ＝次の走りまでの間隔：も
   var f=rand(0.5,1.6), r=Math.random();
   if(r<0.14) f*=rand(0.35,0.6);        /* 間を置かず、すぐまた走る */
   else if(r<0.26) f*=rand(1.35,1.8);   /* なかなか走らない */
-  return fish.spec.restMs/1000*f;
+  return fish.spec.restMs/1000*f*typeMul({jump:0.72,dash:1.05,dive:1.1,heavy:1.0});   /* 版3-13：跳ねる魚は間隔も短い */
 }
 function startRun(){   /* 走りの開始：長さ・強さ・フェイントを毎回引き直す */
   fight.phase='run'; fight.phaseT=0;
   fight.phaseDur=nextRunDur();
   fight.runDir=Math.random()<0.5?-1:1;
-  fight.feint=Math.random()<0.26;   /* 弱い走り（フェイント）：短く・弱い。赤の合図は同じに出るが、かぎの開きなど危なさは小さい（数え方は本当の走りと同じ） */
+  fight.feint=Math.random()<typeMul({jump:0.42,dash:0.14,dive:0.20,heavy:0.20});   /* 版3-13：跳ねる魚はフェイント多め、走る魚は本気の走りが主 */   /* 弱い走り（フェイント）：短く・弱い。赤の合図は同じに出るが、かぎの開きなど危なさは小さい（数え方は本当の走りと同じ） */
   if(fight.feint) fight.phaseDur*=rand(0.35,0.55);
-  fight.runPull=fish.spec.pull*(fight.feint?rand(0.4,0.55):rand(0.78,1.28));
+  fight.runPull=fish.spec.pull*(fight.feint?rand(0.4,0.55):rand(0.78,1.28))*typeMul({dash:1.12,heavy:0.9});
+  fight.phaseDur*=typeMul({dash:1.35,dive:0.8,jump:0.7,heavy:0.9});   /* 版3-13：走る魚は長く、跳ねる魚は短く何度も */
   soundPin(); onRunStart();
 }
 function effPull(){ return (fight&&fight.phase==='run'&&fight.runPull)?fight.runPull:fish.spec.pull; }   /* 今の走りの強さ（休み相・引き込みは魚の基準どおり） */
+/* ---------- 版3-13：引きの個性（魚ごとに押す・離すの判断が変わる。運で逃げる所は増やさない） ----------
+   dash＝まっすぐ走る：走りが長く速い。走る間に押すとかぎが開きやすいが、休みに押せばよく寄る（タイミング勝負）
+   dive＝深く潜る：走りは短いが、休みの引き込み（strain）が多く強く、影が沈む。引き込み中は無理せず、終わったら押す
+   jump＝よく跳ねる：短い走りが何度も・フェイント多め。かぎは開きにくい（やさしい）が、離しっぱなしだと糸がたるみやすい
+   heavy＝重いだけ：走りの危険は小さいが、巻き取りが効きにくく、走る間に離すと距離を戻される。じっくり押す */
+function pullType(){ return (fish&&fish.spec&&fish.spec.type)||'heavy'; }
+function typeMul(table){ var m=table[pullType()]; return (m===undefined)?1:m; }
 function schedulePhase(){
   /* called when a phase ends: run <-> rest, until runs are used up */
   if(fight.phase==='rest'){
@@ -751,8 +759,8 @@ function doCaught(){
   if(f.species==='ball') result.praise='運も、実力のうちです';
   else if(f.species==='bashu') result.praise='片っぽだけ、つれました';
   else if(result.star) result.praise='ゾーンで、一気に寄せました';
-  else if(fight&&fight.runsClean>0) result.praise='走ったら止める、が効きました';
-  else if(fight&&(fight.elapsed||0)>=30) result.praise='あきらめず、巻き続けました';
+  else if(fight&&fight.runsClean>0) result.praise='走ったら離す、が効きました';
+  else if(fight&&(fight.elapsed||0)>=30) result.praise='あきらめず、押し続けました';
   else result.praise='落ち着いて、巻けました';
   var isNewZukan=false, zukanJustDone=false;
   if(!isHiroimono(f.species)){
@@ -782,7 +790,7 @@ function doEscape(kind){
   if(f.species==='nushi'){ REC.nushiEsc=(REC.nushiEsc||0)+1; saveRec(); if(TEST.on) TEST.log.push('nushi:esc:'+REC.nushiEsc); }   /* 逃げ救済：次のぬしが少しだけ釣れやすくなる（段とは独立・小さく） */
   escapeInfo={fish:f, kind:kind, big:isBigFish(f), t:0,
     reason:isHiroimono(f.species)?'…するっと、落ちました':(kind==='hook'?'走っている間に、巻きすぎました':'止めている時間が、長すぎました'),
-    tip:isHiroimono(f.species)?'ひろいものは、また来ます':(kind==='hook'?'次は、魚が走ったら指を止めてみてください':'次は、少し早めに回しはじめてみてください')};
+    tip:isHiroimono(f.species)?'ひろいものは、また来ます':(kind==='hook'?'次は、魚が走ったら離してみてください':'次は、少し早めに押しはじめてみてください')};
   zannenUntil=T+1.3;
   soundEscape(); buzz(12);
   if(kind==='hook'){ spawnSplash(shX,WATER_Y+2,false); }
@@ -838,12 +846,14 @@ function update(dt){
   var bandT=(state==='fight')?bandFactor(reelVel):0;
   speedBand+=(bandT-speedBand)*Math.min(1,dt*5);
   if(Math.abs(bandT-speedBand)<0.003) speedBand=bandT;
+  if(state==='fight'&&reelVel>0.6){ var dd=reelVel*dt; reelAngle+=dd; clickAccum+=dd; }   /* 版3-13：押している間、リールが回り続ける手ざわり（音・絵） */
   /* reel clicks, rate follows speed */
   if(state==='fight'&&reelVel>0.6){
     if(clickAccum>0.85){ /* clicks come from finger rotation */ }
   }
   while(clickAccum>=0.85){ clickAccum-=0.85; if(state==='fight') soundReelNote(noriLevel()); }
 
+  if(state==='pulling'&&pull){ pull.holdT=(pull.holdT||0)+dt; updatePull(pull.startX,pull.startY+PULL_LEN*Math.max(pull.amount,clamp(pull.holdT/1.15,0,1))); }   /* 版3-13：押している長さで投げの強さが決まる（約1.15秒でいっぱい）。離すと飛ぶ */
   if(state==='casting'&&castAnim){
     castAnim.t+=dt;
     if(castAnim.t>=castAnim.dur){
@@ -895,10 +905,10 @@ function update(dt){
     /* --- distance --- */
     var lv0=noriLevel();
     var rescueMul=fish.species==='nushi'?(zukanCount()>=10?1+clamp(((fight.elapsed||0)-30)/30,0,1)*0.5:1):1+clamp(((fight.elapsed||0)-30)/30,0,1);   /* 救済：30秒を超えて長引くほど魚が疲れ、巻き取りが最大2倍まで効く。ぬしには図鑑10種から半分だけ効く（下読みの段） */
-    var reelRate=2.55*(fight.tired?1.35:1)*fish.reelMul*NORI_BOOST[lv0]*rescueMul;   /* 巻き取りの効き（12/3 BJ「戦いは3〜5秒短くてよい」で 2.3→2.55＋初期距離の短縮） */
+    var reelRate=2.9*(fight.tired?1.35:1)*fish.reelMul*NORI_BOOST[lv0]*rescueMul;   /* 巻き取りの効き（12/3 BJ「戦いは3〜5秒短くてよい」で 2.3→2.55＋初期距離の短縮） */
     if(reelVel>0.15){
-      var eff=running?(1-effPull()*0.55):(1-fish.spec.pull*0.30);   /* 走っている魚は巻き取りが効きにくい。休み相でも重さぶんの抵抗がかかる */
-      if(!running&&fight.strainLeft>0) eff*=0.5;   /* 引き込み（strain）中は、巻いても効きにくい（人の手でも抵抗が勝ちすぎないよう弱め 12/3） */
+      var eff=running?(1-effPull()*0.55):(1-fish.spec.pull*0.30)*typeMul({dash:1.22,heavy:0.82,dive:0.95,jump:1.05});   /* 版3-13：走る魚は休みに押せばよく寄る／重い魚はじっくり */   /* 走っている魚は巻き取りが効きにくい。休み相でも重さぶんの抵抗がかかる */
+      if(!running&&fight.strainLeft>0) eff*=typeMul({dive:0.32,heavy:0.42,jump:0.65,dash:0.55});   /* 版3-13：引き込み中は潜る魚ほど巻けない＝離して待つ判断 */   /* 引き込み（strain）中は、巻いても効きにくい（人の手でも抵抗が勝ちすぎないよう弱め 12/3） */
       var ev=2.9*Math.sqrt(reelVel);   /* 速さ→進みは平方根カーブ：人の手の回転（3〜5 rad/s）でも前に進み、速い操作は頭打ち気味 */
       fish.dist-=ev*reelRate*eff*dt;
     }
@@ -906,20 +916,20 @@ function update(dt){
     if(!running&&!isHiroimono(fish.species)){
       if(fight.strainLeft>0){
         fight.strainLeft-=dt;
-        fish.dist=Math.min(fish.dist0*1.2, fish.dist+fish.spec.pull*6.5*(fight.tired?0.55:1)*dt);
+        fish.dist=Math.min(fish.dist0*1.2, fish.dist+fish.spec.pull*6.5*typeMul({dive:1.7,heavy:1.25,jump:0.6,dash:0.8})*(fight.tired?0.55:1)*dt);   /* 版3-13：潜る魚の引き込みは強い */
         if(Math.random()<dt*6) ripples.push({x:shX+rand(-20,20),t:T});
       } else {
         fight.strainNext-=dt;
-        if(fight.strainNext<=0&&fight.phaseT>0.5){ fight.strainLeft=rand(0.5,0.85); fight.strainNext=rand(2.1,3.4); soundStrain(); }
+        if(fight.strainNext<=0&&fight.phaseT>0.5){ fight.strainLeft=rand(0.5,0.85)*typeMul({dive:1.35}); fight.strainNext=rand(2.1,3.4)*typeMul({dive:0.55,heavy:0.8,jump:1.5,dash:1.2}); soundStrain(); }   /* 版3-13：潜る魚は引き込みが多く、跳ねる魚は少ない */
       }
     }
-    if(running&&reelVel<0.8) fish.dist=Math.min(fish.dist0*1.2, fish.dist+effPull()*10*dt);
+    if(running&&reelVel<0.8) fish.dist=Math.min(fish.dist0*1.2, fish.dist+effPull()*10*typeMul({dash:1.5,heavy:1.35,jump:0.7,dive:0.9})*dt);   /* 版3-13：走る・重い魚は離すと距離を戻される */
     /* --- hook opening （危なさ1：巻きすぎ） --- */
     var activeReel=iv>0.8;   /* 指が今まさに回しているか（勢いの巻き取りと区別する） */
     if(running&&activeReel&&reelVel>0.8) fish.runReelT=(fish.runReelT||0)+dt; else fish.runReelT=0;
     fish.runReelMax=Math.max(fish.runReelMax||0,fish.runReelT||0);
     if(running&&reelVel>0.8){
-      var hk=(reelVel/7)*effPull()*0.92*fish.hookMul;   /* かぎの開きは少し遅く（人の手向け 12/3） */
+      var hk=(reelVel/7)*effPull()*0.92*fish.hookMul*typeMul({dash:1.3,jump:0.7,heavy:0.88,dive:0.95});   /* 版3-13：走る魚は走行中の押しが危ない／跳ねる・重い魚はやさしい */   /* かぎの開きは少し遅く（人の手向け 12/3） */
       hk*=0.15+0.85*clamp(((fish.runReelT||0)-0.12)/0.23,0,1);   /* 走りの最初の一瞬はゆるやか。巻き続けると効く */
       if(!activeReel) hk*=0.35;            /* 止めた直後の勢いだけなら、開きはゆるやか */
       if(lv0===3) hk*=0.42;                /* ゾーン：かぎが開きにくい */
@@ -936,7 +946,7 @@ function update(dt){
     else nori=Math.max(0,nori-0.06*dt);
     /* --- slack （危なさ2：止めすぎ） --- */
     if(!running){
-      if(reelVel<1.0){ fish.stillT=(fish.stillT||0)+dt; if(fish.stillT>0.9) fish.slack+=0.18*fish.slackMul*dt; }   /* 短く止めただけでは進まない。手の途切れで逃げないよう、版2-7で少しだけゆるくした */
+      if(reelVel<1.0){ fish.stillT=(fish.stillT||0)+dt; if(fish.stillT>0.9) fish.slack+=0.18*fish.slackMul*typeMul({jump:1.45,heavy:0.75,dash:1.0,dive:0.85})*dt;   /* 版3-13：跳ねる魚は離しっぱなしが危ない／重い魚は待てる */ }   /* 短く止めただけでは進まない。手の途切れで逃げないよう、版2-7で少しだけゆるくした */
       else { fish.stillT=0; fish.slack=Math.max(0,fish.slack-0.55*dt); }
     } else {
       fish.stillT=0;
@@ -945,10 +955,10 @@ function update(dt){
     /* --- ジーー：走られている間、糸が出ていく音 --- */
     if(running&&reelVel<1.0){ jiiTimer+=dt; if(jiiTimer>0.055){ jiiTimer=0; soundJii(); } }
     /* --- shadow motion --- */
-    if(running){ shX+=fight.runDir*(120+effPull()*70)*dt; if(shX<100){shX=100;fight.runDir=1;} if(shX>472){shX=472;fight.runDir=-1;} shFlip=fight.runDir<0; }
+    if(running){ shX+=fight.runDir*(120+effPull()*70)*typeMul({dash:1.45,jump:1.1,heavy:0.75,dive:0.85})*dt;   /* 版3-13：走る魚は影も速くまっすぐ */ if(shX<100){shX=100;fight.runDir=1;} if(shX>472){shX=472;fight.runDir=-1;} shFlip=fight.runDir<0; }
     else { shX+=clamp(castX-shX,-1,1)*22*dt; shFlip=shX>castX; }
     if(T<biteDartUntil){ shX+=biteDartDir*(50+270*gakunStr)*dt; if(shX<100)shX=100; if(shX>472)shX=472; shFlip=biteDartDir<0; if(Math.random()<dt*20) ripples.push({x:shX+rand(-18,18),t:T}); }   /* 食いつきのダッシュ：戦いの始まりへつなげる（小さい魚は少しだけ、大きい魚は大きく） */
-    shY=lerp(castLandY+50,408,1-clamp(fish.dist,0,fish.dist0)/fish.dist0)+Math.sin(T*3.1)*4+(fight.strainLeft>0?10:0);   /* 巻くほど、かかった深さから水面（408）へ上がってくる。出発点だけ着水位置に合わせ、式と戦い自体は今のまま */
+    shY=lerp(castLandY+50,408,1-clamp(fish.dist,0,fish.dist0)/fish.dist0)+Math.sin(T*3.1)*4+(fight.strainLeft>0?10*typeMul({dive:2.6,heavy:1.4}):0)+(pullType()==='jump'&&running?-Math.abs(Math.sin(fight.phaseT*9))*46:0)+(pullType()==='dive'&&running?26:0);   /* 版3-13：跳ねる魚は水面へ跳ね、潜る魚は沈む */   /* 巻くほど、かかった深さから水面（408）へ上がってくる。出発点だけ着水位置に合わせ、式と戦い自体は今のまま */
     if(running&&Math.random()<dt*7) ripples.push({x:shX+rand(-24,24),t:T});
     /* 回している間の小さな気持ちよさ：指先のキラキラ・水しぶき・小窓の泡・音符 */
     if(reelVel>2){
@@ -1488,14 +1498,15 @@ function drawGuide(){
   ctx.strokeStyle=gc; ctx.lineWidth=3+1.8*bf; ctx.setLineDash([10,16]);
   ctx.beginPath(); ctx.arc(GUIDE.x,GUIDE.y,GUIDE.r,0,7); ctx.stroke();
   ctx.setLineDash([]);
-  var a0=T*2.4;
-  ctx.lineWidth=5; ctx.lineCap='round';
-  ctx.beginPath(); ctx.arc(GUIDE.x,GUIDE.y,GUIDE.r,a0,a0+1.4); ctx.stroke();
-  var ex=GUIDE.x+Math.cos(a0+1.4)*GUIDE.r, ey=GUIDE.y+Math.sin(a0+1.4)*GUIDE.r;
-  ctx.fillStyle=gc;
-  ctx.save(); ctx.translate(ex,ey); ctx.rotate(a0+1.4+Math.PI/2);
-  ctx.beginPath(); ctx.moveTo(0,-14); ctx.lineTo(11,10); ctx.lineTo(-11,10); ctx.closePath(); ctx.fill();
-  ctx.restore(); ctx.restore();
+  /* 版3-13：回す矢印をやめ、大きなボタン1つに見える形に。押している間は縮んで光る */
+  var press=rot.down?1:0, pr2=GUIDE.r*0.42*(press?0.94:(1+0.02*Math.sin(T*3)));
+  ctx.globalAlpha=runNow?0.85:0.92;
+  ctx.fillStyle=gc; ctx.beginPath(); ctx.arc(GUIDE.x,GUIDE.y+120,pr2,0,7); ctx.fill();
+  ctx.globalAlpha=1; ctx.lineWidth=6; ctx.strokeStyle='#fff8e8'; ctx.stroke();
+  ctx.fillStyle='#fff8e8'; ctx.font='bold 54px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(runNow?'はなして':'おして',GUIDE.x,GUIDE.y+120);
+  ctx.restore();
 }
 /* ---------- 相の色：画面のふち全体の光（指が中央を隠しても、ふちの色で相が分かる） ---------- */
 /* 回す時（休み相）＝明るい緑の光／離す時（走り相）＝少し暗い赤／ゾーン時＝金で強く・脈打つ
@@ -1550,8 +1561,8 @@ function drawBiteCue(){
   ctx.lineWidth=6; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.font='bold 58px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.lineWidth=10; ctx.strokeStyle='#fff8e8'; ctx.strokeText('かかった！ 回して！',0,2);
-  ctx.fillStyle='#d95d0b'; ctx.fillText('かかった！ 回して！',0,2);
+  ctx.lineWidth=10; ctx.strokeStyle='#fff8e8'; ctx.strokeText('かかった！ 押して！',0,2);
+  ctx.fillStyle='#d95d0b'; ctx.fillText('かかった！ 押して！',0,2);
   ctx.restore();
 }
 function drawNoriMeter(){
@@ -1642,7 +1653,7 @@ function drawTitle(){
   ctx.fillStyle='#c25e10'; ctx.fillText('かぎしっぽ釣り',392,58);
   ctx.textAlign='center';   /* 版3-12：副題の1行も説明として削った */
   /* 版3-12：説明を削る。手順の列挙（4行＋パネル）は消し、目的の1行だけ残す。
-     操作は遊びの中の合図（「ひっぱって なげよう」「かかった！ 回して！」と色）で分かる形にした */
+     操作は遊びの中の合図（「おして、はなして なげよう」「かかった！ 押して！」と色）で分かる形にした */
   ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   ctx.lineWidth=8; ctx.strokeStyle='#fff8e8';
   ctx.strokeText('さかなを つって、ずかんを うめよう',W/2,742);
@@ -1661,20 +1672,20 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-12',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-13',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
   if(!hasCast){
     var bob=Math.sin(T*3)*5;
     ctx.font='bold 31px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.lineWidth=8; ctx.strokeStyle='#fff8e8'; ctx.strokeText('ひっぱって なげよう',W/2,690+bob);
-    ctx.fillStyle=OUT; ctx.fillText('ひっぱって なげよう',W/2,690+bob);
+    ctx.lineWidth=8; ctx.strokeStyle='#fff8e8'; ctx.strokeText('おして、はなして なげよう',W/2,690+bob);
+    ctx.fillStyle=OUT; ctx.fillText('おして、はなして なげよう',W/2,690+bob);
   } else {
     ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.globalAlpha=0.75+0.25*Math.sin(T*3);
-    ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('ひっぱって もういちど なげる',W/2,700);
-    ctx.fillStyle=OUT; ctx.fillText('ひっぱって もういちど なげる',W/2,700);
+    ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('おして、はなして もういちど',W/2,700);
+    ctx.fillStyle=OUT; ctx.fillText('おして、はなして もういちど',W/2,700);
     ctx.globalAlpha=1;
   }
 }
@@ -2732,16 +2743,16 @@ canvas.addEventListener('pointerdown',function(e){
     if(p.x>=againBtn.x&&p.x<=againBtn.x+againBtn.w&&p.y>=againBtn.y&&p.y<=againBtn.y+againBtn.h){ soundTap(); backToReady(); }
     return;
   }
-  if(state==='waiting'){ waitDrag={id:(e.pointerId!==undefined?e.pointerId:null), startPX:p.x, startTX:(lureTX!==null?lureTX:castX)}; return; }   /* 待っている間：ドラッグでルアーを左右に少し動かせる */
-  if(state==='fight'){ rot.down=true; rotReset(); rotPush(p.x,p.y); }   /* 大きい円を拾うため、戦いの間は画面の広い範囲で受け付ける（投げは ready だけ＝誤作動なし） */
+  if(state==='waiting'){ return; }   /* 版3-13：ボタン1つ。待っている間は何もしない（食いつきを待つだけ） */
+  if(state==='fight'){ rot.down=true; rotReset(); buzz(8); spawnSparkles(GUIDE.x,GUIDE.y-GUIDE.r*0.55,5); }   /* 版3-13：押す＝巻く。押した瞬間の小さな手ごたえ */
 },{passive:false});
 window.addEventListener('pointermove',function(e){
   var p=toGame(e.clientX,e.clientY);
-  if(state==='pulling'&&pull&&(pull.id===null||e.pointerId===pull.id)) updatePull(p.x,p.y);
+  /* 版3-13：投げも押す長さだけ。指の位置は使わない */
   if(state==='waiting'&&waitDrag&&(waitDrag.id===null||e.pointerId===waitDrag.id)){ var LURE_RANGE=64; lureTX=clamp(waitDrag.startTX+(p.x-waitDrag.startPX), Math.max(204,castX-LURE_RANGE), Math.min(516,castX+LURE_RANGE)); }
   if(gesture){ gesture.moved=Math.max(gesture.moved,Math.abs(p.x-gesture.x)+Math.abs(p.y-gesture.y)); gesture.lastX=p.x; gesture.lastY=p.y;
     if(gesture.pts){ gesture.pts.push({x:p.x,y:p.y,t:T}); if(gesture.pts.length>14) gesture.pts.shift(); } }
-  if(state==='fight'&&rot.down) rotPush(p.x,p.y);
+  /* 版3-13：指の動きは使わない。押す／離すだけ */
 },{passive:true});
 window.addEventListener('pointerup',function(e){
   if(state==='pulling'&&pull&&(pull.id===null||e.pointerId===pull.id)) releasePull();   /* 指を離す＝ビヨーンと飛ぶ */
