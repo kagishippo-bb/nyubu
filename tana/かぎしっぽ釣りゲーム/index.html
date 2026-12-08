@@ -53,7 +53,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-11";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-12";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -65,7 +65,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-11</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-12</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -76,7 +76,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-11";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-12";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -644,9 +644,12 @@ function releasePull(){
 function cancelPull(){ if(state==='pulling'){ pull=null; state='ready'; } }
 function pullPreviewX(tier){ return tier===2?432 : tier===0?322 : 380; }
 function waitDuration(){
+  /* 版3-12：待ち時間を削る（芯「30秒、ボタン1つ」）。ふだんの魚は2〜6秒、時々（約15%）だけ6〜8秒。
+     ぬしだけは特別な待ちとして8〜12秒を残す。もとは ふだん3〜15／時々15〜20／まれに20〜30秒だった */
+  if(fish&&fish.species==='nushi') return rand(8.0,12.0);
   var r=Math.random();
-  var dur=(r<0.05)?rand(20.0,30.0):(r<0.25)?rand(15.0,20.0):rand(3.0,15.0);   /* ふだん3〜15秒・時々（約2割）15〜20秒・まれに（約5%）だけ20〜30秒（12/6 BJさん：待ちは最大20秒まで、特別な長い待ちだけ30秒まで。1分は長すぎるという意見を受けて上限を入れた。もとは ふだん3〜15／時々20〜40／まれに45〜65秒） */
-  if(ringHit) dur=3.0+(dur-3.0)*0.6;                          /* リングヒットは少し早め（今までの決まり） */
+  var dur=(r<0.15)?rand(6.0,8.0):rand(2.0,6.0);
+  if(ringHit) dur=1.8+(dur-2.0)*0.6;                          /* リングヒットは少し早め（今までの決まり・下限も合わせて短くした） */
   return dur;
 }
 function beginWait(){
@@ -663,7 +666,7 @@ function beginWait(){
   if(!REC.teaserShown && REC.casts<=5){
     REC.teaserShown=true; saveRec();
     var tFrom=(Math.random()<0.5?-160:W+160);
-    wait.teaser={t:0, delay:Math.min(1.6,dur*0.3), dur:3.4, from:tFrom, dir:(tFrom<0?1:-1)};
+    var tzDelay=Math.min(1.6,dur*0.3); wait.teaser={t:0, delay:tzDelay, dur:Math.min(3.4,Math.max(1.6,dur-tzDelay-0.15)), from:tFrom, dir:(tFrom<0?1:-1)};   /* 版3-12：待ちが短くなったので、予告の影も待ちの中で横切り終える長さに合わせる */
     if(TEST.on) TEST.log.push('teaser:shown:cast='+REC.casts);
   }
   state='waiting';
@@ -1637,17 +1640,14 @@ function drawTitle(){
   ctx.font='bold 64px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   ctx.lineWidth=12; ctx.strokeStyle='#fff8e8'; ctx.strokeText('かぎしっぽ釣り',392,58);
   ctx.fillStyle='#c25e10'; ctx.fillText('かぎしっぽ釣り',392,58);
-  ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-  ctx.fillStyle=OUT; ctx.textAlign='right'; ctx.fillText('〜 さお と ルアーで つろう 〜',692,106);
-  ctx.textAlign='center';
-  panel(96,632,528,224);
-  ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle=OUT;
-  ctx.fillText('したに ひっぱって はなして なげる',W/2,668);
-  ctx.fillText('ゆびを ぐるぐる まわして まきあげる',W/2,706);
-  ctx.fillText('かかるまでは、回しても大丈夫です',W/2,744);
-  ctx.fillText('赤くなったら、回すのを止めてください',W/2,782);
+  ctx.textAlign='center';   /* 版3-12：副題の1行も説明として削った */
+  /* 版3-12：説明を削る。手順の列挙（4行＋パネル）は消し、目的の1行だけ残す。
+     操作は遊びの中の合図（「ひっぱって なげよう」「かかった！ 回して！」と色）で分かる形にした */
+  ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+  ctx.lineWidth=8; ctx.strokeStyle='#fff8e8';
+  ctx.strokeText('さかなを つって、ずかんを うめよう',W/2,742);
   ctx.fillStyle='#c25e10';
-  ctx.fillText('さかなを つって、ずかんを うめよう',W/2,820);   /* 何をするゲームか（目的）を1行で（版3-1） */
+  ctx.fillText('さかなを つって、ずかんを うめよう',W/2,742);   /* リング（y=800）と重ならない高さ */   /* 何をするゲームか（目的）を1行で（版3-1） */
   /* 図鑑ボタン（進み具合つき） */
   ctx.fillStyle='#fff8e8'; rr(zukanBtn.x,zukanBtn.y,zukanBtn.w,zukanBtn.h,34); ctx.fill();
   ctx.lineWidth=4.5; ctx.strokeStyle=OUT; ctx.stroke();
@@ -1661,7 +1661,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-11',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-12',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
