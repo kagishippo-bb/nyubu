@@ -112,7 +112,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="4";
+  var NAME="maguro-2",BAN="5";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -124,7 +124,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 4</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 5</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -135,7 +135,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="4";
+  var NAME="maguro-2",BAN="5";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -223,13 +223,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-5</div>
+  <div id="ver">maguro-6</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-5・豪華な大漁）
+   ギンゾー マグロ一本釣り（maguro-6・対決）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -317,6 +317,19 @@ function lineHum(level){ /* level 0..1：張るほど高く大きくうなる */
   humGain.gain.setTargetAtTime(level*0.045, t, 0.06);
 }
 function splashBig(){ splashSnd(true); setTimeout(function(){splashSnd(true);},90); }
+function jakinSnd(){ /* 食いついた瞬間の「ジャキーン」：太鼓＋金属の打撃 */
+  taiko(0.65);
+  [1568,2093,2637,3520].forEach(function(f,i){
+    setTimeout(function(){ tone(f,f*0.82,0.34-i*0.045,"square",0.055); }, i*18); });
+  setTimeout(function(){ tone(784,1568,0.20,"sawtooth",0.05); },30);
+  var ac=audio(); if(!ac) return;
+  var n=Math.floor(ac.sampleRate*0.16), buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type="highpass"; f.frequency.value=2800;
+  var g=ac.createGain(); g.gain.value=0.20;
+  src.connect(f).connect(g).connect(ac.destination); src.start();
+}
 
 /* ---------- 状態 ---------- */
 var cv = $("cv"), ctx = cv.getContext("2d");
@@ -328,6 +341,7 @@ var particles = [], ripples = [];
 var shake = 0, timeScale = 1;
 var lastResult = null;
 var liftT = 0; /* 最後の引き上げ（スローな一瞬）の残り時間 */
+var vsT = 0, vsDur = 1.05; /* 食いついた瞬間の対決演出（半分割）の残り時間 */
 
 function makeFish(forceKg, forceType){
   var keys = Object.keys(KATA);
@@ -358,7 +372,7 @@ function bigMsg(text, sub){
   s.textContent=sub||""; s.style.display=sub?"block":"none";
 }
 function showTitle(){
-  state="title"; F=null; pressed=false;
+  state="title"; F=null; pressed=false; vsT=0;
   $("titleBox").style.display="block"; $("startBtn").style.display="block";
   $("card").style.display="none"; $("againBtn").style.display="none";
   $("pressBtn").style.display="none"; setGuide(null); bigMsg(null);
@@ -370,7 +384,7 @@ function startCast(forceKg, forceType){
   F = makeFish(forceKg, forceType);   /* 最初の1匹判定のため、数える前に作る */
   lsSet(LS.plays, (lsGet(LS.plays)||0)+1);
   state="wait"; biteT = rand(BASE.BITE_WAIT[0], BASE.BITE_WAIT[1]);
-  pressed=false; surfaceSplashDone=false; particles=[]; ripples=[];
+  pressed=false; vsT=0; surfaceSplashDone=false; particles=[]; ripples=[];
   $("titleBox").style.display="none"; $("startBtn").style.display="none";
   $("card").style.display="none"; $("againBtn").style.display="none";
   $("pressBtn").style.display="none";
@@ -379,10 +393,10 @@ function startCast(forceKg, forceType){
   addRipple(292, SEA_Y+6, 1);
 }
 function hookUp(){
-  state="fight"; msgT=1.1;
-  $("pressBtn").style.display="block";
-  bigMsg("かかった！", null);
-  splashBig(); taiko(0.55); buzz(60); shake=Math.max(shake,6);
+  state="fight"; msgT=0; vsT=vsDur; pressed=false;
+  $("pressBtn").style.display="none";
+  setGuide(null); bigMsg(null);
+  splashBig(); jakinSnd(); buzz([70,30,70]); shake=Math.max(shake,12);
   burst(F.x, SEA_Y+4, 46, 1.5);
 }
 function startJump(){
@@ -528,7 +542,9 @@ function update(dt){
     if(Math.random()<dt*1.4) addRipple(rand(250,335), SEA_Y+rand(2,14), 0.6);
     if(biteT<=0) hookUp();
   } else if(state==="fight"){
-    updateFight(dt);
+    if(vsT>0){ vsT-=dt; lineHum(0);
+      if(vsT<=0){ vsT=0; pressed=false; $("pressBtn").style.display="block"; } }
+    else updateFight(dt);
   } else if(state==="escape"){
     escapeT+=dt; lineHum(0);
   } else if(state==="lift"){
@@ -572,6 +588,120 @@ function tunaPath(len, wiggle){
   ctx.quadraticCurveTo(l*0.72,h*0.42+w, l*0.25,h*0.82+w*0.4);
   ctx.quadraticCurveTo(-l*0.45,h, -l,0);
   ctx.closePath();
+}
+function drawVS(){
+  /* 食いついた瞬間：斜め半分割の対決（上＝ギンゾー／下＝マグロの影）。
+     影の大きさは一定で、実物の大きさは明かさない。約1秒で割れて戦いへ */
+  if(vsT<=0) return;
+  var p=1-vsT/vsDur;
+  var inP=clamp(p/0.16,0,1); inP=1-Math.pow(1-inP,3);
+  var outP=clamp((p-0.74)/0.26,0,1); outP=outP*outP;
+  var yL=H*0.60, yR=H*0.34;
+  function panel(upper,dx,dy){
+    ctx.save(); ctx.translate(dx,dy);
+    ctx.beginPath();
+    if(upper){ ctx.moveTo(-30,-30); ctx.lineTo(W+30,-30); ctx.lineTo(W+30,yR); ctx.lineTo(-30,yL); }
+    else { ctx.moveTo(-30,yL); ctx.lineTo(W+30,yR); ctx.lineTo(W+30,H+30); ctx.lineTo(-30,H+30); }
+    ctx.closePath(); ctx.clip();
+    if(upper){
+      var g=ctx.createLinearGradient(0,0,W,yL);
+      g.addColorStop(0,"#7a1408"); g.addColorStop(0.55,"#c63a12"); g.addColorStop(1,"#f07d1e");
+      ctx.fillStyle=g; ctx.fillRect(-30,-30,W+60,yL+60);
+      /* 集中線 */
+      ctx.strokeStyle="rgba(255,220,120,.55)"; ctx.lineWidth=3; ctx.lineCap="round";
+      for(var i=0;i<16;i++){ var a=-0.4+i*0.22;
+        ctx.beginPath();
+        ctx.moveTo(150+Math.cos(a)*150,195+Math.sin(a)*150);
+        ctx.lineTo(150+Math.cos(a)*330,195+Math.sin(a)*330); ctx.stroke(); }
+      /* ギンゾーの気合いの顔（既存絵の拡大＋はちまき・サングラス・眉） */
+      if(GINZO_IMG.complete && GINZO_IMG.naturalWidth){
+        var gh=360, gw=gh*GINZO_IMG.naturalWidth/GINZO_IMG.naturalHeight, u=gh/122;
+        var fx=150, eyeY=195, browY=eyeY-(0.50-0.425)*gh, bandY=eyeY-(0.50-0.355)*gh;
+        ctx.drawImage(GINZO_IMG, fx-0.353*gw, eyeY-0.50*gh, gw, gh);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(fx-gw*0.31,bandY-7*u,gw*0.62,14*u); ctx.clip();
+        for(var hs=-8;hs<16;hs++){ ctx.fillStyle=hs%2?"#e0342b":"#ffffff";
+          ctx.save(); ctx.translate(fx+hs*11*u,bandY); ctx.rotate(0.6);
+          ctx.fillRect(-5.5*u,-12*u,11*u,24*u); ctx.restore(); }
+        ctx.restore();
+        ctx.strokeStyle="#8c2f22"; ctx.lineWidth=2.5*u;
+        ctx.beginPath(); ctx.rect(fx-gw*0.31,bandY-7*u,gw*0.62,14*u); ctx.stroke();
+        var knotX=fx+gw*0.31;
+        ctx.fillStyle="#e0342b"; ctx.beginPath(); ctx.arc(knotX,bandY,7*u,0,7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle="#3a2415"; ctx.lineWidth=5.5*u; ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(fx-gw*0.24,browY-4*u); ctx.lineTo(fx-gw*0.045,browY+3*u); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(fx+gw*0.24,browY-4*u); ctx.lineTo(fx+gw*0.045,browY+3*u); ctx.stroke();
+        ctx.fillStyle="#14202c"; ctx.strokeStyle="#0a141e"; ctx.lineWidth=2.5*u;
+        [-0.145,0.145].forEach(function(off){ var cx=fx+gw*off;
+          ctx.beginPath();
+          if(ctx.roundRect) ctx.roundRect(cx-gw*0.115,eyeY-8*u,gw*0.23,17*u,7*u);
+          else ctx.rect(cx-gw*0.115,eyeY-8*u,gw*0.23,17*u);
+          ctx.fill(); ctx.stroke();
+          ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=3*u;
+          ctx.beginPath(); ctx.moveTo(cx-gw*0.07,eyeY+6*u); ctx.lineTo(cx+gw*0.015,eyeY-6*u); ctx.stroke();
+          ctx.strokeStyle="#0a141e"; ctx.lineWidth=2.5*u; });
+        ctx.strokeStyle="#0a141e"; ctx.lineWidth=4*u;
+        ctx.beginPath(); ctx.moveTo(fx-gw*0.03,eyeY-3*u); ctx.lineTo(fx+gw*0.03,eyeY-3*u); ctx.stroke();
+      }
+      ctx.fillStyle="#fff"; ctx.font="800 40px 'Hiragino Maru Gothic ProN',sans-serif";
+      ctx.textAlign="left"; ctx.strokeStyle="rgba(60,10,0,.7)"; ctx.lineWidth=7;
+      ctx.strokeText("ギンゾー",16,56); ctx.fillText("ギンゾー",16,56);
+    } else {
+      var g2=ctx.createLinearGradient(0,yR,0,H);
+      g2.addColorStop(0,"#0d4d73"); g2.addColorStop(0.5,"#083a5e"); g2.addColorStop(1,"#041e36");
+      ctx.fillStyle=g2; ctx.fillRect(-30,yR-30,W+60,H-yR+60);
+      ctx.strokeStyle="rgba(160,220,255,.5)"; ctx.lineWidth=3; ctx.lineCap="round";
+      for(var j=0;j<14;j++){ var yy=yR+50+j*30;
+        ctx.beginPath(); ctx.moveTo(-20+((j*83)%120),yy);
+        ctx.lineTo(120+((j*83)%120),yy-14); ctx.stroke(); }
+      /* マグロの大きな影と目（大きさは一定） */
+      ctx.save(); ctx.translate(195,612); ctx.rotate(-0.07); var tlen=362;
+      ctx.fillStyle="rgba(3,18,34,.94)"; tunaPath(tlen,tNow*13); ctx.fill();
+      ctx.strokeStyle="rgba(160,220,255,.65)"; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(-tlen*0.27,-tlen*0.11);
+      ctx.quadraticCurveTo(-tlen*0.19,0,-tlen*0.27,tlen*0.11); ctx.stroke();
+      ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(-tlen*0.38,-tlen*0.03,13,0,7); ctx.fill();
+      ctx.fillStyle="#c0392b"; ctx.beginPath(); ctx.arc(-tlen*0.385,-tlen*0.03,6.5,0,7); ctx.fill();
+      ctx.strokeStyle="#fff"; ctx.lineWidth=7; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(-tlen*0.435,-tlen*0.095); ctx.lineTo(-tlen*0.325,-tlen*0.06); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle="rgba(255,255,255,.9)";
+      for(var b=0;b<18;b++){ ctx.beginPath();
+        ctx.arc((b*67)%W, yR+70+((b*113)%330), 2+(b%4),0,7); ctx.fill(); }
+      ctx.fillStyle="#fff"; ctx.font="800 40px 'Hiragino Maru Gothic ProN',sans-serif";
+      ctx.textAlign="right"; ctx.strokeStyle="rgba(0,20,40,.75)"; ctx.lineWidth=7;
+      ctx.strokeText("マグロ",W-16,H-28); ctx.fillText("マグロ",W-16,H-28);
+    }
+    ctx.restore();
+  }
+  panel(true, -(1-inP)*W*0.95 - outP*W*0.45, -(1-inP)*30 - outP*H*0.34);
+  panel(false, (1-inP)*W*0.95 + outP*W*0.45, (1-inP)*30 + outP*H*0.34);
+  /* 稲妻の割れ目 */
+  if(outP<0.9){
+    ctx.save(); ctx.globalAlpha=1-outP;
+    ctx.strokeStyle="#ffe14d"; ctx.lineWidth=7; ctx.lineJoin="round"; ctx.lineCap="round";
+    ctx.shadowColor="#ff9d00"; ctx.shadowBlur=18;
+    ctx.beginPath();
+    for(var k=0;k<=12;k++){ var t=k/12, x=-10+(W+20)*t, y=yL+(yR-yL)*t + (k%2?13:-13)*(k===0||k===12?0:1);
+      if(k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+    ctx.stroke();
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=2.6; ctx.stroke();
+    ctx.restore();
+  }
+  /* VS */
+  var vsScale=(0.4+0.6*inP)*(1-outP*0.4);
+  ctx.save(); ctx.translate(W/2,H*0.47); ctx.rotate(-0.12); ctx.scale(vsScale,vsScale);
+  ctx.globalAlpha=1-outP;
+  ctx.fillStyle="#8c1408"; ctx.strokeStyle="#ffd23e"; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.arc(0,0,56,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.font="800 52px 'Hiragino Maru Gothic ProN',sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.strokeStyle="rgba(60,10,0,.8)"; ctx.lineWidth=8;
+  ctx.strokeText("VS",0,3); ctx.fillText("VS",0,3);
+  ctx.restore(); ctx.textBaseline="alphabetic";
+  /* 食いついた瞬間の閃光 */
+  if(p<0.14){ ctx.fillStyle="rgba(255,255,255,"+(0.85*(1-p/0.14))+")";
+    ctx.fillRect(-14,-14,W+28,H+28); }
 }
 function draw(){
   ctx.save();
@@ -917,6 +1047,7 @@ function draw(){
       ctx.arc(lx-llen*0.32+arc2*llen*0.16,SEA_Y+12,20+arc2*3,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }
   }
 
+  drawVS();
   /* 張りが強いと画面のふちが赤く（数値バーなし） */
   var redAmt = tension>0.45 ? (tension-0.45)*1.15 : 0;
   if(running) redAmt += 0.10;
@@ -929,7 +1060,7 @@ function draw(){
 
 /* ---------- 入力：押して離す ---------- */
 function setPressed(v){
-  if(state!=="fight") return;
+  if(state!=="fight" || vsT>0) return;
   pressed=v;
   if(v) audio();
 }
@@ -963,7 +1094,7 @@ window.__maguro3=window.__maguro2={
   snapshot:function(){ return { state:state, pressed:pressed,
     type:F?F.type:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
     tension:F?+F.tension.toFixed(3):null, cyc:F?F.cyc:null,
-    surfacing:F?F.surfacing:null, jumping:!!(F&&F.jump), liftT:+liftT.toFixed(2), elapsed:F?+F.elapsed.toFixed(1):null,
+    surfacing:F?F.surfacing:null, jumping:!!(F&&F.jump), liftT:+liftT.toFixed(2), vsT:+vsT.toFixed(2), elapsed:F?+F.elapsed.toFixed(1):null,
     guide:$("guide").textContent, lastResult:lastResult,
     best:lsGet(LS.best), count:lsGet(LS.count),
     cardVisible:$("card").style.display==="block",
