@@ -112,7 +112,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="5";
+  var NAME="maguro-2",BAN="6";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -124,7 +124,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 5</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 6</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -135,7 +135,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="5";
+  var NAME="maguro-2",BAN="6";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -223,13 +223,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-6</div>
+  <div id="ver">maguro-7</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-6・対決）
+   ギンゾー マグロ一本釣り（maguro-7・跳躍の矛盾直し）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -399,6 +399,16 @@ function hookUp(){
   splashBig(); jakinSnd(); buzz([70,30,70]); shake=Math.max(shake,12);
   burst(F.x, SEA_Y+4, 46, 1.5);
 }
+function jumpPose(){
+  /* 跳んでいるマグロの中心・向き・口元。影の大きさは一定（352）で実物は明かさない */
+  if(!F || !F.jump || state!=="fight") return null;
+  var p=clamp(F.jump.t/F.jump.dur,0,1), len=352, rot=-0.62+p*1.24;
+  var x=F.jump.x-p*130, y=SEA_Y+16-Math.sin(p*Math.PI)*215;
+  var mx=-len*0.47, my=len*0.015; /* 口元（頭の先の少し内側） */
+  return { p:p, x:x, y:y, rot:rot, len:len,
+    mouthX:x+mx*Math.cos(rot)-my*Math.sin(rot),
+    mouthY:y+mx*Math.sin(rot)+my*Math.cos(rot) };
+}
 function startJump(){
   /* 水面近くで大きく跳ねる。影の大きさは一定（実物の大きさは明かさない） */
   F.jump={ t:0, dur:1.05, x:clamp(F.x,150,320) };
@@ -455,7 +465,8 @@ function updateFight(dt){
   F.jumpCd -= dt;
   if(F.jump){ F.jump.t += dt;
     if(F.jump.t>=F.jump.dur){ burst(F.jump.x-70, SEA_Y+2, 54, 1.8);
-      splashBig(); shake=Math.max(shake,7); F.jump=null; } }
+      splashBig(); shake=Math.max(shake,7);
+      F.x=F.jump.x-70; F.y=SEA_Y+26; F.jump=null; } }
   lineHum(clamp(F.tension,0,1) * (F.cyc==="run"?1:0.45));
   var sf = sizeF();
   /* 疲れ：長引くほど巻きが効き、走りが短くなる（90秒以内に決着へ寄せる） */
@@ -478,7 +489,7 @@ function updateFight(dt){
         F.cyc="run";
         F.cycT = rand(F.K.runMs[0],F.K.runMs[1])/1000 * (1-0.35*tired);
         buzz(30); shake=Math.max(shake,3.5); taiko(0.28);
-        burst(F.x, SEA_Y+4, F.type==="haneru"?34:18, 1.1);
+        if(!F.jump) burst(F.x, SEA_Y+4, F.type==="haneru"?34:18, 1.1);
         if(F.type==="haneru") splashSnd(true);
         if(!F.jump && F.jumpCd<=0 && F.dist<86 &&
            Math.random() < (F.type==="haneru"?0.85:0.55)) startJump();
@@ -560,7 +571,7 @@ function update(dt){
   for(var j=ripples.length-1;j>=0;j--){ var r=ripples[j]; r.r+=34*dt; r.a-=dt*0.55;
     if(r.a<=0) ripples.splice(j,1); }
   if(state==="fight" && F && F.cyc==="run"){
-    if(Math.random()<dt*46)
+    if(!F.jump && Math.random()<dt*46)
       particles.push({x:F.x+rand(-70,70),y:SEA_Y+rand(0,12),vx:rand(-130,130),vy:rand(-150,-40),
                       life:rand(0.3,0.8),s:rand(1.5,4.5)});
     /* 泡の流れ：水中を横へ流れて速度感を出す */
@@ -749,7 +760,9 @@ function draw(){
       for(var b=0;b<14;b++){ ctx.beginPath();
         ctx.arc(ex-rand(0,190), SEA_Y+rand(2,16), rand(1.5,4),0,7); ctx.fill(); }
     } else if(state==="fight"){
-      if(F.surfacing){
+      if(F.jump){
+        /* 跳んでいる間は水面の影・姿を消す（跳躍中の姿だけがマグロ） */
+      } else if(F.surfacing){
         /* 水面に出て、はじめて大きさが分かる */
         var len=clamp(F.cm*0.92,120,330);
         ctx.save(); ctx.translate(F.x,F.y); ctx.rotate(Math.sin(tNow*7)*0.06-0.05);
@@ -789,13 +802,13 @@ function draw(){
     ctx.globalAlpha=1;
   }
   /* 跳ねる瞬間：画面いっぱいの影が弧を描く（大きさは明かさない一定の影） */
-  if(F && F.jump && (state==="fight")){
-    var jp=F.jump.t/F.jump.dur, jx=F.jump.x-jp*130,
-        jy=SEA_Y+16-Math.sin(jp*Math.PI)*215;
-    ctx.save(); ctx.translate(jx,jy); ctx.rotate(-0.62+jp*1.24);
-    ctx.fillStyle="rgba(6,30,52,.88)"; tunaPath(352, tNow*13); ctx.fill();
+  var pose=jumpPose();
+  if(pose){
+    var jx=pose.x, jy=pose.y;
+    ctx.save(); ctx.translate(jx,jy); ctx.rotate(pose.rot);
+    ctx.fillStyle="rgba(6,30,52,.88)"; tunaPath(pose.len, tNow*13); ctx.fill();
     ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath();
-    ctx.arc(-352*0.38,-352*0.03,5,0,7); ctx.fill();
+    ctx.arc(-pose.len*0.38,-pose.len*0.03,5,0,7); ctx.fill();
     ctx.restore();
     ctx.fillStyle="rgba(255,255,255,.9)";
     for(var jd=0;jd<16;jd++){ ctx.beginPath();
@@ -958,13 +971,15 @@ function draw(){
   /* 糸：張るとまっすぐ震え、ゆるむとたるむ */
   var fx, fy;
   if(state==="wait"){ fx=292; fy=SEA_Y+8; }
+  else if(pose){ fx=pose.mouthX; fy=pose.mouthY; }
   else if(F&&(state==="fight"||state==="lift")){ fx=F.x-72; fy=(state==="lift"?SEA_Y-70:F.y-4); }
   else { fx=tipX+54; fy=SEA_Y+8; }
   if(state!=="card"){
     var sag=(1-clamp(tension,0,1))*46 + (state==="wait"?22:0);
+    if(pose) sag*=0.22; /* 跳んでいる間は魚の重みで糸が張り、口元へまっすぐつながる */
     var vib=tension>0.55?Math.sin(tNow*70)*tension*2.2:0;
     ctx.strokeStyle=tension>0.78?"rgba(255,120,105,.95)":"rgba(255,255,255,.92)";
-    ctx.lineWidth=1.4+tension*1.8;
+    ctx.lineWidth=1.4+tension*1.8+(pose?0.7:0);
     ctx.beginPath(); ctx.moveTo(tipX,tipY+bob);
     ctx.quadraticCurveTo((tipX+fx)/2+vib,(tipY+fy)/2+sag,fx,fy);
     ctx.stroke();
