@@ -13,6 +13,7 @@
   canvas{display:block;touch-action:none}
   #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff3df;font-size:18px;line-height:1.4}
   #endingVideo{position:absolute;inset:0;width:100%;height:100%;background:#000;display:none;object-fit:contain}
+  #endingSize{position:absolute;display:none;opacity:0;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);color:#C4501E;font-weight:bold;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;line-height:1}
 </style>
 
 <!-- 試作の棚（ドラが足した物：noindex・開いた印・感想） -->
@@ -53,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-14";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-15";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -65,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-14</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-15</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -76,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-14";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-15";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -91,7 +92,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
 </head>
 <body>
-<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="かぎしっぽ釣りゲーム。ドラが竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、押して巻き、魚が走ったら離します。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video></div>
+<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="かぎしっぽ釣りゲーム。ドラが竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、押して巻き、魚が走ったら離します。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video><div id="endingSize"></div></div>
 <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">かぎしっぽ釣り試作：押して離してルアーを投げ、魚がかかったら押して巻き、魚が走ったら離す、ボタン1つの釣りゲームです。魚が走っている間に押し続けるとルアーのかぎが開いて逃げられます。離しすぎても糸がたるんで逃げられます。</p>
 <script>
 (function(){
@@ -115,8 +116,47 @@ var TS=1; (function(){ var m=/[?&]ts=([0-9.]+)/.exec(location.search); if(m)TS=p
    動画ファイル（MP4）が届いたら、この index.html と同じ場所に置き、
    下の ENDING_VIDEO_SRC にそのファイル名を書くだけで、受け口がそのまま本番になる。
    空文字の間は、動画の場所に仮表示が出る（タップで進める） */
-var ENDING_VIDEO_SRC='';   /* 例：'ending-nushi.mp4' */
+var ENDING_VIDEO_SRC='ending-nushi.mp4';   /* 版3-15：字なし版（定規の下は空けてある）。大きさは下の重ね字で出す */
 var endingVideoEl=null;
+var endingSizeEl=null, endingSizeRaf=0;
+/* 版3-15：実際に釣れた大きさを動画に重ねる（ドラ社長の指定）。
+   文「ぬし　全長 ○○.○cm！」・12.6秒から最後まで0.3秒でふわっと・
+   字の真ん中は動画の横38.2%・縦47.3%・大きさは動画の高さの2.3%・色#C4501E・丸ゴシック。
+   位置と大きさは、object-fit:contain で実際に映っている動画の範囲を基準にする */
+function endingSizeLayout(){
+  if(!endingVideoEl||!endingSizeEl) return;
+  var ew=endingVideoEl.clientWidth, eh=endingVideoEl.clientHeight;
+  var vw=endingVideoEl.videoWidth||1440, vh=endingVideoEl.videoHeight||2160;
+  var sc=Math.min(ew/vw, eh/vh), cw=vw*sc, ch=vh*sc;
+  var ox=(ew-cw)/2, oy=(eh-ch)/2;
+  endingSizeEl.style.left=(ox+cw*0.382)+'px';
+  endingSizeEl.style.top=(oy+ch*0.473)+'px';
+  endingSizeEl.style.fontSize=(ch*0.023)+'px';
+}
+function endingSizeTick(){
+  endingSizeRaf=0;
+  if(!endingVideoEl||!endingSizeEl||endingVideoEl.style.display==='none') return;
+  var t=endingVideoEl.currentTime||0;
+  var o=t<12.6?0:Math.min(1,(t-12.6)/0.3);
+  endingSizeEl.style.opacity=o;
+  endingSizeLayout();
+  if(!endingVideoEl.ended) endingSizeRaf=requestAnimationFrame(endingSizeTick);
+}
+function endingSizeShow(cm){
+  if(!endingSizeEl) endingSizeEl=document.getElementById('endingSize');
+  if(!endingSizeEl) return;
+  endingSizeEl.textContent='ぬし　全長 '+Number(cm).toFixed(1)+'cm！';
+  endingSizeEl.style.display='block';
+  endingSizeEl.style.opacity=0;
+  endingSizeLayout();
+  if(endingSizeRaf) cancelAnimationFrame(endingSizeRaf);
+  endingSizeRaf=requestAnimationFrame(endingSizeTick);
+}
+function endingSizeHide(){
+  if(endingSizeRaf){ cancelAnimationFrame(endingSizeRaf); endingSizeRaf=0; }
+  if(!endingSizeEl) endingSizeEl=document.getElementById('endingSize');
+  if(endingSizeEl){ endingSizeEl.style.display='none'; endingSizeEl.style.opacity=0; }
+}
 function endingVideoShow(){
   if(!ENDING_VIDEO_SRC) return false;
   if(!endingVideoEl) endingVideoEl=document.getElementById('endingVideo');
@@ -124,18 +164,20 @@ function endingVideoShow(){
   if(!endingVideoEl.__wired){
     endingVideoEl.__wired=true;
     endingVideoEl.addEventListener('ended',function(){ if(result&&result.ending&&result.ending.phase==='video') advanceEnding(); });
-    endingVideoEl.addEventListener('error',function(){ endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
+    endingVideoEl.addEventListener('error',function(){ endingSizeHide(); endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
     endingVideoEl.addEventListener('pointerdown',function(e){ e.preventDefault(); if(result&&result.ending&&result.ending.phase==='video') advanceEnding(); });   /* 動画の上でも、タップで進める */
   }
   try{
     if(endingVideoEl.getAttribute('src')!==ENDING_VIDEO_SRC) endingVideoEl.src=ENDING_VIDEO_SRC;
     endingVideoEl.style.display='block';
+    if(result&&result.fish) endingSizeShow(result.fish.cm);
     var pr=endingVideoEl.play();
-    if(pr&&pr.catch) pr.catch(function(){ endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
+    if(pr&&pr.catch) pr.catch(function(){ endingSizeHide(); endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
     return true;
   }catch(e){ return false; }
 }
 function endingVideoHide(){
+  endingSizeHide();
   if(!endingVideoEl) endingVideoEl=document.getElementById('endingVideo');
   if(!endingVideoEl) return;
   try{ endingVideoEl.pause(); }catch(e){}
@@ -1682,7 +1724,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-14',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-15',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -1898,10 +1940,10 @@ function drawCaught(){
     ctx.fillText(tierLabel(f.tier)+'で つれた',W/2,618+layDy);
   }
   if(result.isNewZukan){
-    ctx.fillStyle='#b8860b'; rr(W/2-240,760+layDy,480,48,24); ctx.fill();
+    ctx.fillStyle='#b8860b'; rr(W/2-240,778+layDy,480,48,24);   /* 版3-14直し：金色の帯を下げ、結果カードの下のふちに重ならない高さにした */ ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle='#fff'; ctx.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText(result.zukanJustDone?'ずかんが そろいました！！':'あと '+(15-zukanCount())+'種で、ぬしが近づく',W/2,785+layDy);
+    ctx.fillText(result.zukanJustDone?'ずかんが そろいました！！':'あと '+(15-zukanCount())+'種で、ぬしが近づく',W/2,803+layDy);
     if(result.sakujiPending){
       ctx.font='bold 22px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
       ctx.lineWidth=6; ctx.strokeStyle='rgba(43,26,14,0.85)';
@@ -1920,7 +1962,7 @@ function drawCaught(){
     ctx.fillText('ギンゾーマグロ一本釣りモード かいきん（近日）',W/2,845+layDy);
   }
   if(!isHiroimono(f.species)){
-    cardBtn.y=(f.species==='nushi')?Math.max(892,868+layDy+8):892;   /* ぬしの帯が下がった分だけ、カードのボタンも下げる（版3-5） */
+    cardBtn.y=(f.species==='nushi')?Math.max(892,868+layDy+8):(result.isNewZukan?Math.max(892,778+layDy+48+16):892);   /* ぬしの帯が下がった分だけ、カードのボタンも下げる（版3-5） */
     ctx.fillStyle='#fff8e8'; rr(cardBtn.x,cardBtn.y,cardBtn.w,cardBtn.h,34); ctx.fill();
     ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle=OUT; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
