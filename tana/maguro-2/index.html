@@ -50,8 +50,14 @@
   #againBtn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:8;display:none}
   #againBtn:active{transform:translateX(-50%) scale(.96)}
   /* 魚拓カード */
-  #card{top:7%;width:88%;display:none;background:#f6efdc;color:#20303c;border:5px solid #20303c;
-    border-radius:14px;padding:14px 12px 16px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+  #card{top:4.5%;width:92%;display:none;color:#20303c;border:6px solid #b8860b;outline:3px solid #f3d27a;
+    background:radial-gradient(circle at 50% 38%,#fff8dc 0,#f6efdc 46%,#ecd9a8 100%);
+    border-radius:16px;padding:16px 12px 16px;
+    box-shadow:0 0 0 4px #7a4e12,0 0 42px rgba(255,196,40,.85),0 16px 38px rgba(0,0,0,.55)}
+  #card:before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:10px 10px 0 0;
+    background:repeating-linear-gradient(90deg,#c0392b 0 26px,#fff 26px 52px,#c0392b 52px 78px)}
+  #card .ep{color:#8c1d12;text-shadow:0 2px 0 #f3d27a}
+  #card .wt{color:#7a3b06;text-shadow:0 2px 0 #ffe9a8,0 4px 10px rgba(184,134,11,.45)}
   #card .no{font-size:14px;letter-spacing:.25em;font-weight:700}
   #card .ep{font-size:clamp(24px,7.5vw,32px);font-weight:800;margin:2px 0 0}
   #card svg{width:92%;height:auto;display:block;margin:4px auto 0}
@@ -61,6 +67,9 @@
   #card .best.new{color:#c4501e;font-size:20px}
   #card .date{margin-top:4px;font-size:13px;color:#667}
   #cardBtn{margin-top:12px}
+  #card .stamp{position:absolute;right:16px;bottom:84px;width:52px;height:52px;border:3.5px solid #c0392b;
+    border-radius:50%;color:#c0392b;font-weight:800;font-size:19px;line-height:46px;transform:rotate(-12deg);
+    background:rgba(255,248,220,.55)}
   #ver{position:absolute;right:8px;bottom:6px;z-index:5;font-size:11px;color:rgba(255,255,255,.75);
     text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
 </style>
@@ -103,7 +112,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="3";
+  var NAME="maguro-2",BAN="4";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -115,7 +124,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 4</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -126,7 +135,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="3";
+  var NAME="maguro-2",BAN="4";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -158,31 +167,69 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
   <div class="panel" id="card">
     <div class="no" id="cardNo">銀造丸 第1号</div>
     <div class="ep" id="cardEp">黒潮のあばれもの</div>
-    <svg viewBox="0 0 320 130" aria-hidden="true">
-      <g fill="#2b3a44">
-        <path d="M18 65 Q70 18 160 22 Q245 26 282 52 L306 30 L298 65 L306 100 L282 78 Q245 104 160 108 Q70 112 18 65 Z"/>
-        <path d="M120 24 Q150 2 185 14 Q155 24 140 34 Z"/>
-        <path d="M128 106 Q155 126 188 116 Q158 106 144 96 Z"/>
+    <svg viewBox="0 0 320 150" aria-hidden="true">
+      <defs>
+        <linearGradient id="tunaGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#16365e"/><stop offset=".42" stop-color="#3f7fb8"/>
+          <stop offset=".72" stop-color="#cfe3ee"/><stop offset="1" stop-color="#f7e3a1"/>
+        </linearGradient>
+        <radialGradient id="goldGlow" cx=".5" cy=".5" r=".55">
+          <stop offset="0" stop-color="#ffe98a" stop-opacity=".95"/>
+          <stop offset=".62" stop-color="#ffcf4d" stop-opacity=".42"/>
+          <stop offset="1" stop-color="#ffcf4d" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="160" cy="76" r="76" fill="url(#goldGlow)"/>
+      <g stroke="#e9b93c" stroke-width="3" stroke-linecap="round" opacity=".75">
+        <path d="M160 8v16M92 24l10 13M228 24l-10 13M58 66h17M245 66h17M96 126l10-12M224 126l-10-12"/>
       </g>
-      <circle cx="52" cy="56" r="5" fill="#f6efdc"/>
-      <path d="M78 34 Q66 65 78 96" stroke="#f6efdc" stroke-width="4" fill="none"/>
+      <!-- 松の枝（大漁の飾り） -->
+      <g stroke="#5a3a22" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M2 44 Q34 18 72 20M318 44 Q286 18 248 20M6 132 Q38 146 72 138M314 132 Q282 146 248 138"/>
+      </g>
+      <g stroke="#1e6b3a" stroke-width="2.6" stroke-linecap="round">
+<path d="M18 34L2 30"/><path d="M18 34L4 25"/><path d="M18 34L7 21"/><path d="M18 34L12 18"/><path d="M18 34L17 17"/><path d="M18 34L22 18"/><path d="M18 34L27 20"/><path d="M18 34L31 23"/>
+<path d="M38 26L23 19"/><path d="M38 26L26 14"/><path d="M38 26L30 11"/><path d="M38 26L35 9"/><path d="M38 26L40 9"/><path d="M38 26L45 11"/><path d="M38 26L50 14"/><path d="M38 26L53 18"/>
+<path d="M58 21L45 10"/><path d="M58 21L49 7"/><path d="M58 21L54 5"/><path d="M58 21L59 4"/><path d="M58 21L64 5"/><path d="M58 21L69 8"/><path d="M58 21L72 12"/><path d="M58 21L74 17"/>
+<path d="M302 34L287 27"/><path d="M302 34L290 22"/><path d="M302 34L294 19"/><path d="M302 34L299 17"/><path d="M302 34L304 17"/><path d="M302 34L309 19"/><path d="M302 34L314 22"/><path d="M302 34L317 26"/>
+<path d="M282 26L266 22"/><path d="M282 26L268 17"/><path d="M282 26L271 13"/><path d="M282 26L276 10"/><path d="M282 26L281 9"/><path d="M282 26L286 10"/><path d="M282 26L291 12"/><path d="M282 26L295 15"/>
+<path d="M262 21L245 21"/><path d="M262 21L246 16"/><path d="M262 21L248 11"/><path d="M262 21L252 7"/><path d="M262 21L257 5"/><path d="M262 21L262 4"/><path d="M262 21L267 5"/><path d="M262 21L272 7"/>
+<path d="M20 136L35 143"/><path d="M20 136L32 148"/><path d="M20 136L28 151"/><path d="M20 136L23 153"/><path d="M20 136L18 153"/><path d="M20 136L13 151"/><path d="M20 136L8 148"/><path d="M20 136L5 144"/>
+<path d="M42 141L58 145"/><path d="M42 141L56 150"/><path d="M42 141L53 154"/><path d="M42 141L48 157"/><path d="M42 141L43 158"/><path d="M42 141L38 157"/><path d="M42 141L33 155"/><path d="M42 141L29 152"/>
+<path d="M62 138L79 138"/><path d="M62 138L78 143"/><path d="M62 138L76 148"/><path d="M62 138L72 152"/><path d="M62 138L67 154"/><path d="M62 138L62 155"/><path d="M62 138L57 154"/><path d="M62 138L52 152"/>
+<path d="M300 136L316 140"/><path d="M300 136L314 145"/><path d="M300 136L311 149"/><path d="M300 136L306 152"/><path d="M300 136L301 153"/><path d="M300 136L296 152"/><path d="M300 136L291 150"/><path d="M300 136L287 147"/>
+<path d="M278 141L293 148"/><path d="M278 141L290 153"/><path d="M278 141L286 156"/><path d="M278 141L281 158"/><path d="M278 141L276 158"/><path d="M278 141L271 156"/><path d="M278 141L266 153"/><path d="M278 141L263 149"/>
+<path d="M258 138L271 149"/><path d="M258 138L267 152"/><path d="M258 138L262 154"/><path d="M258 138L257 155"/><path d="M258 138L252 154"/><path d="M258 138L247 151"/><path d="M258 138L244 147"/><path d="M258 138L242 142"/>
+      </g>
+      <g fill="url(#tunaGold)" stroke="#8a5a08" stroke-width="3" stroke-linejoin="round">
+        <path d="M14 76 Q68 24 160 28 Q248 32 284 58 L310 34 L300 76 L310 118 L284 94 Q248 120 160 124 Q68 128 14 76 Z"/>
+        <path d="M118 30 Q150 4 190 18 Q156 30 140 42 Z"/>
+        <path d="M126 122 Q156 146 192 132 Q158 122 144 110 Z"/>
+        <path d="M96 96 Q116 118 140 116 Q116 100 104 86 Z" fill="#2b5f8f"/>
+      </g>
+      <g fill="#f2c230"><path d="M238 48l10-8-2 12zM252 54l10-7-2 11zM238 104l10 8-2-12zM252 98l10 7-2-11z"/></g>
+      <circle cx="50" cy="66" r="6" fill="#10283f"/><circle cx="52" cy="64" r="2" fill="#fff"/>
+      <path d="M78 42 Q64 76 78 110" stroke="#eaf4fa" stroke-width="4" fill="none"/>
+      <path d="M24 88 Q44 96 62 92" stroke="#10283f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#fff3b0"><path d="M112 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M224 116l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z"/><path d="M52 116l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z"/></g>
     </svg>
     <div class="wt" id="cardWt">212kg</div>
     <div class="ln" id="cardLn">全長 245cm</div>
     <div class="best" id="cardBest"></div>
     <div class="date" id="cardDate"></div>
+    <div class="stamp">大漁</div>
     <button class="btn" id="cardBtn">もう1回</button>
   </div>
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-4</div>
+  <div id="ver">maguro-5</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-4・ギンゾーの姿）
+   ギンゾー マグロ一本釣り（maguro-5・豪華な大漁）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -625,35 +672,145 @@ function draw(){
       ctx.arc(jx+rand(-130,130), jy+rand(10,90), rand(1.5,4.5),0,7); ctx.fill(); }
   }
 
-  /* 船「銀造丸」 */
+  /* 船「銀造丸」：水面の上にしっかり浮く漁船（船首・船尾・へり・船名） */
   var bob=Math.sin(tNow*1.5)*3 + (running?Math.sin(tNow*9)*2.6:0)
           + tension*Math.sin(tNow*7)*2.4 + (state==="lift"?Math.sin(tNow*10)*2:0);
-  var tilt = tension*0.055 + (running?0.035:0) + Math.sin(tNow*1.5)*0.008
-             + (state==="lift"?0.05:0);
-  ctx.save(); ctx.translate(128,SEA_Y+16); ctx.rotate(tilt); ctx.translate(-128,-SEA_Y-16+bob);
-  ctx.fillStyle="#5a3a22";
-  ctx.beginPath(); ctx.moveTo(18,SEA_Y+2); ctx.lineTo(238,SEA_Y+2);
-  ctx.lineTo(214,SEA_Y+44); ctx.lineTo(52,SEA_Y+44); ctx.closePath(); ctx.fill();
-  ctx.fillStyle="#7a4e2c"; ctx.fillRect(14,SEA_Y-8,228,13);
-  ctx.fillStyle="#f3e2c2"; ctx.font="800 25px 'Hiragino Maru Gothic ProN',sans-serif";
-  ctx.textAlign="center"; ctx.fillText("銀造丸",128,SEA_Y+33);
-  ctx.fillStyle="#3d2a18"; ctx.fillRect(196,SEA_Y-52,7,46); /* 小さな柱 */
+  var tilt = tension*0.05 + (running?0.032:0) + Math.sin(tNow*1.5)*0.008
+             + (state==="lift"?0.045:0);
+  ctx.save(); ctx.translate(128,SEA_Y+10); ctx.rotate(tilt); ctx.translate(-128,-SEA_Y-10+bob);
+  /* 船の影と水面の泡 */
+  ctx.fillStyle="rgba(4,34,58,.35)";
+  ctx.beginPath(); ctx.ellipse(132,SEA_Y+44,128,13,0,0,7); ctx.fill();
+  /* 船室（左） */
+  ctx.fillStyle="#f4ead2"; ctx.strokeStyle="#5a3a22"; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.rect(24,SEA_Y-62,48,46); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#8c2f22"; ctx.beginPath();
+  ctx.moveTo(18,SEA_Y-62); ctx.lineTo(48,SEA_Y-76); ctx.lineTo(78,SEA_Y-62); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#9fd4ea"; ctx.strokeStyle="#5a3a22"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.rect(34,SEA_Y-54,28,20); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle="rgba(90,58,34,.7)"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(48,SEA_Y-54); ctx.lineTo(48,SEA_Y-34); ctx.stroke();
+  /* 船体：へりは水面より上、底だけ水に浸かる */
+  var hullGrad=ctx.createLinearGradient(0,SEA_Y-24,0,SEA_Y+42);
+  hullGrad.addColorStop(0,"#fdf6e3"); hullGrad.addColorStop(0.34,"#fdf6e3");
+  hullGrad.addColorStop(0.38,"#1d5f7a"); hullGrad.addColorStop(0.82,"#14455e");
+  hullGrad.addColorStop(0.86,"#c0392b"); hullGrad.addColorStop(1,"#8c2f22");
+  ctx.fillStyle=hullGrad; ctx.strokeStyle="#3d2a18"; ctx.lineWidth=3.5; ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(14,SEA_Y-18);                 /* 船尾の上 */
+  ctx.quadraticCurveTo(130,SEA_Y-26,244,SEA_Y-30); /* へりの線 */
+  ctx.quadraticCurveTo(268,SEA_Y-30,262,SEA_Y-12); /* 船首の反り上がり */
+  ctx.quadraticCurveTo(246,SEA_Y+22,214,SEA_Y+38); /* 船首から底へ */
+  ctx.lineTo(66,SEA_Y+42);
+  ctx.quadraticCurveTo(30,SEA_Y+34,20,SEA_Y+6);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  /* 甲板（木の板） */
+  ctx.fillStyle="#c99a5e"; ctx.strokeStyle="#7a4e2c"; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.moveTo(14,SEA_Y-18); ctx.quadraticCurveTo(130,SEA_Y-26,244,SEA_Y-30);
+  ctx.quadraticCurveTo(262,SEA_Y-28,256,SEA_Y-18);
+  ctx.quadraticCurveTo(130,SEA_Y-12,22,SEA_Y-8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle="rgba(122,78,44,.65)"; ctx.lineWidth=2;
+  for(var plank=0;plank<6;plank++){ ctx.beginPath();
+    ctx.moveTo(34+plank*38,SEA_Y-19-plank*0.7); ctx.lineTo(38+plank*38,SEA_Y-9-plank*0.7); ctx.stroke(); }
+  /* へりの太い縁 */
+  ctx.strokeStyle="#5a3a22"; ctx.lineWidth=6; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(14,SEA_Y-18);
+  ctx.quadraticCurveTo(130,SEA_Y-26,244,SEA_Y-30);
+  ctx.quadraticCurveTo(266,SEA_Y-30,261,SEA_Y-13); ctx.stroke();
+  /* 船名（白帯の下・濃い船体に白字で大きく） */
+  ctx.fillStyle="#fff7df"; ctx.font="800 30px 'Hiragino Maru Gothic ProN',sans-serif";
+  ctx.textAlign="center"; ctx.strokeStyle="rgba(10,40,60,.55)"; ctx.lineWidth=4;
+  ctx.strokeText("銀造丸",132,SEA_Y+26); ctx.fillText("銀造丸",132,SEA_Y+26);
+  /* 浮き輪・タイヤのフェンダー・木箱 */
+  ctx.lineWidth=7; ctx.strokeStyle="#e0342b";
+  ctx.beginPath(); ctx.arc(226,SEA_Y+4,11,0,7); ctx.stroke();
+  ctx.strokeStyle="#fff"; ctx.lineWidth=7;
+  ctx.beginPath(); ctx.arc(226,SEA_Y+4,11,-0.5,0.7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(226,SEA_Y+4,11,2.6,3.8); ctx.stroke();
+  ctx.fillStyle="#2b2b33"; ctx.beginPath(); ctx.arc(38,SEA_Y+12,10,0,7); ctx.fill();
+  ctx.fillStyle="#14455e"; ctx.beginPath(); ctx.arc(38,SEA_Y+12,4.5,0,7); ctx.fill();
+  ctx.fillStyle="#a9743c"; ctx.strokeStyle="#6e4520"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.rect(196,SEA_Y-42,30,24); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(196,SEA_Y-42); ctx.lineTo(226,SEA_Y-18);
+  ctx.moveTo(226,SEA_Y-42); ctx.lineTo(196,SEA_Y-18); ctx.stroke();
+  /* マストと旗 */
+  ctx.fillStyle="#3d2a18"; ctx.fillRect(202,SEA_Y-96,7,66);
   ctx.fillStyle="#e0342b"; ctx.beginPath();
-  ctx.moveTo(203,SEA_Y-52); ctx.lineTo(228,SEA_Y-44); ctx.lineTo(203,SEA_Y-36); ctx.closePath(); ctx.fill();
+  ctx.moveTo(209,SEA_Y-96); ctx.lineTo(238,SEA_Y-87); ctx.lineTo(209,SEA_Y-78); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.font="800 12px 'Hiragino Maru Gothic ProN',sans-serif";
+  ctx.fillText("大漁",220,SEA_Y-83);
+  /* 船体の水際の泡（浮いている証し） */
+  ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=3; ctx.lineCap="round";
+  for(var foam=0;foam<7;foam++){ ctx.beginPath();
+    ctx.arc(36+foam*34,SEA_Y+40+Math.sin(tNow*3+foam*1.4)*2,11,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
 
-  /* ギンゾー：設定表の既存絵（正面）。サングラス・ねじりはちまきの既存素材はないため描き足さない */
+  /* ギンゾー：設定表の既存絵（正面）＋気合いの演出（ねじりはちまき・サングラス・眉・汗・集中線）。
+     顔・体の描き足しはせず、小物と演出だけを重ねる */
   var lean = tension*10 + (running?4:0);
-  ctx.save(); ctx.translate(112-lean, SEA_Y-6); ctx.rotate(-tension*0.10);
+  var kiai = clamp(0.35 + tension*0.85 + (running?0.3:0) + (state==="lift"?0.6:0), 0, 1.35);
+  ctx.save(); ctx.translate(112-lean, SEA_Y-14); ctx.rotate(-tension*0.10);
   if(GINZO_IMG.complete && GINZO_IMG.naturalWidth){
     var gh=122, gw=gh*GINZO_IMG.naturalWidth/GINZO_IMG.naturalHeight;
+    var fx=-gw/2+gw*0.353, eyeY=-gh+gh*0.50, browY=-gh+gh*0.425, bandY=-gh+gh*0.355;
+    /* 集中線（頭のまわり） */
+    ctx.strokeStyle="rgba(255,214,64,"+(0.35+kiai*0.45)+")"; ctx.lineWidth=3; ctx.lineCap="round";
+    for(var cl=0;cl<10;cl++){ var ca=-Math.PI*0.92+cl*(Math.PI*0.92/9)+Math.sin(tNow*9+cl)*0.03;
+      var r0=gw*0.36, r1=r0+9+kiai*11;
+      ctx.beginPath();
+      ctx.moveTo(fx+Math.cos(ca)*r0, eyeY-8+Math.sin(ca)*r0*0.92);
+      ctx.lineTo(fx+Math.cos(ca)*r1, eyeY-8+Math.sin(ca)*r1*0.92); ctx.stroke(); }
     ctx.drawImage(GINZO_IMG, -gw/2, -gh, gw, gh);
+    /* ねじりはちまき（赤白） */
+    ctx.save();
+    ctx.beginPath(); ctx.rect(fx-gw*0.31,bandY-7,gw*0.62,14); ctx.clip();
+    for(var hs=-3;hs<7;hs++){ ctx.fillStyle=hs%2?"#e0342b":"#ffffff";
+      ctx.save(); ctx.translate(fx+hs*11,bandY); ctx.rotate(0.6); ctx.fillRect(-5.5,-12,11,24); ctx.restore(); }
+    ctx.restore();
+    ctx.strokeStyle="#8c2f22"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.rect(fx-gw*0.31,bandY-7,gw*0.62,14); ctx.stroke();
+    /* 結び目とはちまきの端（風になびく） */
+    var knotX=fx+gw*0.31, flutter=Math.sin(tNow*11)*4*kiai;
+    ctx.fillStyle="#e0342b"; ctx.strokeStyle="#8c2f22"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(knotX,bandY,7,0,7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(knotX+3,bandY+2);
+    ctx.quadraticCurveTo(knotX+20,bandY+8+flutter,knotX+27,bandY+22+flutter);
+    ctx.quadraticCurveTo(knotX+14,bandY+18,knotX+5,bandY+10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(knotX+2,bandY+5);
+    ctx.quadraticCurveTo(knotX+13,bandY+20-flutter,knotX+15,bandY+34-flutter);
+    ctx.quadraticCurveTo(knotX+5,bandY+24,knotX-1,bandY+11); ctx.closePath(); ctx.fill(); ctx.stroke();
+    /* 気合いの眉（つり上がり） */
+    ctx.strokeStyle="#3a2415"; ctx.lineWidth=5.5; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(fx-gw*0.24,browY-4); ctx.lineTo(fx-gw*0.045,browY+3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fx+gw*0.24,browY-4); ctx.lineTo(fx+gw*0.045,browY+3); ctx.stroke();
+    /* サングラス */
+    ctx.fillStyle="#14202c"; ctx.strokeStyle="#0a141e"; ctx.lineWidth=2.5;
+    function lens(cx){ ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(cx-gw*0.115,eyeY-8,gw*0.23,17,7); else ctx.rect(cx-gw*0.115,eyeY-8,gw*0.23,17);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(cx-gw*0.07,eyeY+6); ctx.lineTo(cx+gw*0.015,eyeY-6); ctx.stroke();
+      ctx.strokeStyle="#0a141e"; ctx.lineWidth=2.5; }
+    lens(fx-gw*0.145); lens(fx+gw*0.145);
+    ctx.strokeStyle="#0a141e"; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(fx-gw*0.03,eyeY-3); ctx.lineTo(fx+gw*0.03,eyeY-3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fx-gw*0.26,eyeY-4); ctx.lineTo(fx-gw*0.33,eyeY-8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(fx+gw*0.26,eyeY-4); ctx.lineTo(fx+gw*0.33,eyeY-8); ctx.stroke();
+    /* 汗（張るほど飛ぶ） */
+    if(kiai>0.55){ ctx.fillStyle="rgba(140,220,255,.95)";
+      for(var sw=0;sw<4;sw++){ var ph=(tNow*1.6+sw*0.27)%1, side=sw%2?1:-1;
+        var sx2=fx+side*(gw*0.30+ph*22), sy2=bandY+6-ph*20+ph*ph*26;
+        ctx.save(); ctx.translate(sx2,sy2); ctx.rotate(side*0.7);
+        ctx.beginPath(); ctx.moveTo(0,-6); ctx.quadraticCurveTo(5,2,0,6);
+        ctx.quadraticCurveTo(-5,2,0,-6); ctx.fill(); ctx.restore(); } }
   }
   ctx.restore();
-  ctx.fillStyle="rgba(255,255,255,.92)"; ctx.font="800 14px 'Hiragino Maru Gothic ProN',sans-serif";
-  ctx.fillText("ギンゾー",112-lean,SEA_Y-132+bob*0);
+  ctx.fillStyle="rgba(255,255,255,.95)"; ctx.font="800 14px 'Hiragino Maru Gothic ProN',sans-serif";
+  ctx.strokeStyle="rgba(10,40,60,.45)"; ctx.lineWidth=3;
+  ctx.strokeText("ギンゾー",112-lean,SEA_Y-144); ctx.fillText("ギンゾー",112-lean,SEA_Y-144);
 
   /* しっぽ竿：張るほど、しなる */
-  var baseX=146-lean, baseY=SEA_Y-112;
+  var baseX=146-lean, baseY=SEA_Y-120;
   var bend=0.22+tension*1.02+(running?0.24:0)+(state==="lift"?0.5:0);
   var tipX=baseX+150-bend*52, tipY=baseY-46+bend*88;
   var ctrlX=baseX+86, ctrlY=baseY-58+bend*24;
@@ -687,16 +844,77 @@ function draw(){
   /* しぶき */
   particles.forEach(function(q){ ctx.fillStyle="rgba(255,255,255,.9)";
     ctx.beginPath(); ctx.arc(q.x,q.y,q.s,0,7); ctx.fill(); });
-  /* 引き上げ：実物の大きさで水面からせり上がる */
+  /* 引き上げ：豪華な大漁。金色の光と水しぶきで、実物の大きさのマグロがせり上がる */
   if(F && state==="lift"){
-    var lp=clamp(1-liftT/1.7,0,1), llen=clamp(F.cm*1.02,140,355);
-    var ly=SEA_Y+64-Math.sin(Math.min(1,lp*1.15)*Math.PI*0.62)*150;
-    ctx.save(); ctx.translate(Math.max(F.x,238),ly); ctx.rotate(-0.5+lp*0.34);
-    var lg=ctx.createLinearGradient(0,-llen*0.12,0,llen*0.12);
-    lg.addColorStop(0,"#1e4066"); lg.addColorStop(0.55,"#7fa8c4"); lg.addColorStop(1,"#eef4f6");
-    ctx.fillStyle=lg; tunaPath(llen,tNow*9); ctx.fill();
-    ctx.fillStyle="#12283f"; ctx.beginPath(); ctx.arc(-llen*0.38,-llen*0.03,llen*0.022+2.5,0,7); ctx.fill();
+    var lp=clamp(1-liftT/1.7,0,1), llen=clamp(F.cm*1.16,165,368);
+    var lx=Math.max(F.x,232), ly=SEA_Y+58-Math.sin(Math.min(1,lp*1.15)*Math.PI*0.62)*158;
+    /* 金色の後光と放射 */
+    var glow=ctx.createRadialGradient(lx,ly,8,lx,ly,llen*0.72);
+    glow.addColorStop(0,"rgba(255,233,138,.92)");
+    glow.addColorStop(0.55,"rgba(255,196,40,.42)");
+    glow.addColorStop(1,"rgba(255,196,40,0)");
+    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(lx,ly,llen*0.72,0,7); ctx.fill();
+    ctx.save(); ctx.translate(lx,ly); ctx.rotate(tNow*0.55);
+    ctx.strokeStyle="rgba(255,214,64,.75)"; ctx.lineWidth=4; ctx.lineCap="round";
+    for(var ray2=0;ray2<12;ray2++){ var ra=ray2*Math.PI/6;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ra)*llen*0.34,Math.sin(ra)*llen*0.34);
+      ctx.lineTo(Math.cos(ra)*llen*0.52,Math.sin(ra)*llen*0.52); ctx.stroke(); }
     ctx.restore();
+    /* マグロ本体（金属光沢＋金色の腹） */
+    ctx.save(); ctx.translate(lx,ly); ctx.rotate(-0.5+lp*0.34);
+    var lg=ctx.createLinearGradient(0,-llen*0.14,0,llen*0.14);
+    lg.addColorStop(0,"#122f52"); lg.addColorStop(0.38,"#2f6ea6");
+    lg.addColorStop(0.66,"#a9cadd"); lg.addColorStop(0.88,"#f2e7c8"); lg.addColorStop(1,"#e9b93c");
+    ctx.fillStyle=lg; ctx.strokeStyle="#8a5a08"; ctx.lineWidth=3; ctx.lineJoin="round";
+    tunaPath(llen,tNow*9); ctx.fill(); ctx.stroke();
+    /* 背びれ・胸びれ・尾びれの金色 */
+    ctx.fillStyle="#1d4e79"; ctx.strokeStyle="#8a5a08"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(-llen*0.08,-llen*0.13);
+    ctx.quadraticCurveTo(llen*0.06,-llen*0.30,llen*0.20,-llen*0.17);
+    ctx.quadraticCurveTo(llen*0.02,-llen*0.10,-llen*0.08,-llen*0.13); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-llen*0.22,llen*0.08);
+    ctx.quadraticCurveTo(-llen*0.10,llen*0.26,llen*0.02,llen*0.20);
+    ctx.quadraticCurveTo(-llen*0.10,llen*0.10,-llen*0.22,llen*0.08); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#f2c230";
+    for(var fin=0;fin<3;fin++){
+      ctx.beginPath();
+      ctx.moveTo(llen*(0.24+fin*0.07),-llen*0.10);
+      ctx.lineTo(llen*(0.29+fin*0.07),-llen*0.145);
+      ctx.lineTo(llen*(0.32+fin*0.07),-llen*0.07); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(llen*(0.24+fin*0.07),llen*0.10);
+      ctx.lineTo(llen*(0.29+fin*0.07),llen*0.145);
+      ctx.lineTo(llen*(0.32+fin*0.07),llen*0.07); ctx.closePath(); ctx.fill(); }
+    /* えら・目・口・光の筋 */
+    ctx.strokeStyle="rgba(234,244,250,.9)"; ctx.lineWidth=3.5;
+    ctx.beginPath(); ctx.moveTo(-llen*0.27,-llen*0.11);
+    ctx.quadraticCurveTo(-llen*0.19,0,-llen*0.27,llen*0.11); ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=5; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-llen*0.34,-llen*0.07);
+    ctx.quadraticCurveTo(0,-llen*0.13,llen*0.34,-llen*0.05); ctx.stroke();
+    ctx.fillStyle="#0d2238"; ctx.beginPath(); ctx.arc(-llen*0.38,-llen*0.03,llen*0.024+2.5,0,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(-llen*0.37,-llen*0.045,2.4,0,7); ctx.fill();
+    ctx.strokeStyle="#0d2238"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(-llen*0.48,llen*0.045);
+    ctx.quadraticCurveTo(-llen*0.40,llen*0.075,-llen*0.33,llen*0.055); ctx.stroke();
+    ctx.restore();
+    /* きらめきと大きな水しぶき */
+    ctx.fillStyle="#fff3b0";
+    for(var sp=0;sp<14;sp++){ var sph=(tNow*1.3+sp*0.37)%1;
+      var spx=lx+Math.cos(sp*2.4)*llen*(0.30+sph*0.22);
+      var spy=ly+Math.sin(sp*2.4)*llen*0.24-sph*34;
+      var sr=3.5*(1-sph)+1;
+      ctx.save(); ctx.translate(spx,spy); ctx.rotate(sp);
+      ctx.beginPath(); ctx.moveTo(0,-sr*2); ctx.lineTo(sr*0.6,-sr*0.6); ctx.lineTo(sr*2,0);
+      ctx.lineTo(sr*0.6,sr*0.6); ctx.lineTo(0,sr*2); ctx.lineTo(-sr*0.6,sr*0.6);
+      ctx.lineTo(-sr*2,0); ctx.lineTo(-sr*0.6,-sr*0.6); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle="rgba(255,255,255,.95)";
+    for(var drop=0;drop<26;drop++){ ctx.beginPath();
+      ctx.arc(lx+rand(-llen*0.48,llen*0.48), SEA_Y+rand(-6,16), rand(1.8,5),0,7); ctx.fill(); }
+    ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=4; ctx.lineCap="round";
+    for(var arc2=0;arc2<5;arc2++){ ctx.beginPath();
+      ctx.arc(lx-llen*0.32+arc2*llen*0.16,SEA_Y+12,20+arc2*3,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }
   }
 
   /* 張りが強いと画面のふちが赤く（数値バーなし） */
