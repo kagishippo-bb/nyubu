@@ -103,7 +103,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="1";
+  var NAME="maguro-2",BAN="2";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -115,7 +115,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 1</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 2</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -126,7 +126,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="1";
+  var NAME="maguro-2",BAN="2";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -176,13 +176,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-2</div>
+  <div id="ver">maguro-3</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-2）
+   ギンゾー マグロ一本釣り（maguro-3・ど迫力版）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -242,6 +242,32 @@ function splashSnd(big){ var ac=audio(); if(!ac) return;
   var g=ac.createGain(); g.gain.value=big?0.35:0.18;
   s.connect(f).connect(g).connect(ac.destination); s.start(); }
 
+/* 太鼓のような低音と、糸のうなり */
+function taiko(vol){ var ac=audio(); if(!ac) return;
+  var t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+  o.type="sine"; o.frequency.setValueAtTime(120,t);
+  o.frequency.exponentialRampToValueAtTime(38,t+0.42);
+  g.gain.setValueAtTime(vol||0.5,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.48);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+0.52);
+  var n=Math.floor(ac.sampleRate*0.08), buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type="lowpass"; f.frequency.value=420;
+  var g2=ac.createGain(); g2.gain.value=(vol||0.5)*0.5;
+  src.connect(f).connect(g2).connect(ac.destination); src.start(); }
+var humOsc=null, humGain=null;
+function lineHum(level){ /* level 0..1：張るほど高く大きくうなる */
+  var ac=audio(); if(!ac) return;
+  if(!humOsc){ humOsc=ac.createOscillator(); humGain=ac.createGain();
+    humOsc.type="sawtooth"; humGain.gain.value=0;
+    var f=ac.createBiquadFilter(); f.type="bandpass"; f.Q.value=6; f.frequency.value=900;
+    humOsc.connect(f).connect(humGain).connect(ac.destination); humOsc.start(); }
+  var t=ac.currentTime;
+  humOsc.frequency.setTargetAtTime(620+level*980, t, 0.05);
+  humGain.gain.setTargetAtTime(level*0.045, t, 0.06);
+}
+function splashBig(){ splashSnd(true); setTimeout(function(){splashSnd(true);},90); }
+
 /* ---------- 状態 ---------- */
 var cv = $("cv"), ctx = cv.getContext("2d");
 var state = "title";           // title / wait / fight / escape / card
@@ -251,6 +277,7 @@ var tNow = 0, biteT = 0, msgT = 0, escapeT = 0, surfaceSplashDone = false;
 var particles = [], ripples = [];
 var shake = 0, timeScale = 1;
 var lastResult = null;
+var liftT = 0; /* 最後の引き上げ（スローな一瞬）の残り時間 */
 
 function makeFish(forceKg, forceType){
   var keys = Object.keys(KATA);
@@ -266,7 +293,7 @@ function makeFish(forceKg, forceType){
     epithet: nushi ? "銀造丸のぬし" : K.epithets[Math.floor(Math.random()*K.epithets.length)],
     dist:BASE.DIST0, tension:0, slack:0, graceT:0, elapsed:0,
     cyc:"rest", cycT:1.7, surfacing:false, result:null, cause:null,
-    x:300, y:520, dir:-1, wig:Math.random()*10 };
+    x:300, y:520, dir:-1, wig:Math.random()*10, jump:null, jumpCd:rand(3.5,6) };
 }
 function sizeF(){ return clamp(F.kg/150, 0.55, 2.2); }
 
@@ -305,8 +332,25 @@ function hookUp(){
   state="fight"; msgT=1.1;
   $("pressBtn").style.display="block";
   bigMsg("かかった！", null);
-  splashSnd(true); buzz(60); shake=Math.max(shake,4);
-  burst(F.x, SEA_Y+4, 26, 1);
+  splashBig(); taiko(0.55); buzz(60); shake=Math.max(shake,6);
+  burst(F.x, SEA_Y+4, 46, 1.5);
+}
+function startJump(){
+  /* 水面近くで大きく跳ねる。影の大きさは一定（実物の大きさは明かさない） */
+  F.jump={ t:0, dur:1.05, x:clamp(F.x,150,320) };
+  F.jumpCd = F.type==="haneru" ? rand(2.6,4.2) : rand(5,8.5);
+  splashBig(); taiko(0.4); buzz(50); shake=Math.max(shake,8);
+  burst(F.jump.x, SEA_Y+2, 60, 1.9);
+  addRipple(F.jump.x, SEA_Y+8, 2.2);
+}
+function startLift(){
+  /* 最後の引き上げ：大きな水しぶきとスローな一瞬→魚拓カード */
+  state="lift"; liftT=1.7; pressed=false;
+  $("pressBtn").style.display="none"; setGuide(null); bigMsg(null);
+  splashBig(); taiko(0.7); setTimeout(function(){taiko(0.5);},420);
+  buzz([60,40,90]); shake=Math.max(shake,10);
+  burst(F.x, SEA_Y+2, 90, 2.3);
+  addRipple(F.x, SEA_Y+10, 3);
 }
 function finishCatch(){
   state="card"; pressed=false;
@@ -344,28 +388,36 @@ function finishEscape(cause){
 /* ---------- 戦いの更新 ---------- */
 function updateFight(dt){
   F.elapsed += dt;
+  F.jumpCd -= dt;
+  if(F.jump){ F.jump.t += dt;
+    if(F.jump.t>=F.jump.dur){ burst(F.jump.x-70, SEA_Y+2, 54, 1.8);
+      splashBig(); shake=Math.max(shake,7); F.jump=null; } }
+  lineHum(clamp(F.tension,0,1) * (F.cyc==="run"?1:0.45));
   var sf = sizeF();
   /* 疲れ：長引くほど巻きが効き、走りが短くなる（90秒以内に決着へ寄せる） */
   var tired = clamp((F.elapsed-45)/35, 0, 1);
   if(!F.surfacing && F.dist <= BASE.SURFACE_DIST){
     F.surfacing = true; F.cyc="rest";
     bigMsg("でかい！", null); msgT=1.2;
-    splashSnd(true); buzz(80); shake=Math.max(shake,7);
-    burst(F.x, SEA_Y+2, 44, 1.5);
+    splashBig(); taiko(0.6); buzz(80); shake=Math.max(shake,9);
+    burst(F.x, SEA_Y+2, 80, 2.1);
+    if(!F.jump) startJump();
   }
   if(F.surfacing){
     if(pressed){ F.dist -= 3.4*dt; F.tension = clamp(F.tension-0.3*dt,0,1); }
     else F.tension = clamp(F.tension-0.5*dt,0,1);
-    if(F.dist<=0){ finishCatch(); return; }
+    if(F.dist<=0){ startLift(); return; }
   } else {
     F.cycT -= dt;
     if(F.cycT<=0){
       if(F.cyc==="rest"){
         F.cyc="run";
         F.cycT = rand(F.K.runMs[0],F.K.runMs[1])/1000 * (1-0.35*tired);
-        buzz(30); shake=Math.max(shake,2.5);
-        burst(F.x, SEA_Y+4, F.type==="haneru"?20:10, 0.8);
-        if(F.type==="haneru") splashSnd(false);
+        buzz(30); shake=Math.max(shake,3.5); taiko(0.28);
+        burst(F.x, SEA_Y+4, F.type==="haneru"?34:18, 1.1);
+        if(F.type==="haneru") splashSnd(true);
+        if(!F.jump && F.jumpCd<=0 && F.dist<86 &&
+           Math.random() < (F.type==="haneru"?0.85:0.55)) startJump();
       } else {
         F.cyc="rest";
         F.cycT = rand(F.K.restMs[0],F.K.restMs[1])/1000;
@@ -428,16 +480,28 @@ function update(dt){
   } else if(state==="fight"){
     updateFight(dt);
   } else if(state==="escape"){
-    escapeT+=dt;
-  }
+    escapeT+=dt; lineHum(0);
+  } else if(state==="lift"){
+    liftT-=dt*0.55; /* スローな一瞬：実時間よりゆっくり進む */
+    if(Math.random()<dt*40) particles.push({x:F.x+rand(-90,90),y:SEA_Y+rand(-6,8),
+      vx:rand(-60,60),vy:rand(-320,-90),life:rand(0.5,1),s:rand(2,5)});
+    shake=Math.max(shake,3.2);
+    if(liftT<=0) finishCatch();
+  } else lineHum(0);
   for(var i=particles.length-1;i>=0;i--){ var q=particles[i];
     q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=520*dt; q.life-=dt;
     if(q.life<=0) particles.splice(i,1); }
   for(var j=ripples.length-1;j>=0;j--){ var r=ripples[j]; r.r+=34*dt; r.a-=dt*0.55;
     if(r.a<=0) ripples.splice(j,1); }
-  if(state==="fight" && F && F.cyc==="run" && Math.random()<dt*22)
-    particles.push({x:F.x+rand(-46,46),y:SEA_Y+rand(0,8),vx:rand(-24,24),vy:rand(-90,-30),
-                    life:rand(0.3,0.7),s:rand(1.5,3.5)});
+  if(state==="fight" && F && F.cyc==="run"){
+    if(Math.random()<dt*46)
+      particles.push({x:F.x+rand(-70,70),y:SEA_Y+rand(0,12),vx:rand(-130,130),vy:rand(-150,-40),
+                      life:rand(0.3,0.8),s:rand(1.5,4.5)});
+    /* 泡の流れ：水中を横へ流れて速度感を出す */
+    if(Math.random()<dt*30)
+      particles.push({x:rand(0,W),y:rand(SEA_Y+40,H-140),vx:rand(90,190),vy:rand(-16,6),
+                      life:rand(0.5,1.1),s:rand(1.2,3.2)});
+  }
 }
 function burst(x,y,n,power){
   for(var i=0;i<n;i++) particles.push({x:x+rand(-30,30),y:y,vx:rand(-95,95)*power,
@@ -475,10 +539,12 @@ function draw(){
   var sea=ctx.createLinearGradient(0,SEA_Y,0,H);
   sea.addColorStop(0,"#1d7fa8"); sea.addColorStop(0.35,"#14618c"); sea.addColorStop(1,"#083a5e");
   ctx.fillStyle=sea; ctx.fillRect(-12,SEA_Y,W+24,H-SEA_Y+12);
+  var waveAmp = 1 + ((state==="fight"&&F)? clamp(F.tension,0,1)*2.6 + (F.cyc==="run"?1.3:0) : 0)
+                + (state==="lift"?2.2:0);
   ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=2;
-  for(var i=0;i<7;i++){ var wy=SEA_Y+16+i*34, off=Math.sin(tNow*1.4+i*1.7)*9;
+  for(var i=0;i<7;i++){ var wy=SEA_Y+16+i*34, off=Math.sin(tNow*(1.4+waveAmp*0.5)+i*1.7)*9*waveAmp;
     ctx.beginPath();
-    for(var x=-10;x<=W+10;x+=14) ctx.lineTo(x, wy+Math.sin(x*0.05+tNow*2+i)*2.4+off*0.12);
+    for(var x=-10;x<=W+10;x+=14) ctx.lineTo(x, wy+Math.sin(x*0.05+tNow*(2+waveAmp)+i)*2.4*waveAmp+off*0.12);
     ctx.globalAlpha=0.34-i*0.035; ctx.stroke(); ctx.globalAlpha=1; }
   ctx.fillStyle="rgba(255,255,255,.16)";
   for(var dp=0;dp<26;dp++){ var dx=(dp*67)%W, dy=SEA_Y+90+((dp*113)%430)+Math.sin(tNow*0.7+dp)*5;
@@ -532,9 +598,36 @@ function draw(){
     }
   }
 
+  /* 走る時の速度感：水の流れの線 */
+  if(running){
+    ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=2.4; ctx.lineCap="round";
+    for(var st=0;st<12;st++){
+      var sx=((st*97 + tNow*640) % (W+140))-70, sy=SEA_Y+26+((st*61)%300);
+      ctx.globalAlpha=0.16+((st*37)%10)/38;
+      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+46+((st*53)%50),sy); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  /* 跳ねる瞬間：画面いっぱいの影が弧を描く（大きさは明かさない一定の影） */
+  if(F && F.jump && (state==="fight")){
+    var jp=F.jump.t/F.jump.dur, jx=F.jump.x-jp*130,
+        jy=SEA_Y+16-Math.sin(jp*Math.PI)*215;
+    ctx.save(); ctx.translate(jx,jy); ctx.rotate(-0.62+jp*1.24);
+    ctx.fillStyle="rgba(6,30,52,.88)"; tunaPath(352, tNow*13); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath();
+    ctx.arc(-352*0.38,-352*0.03,5,0,7); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle="rgba(255,255,255,.9)";
+    for(var jd=0;jd<16;jd++){ ctx.beginPath();
+      ctx.arc(jx+rand(-130,130), jy+rand(10,90), rand(1.5,4.5),0,7); ctx.fill(); }
+  }
+
   /* 船「銀造丸」 */
-  var bob=Math.sin(tNow*1.5)*3 + (running?Math.sin(tNow*9)*1.6:0);
-  ctx.save(); ctx.translate(0,bob);
+  var bob=Math.sin(tNow*1.5)*3 + (running?Math.sin(tNow*9)*2.6:0)
+          + tension*Math.sin(tNow*7)*2.4 + (state==="lift"?Math.sin(tNow*10)*2:0);
+  var tilt = tension*0.055 + (running?0.035:0) + Math.sin(tNow*1.5)*0.008
+             + (state==="lift"?0.05:0);
+  ctx.save(); ctx.translate(128,SEA_Y+16); ctx.rotate(tilt); ctx.translate(-128,-SEA_Y-16+bob);
   ctx.fillStyle="#5a3a22";
   ctx.beginPath(); ctx.moveTo(18,SEA_Y+2); ctx.lineTo(238,SEA_Y+2);
   ctx.lineTo(214,SEA_Y+44); ctx.lineTo(52,SEA_Y+44); ctx.closePath(); ctx.fill();
@@ -570,7 +663,7 @@ function draw(){
 
   /* しっぽ竿：張るほど、しなる */
   var baseX=132-lean, baseY=SEA_Y-34;
-  var bend=0.22+tension*0.78+(running?0.16:0);
+  var bend=0.22+tension*1.02+(running?0.24:0)+(state==="lift"?0.5:0);
   var tipX=baseX+168-bend*58, tipY=baseY-128+bend*96;
   var ctrlX=baseX+92, ctrlY=baseY-118+bend*26;
   ctx.strokeStyle="#2b2b33"; ctx.lineCap="round";
@@ -587,7 +680,7 @@ function draw(){
   /* 糸：張るとまっすぐ震え、ゆるむとたるむ */
   var fx, fy;
   if(state==="wait"){ fx=292; fy=SEA_Y+8; }
-  else if(F&&(state==="fight")){ fx=F.x-56; fy=F.y-4; }
+  else if(F&&(state==="fight"||state==="lift")){ fx=F.x-72; fy=(state==="lift"?SEA_Y-70:F.y-4); }
   else { fx=tipX+54; fy=SEA_Y+8; }
   if(state!=="card"){
     var sag=(1-clamp(tension,0,1))*46 + (state==="wait"?22:0);
@@ -603,10 +696,24 @@ function draw(){
   /* しぶき */
   particles.forEach(function(q){ ctx.fillStyle="rgba(255,255,255,.9)";
     ctx.beginPath(); ctx.arc(q.x,q.y,q.s,0,7); ctx.fill(); });
+  /* 引き上げ：実物の大きさで水面からせり上がる */
+  if(F && state==="lift"){
+    var lp=clamp(1-liftT/1.7,0,1), llen=clamp(F.cm*1.02,140,355);
+    var ly=SEA_Y+64-Math.sin(Math.min(1,lp*1.15)*Math.PI*0.62)*150;
+    ctx.save(); ctx.translate(Math.max(F.x,238),ly); ctx.rotate(-0.5+lp*0.34);
+    var lg=ctx.createLinearGradient(0,-llen*0.12,0,llen*0.12);
+    lg.addColorStop(0,"#1e4066"); lg.addColorStop(0.55,"#7fa8c4"); lg.addColorStop(1,"#eef4f6");
+    ctx.fillStyle=lg; tunaPath(llen,tNow*9); ctx.fill();
+    ctx.fillStyle="#12283f"; ctx.beginPath(); ctx.arc(-llen*0.38,-llen*0.03,llen*0.022+2.5,0,7); ctx.fill();
+    ctx.restore();
+  }
+
   /* 張りが強いと画面のふちが赤く（数値バーなし） */
-  if(tension>0.6){ var vg=ctx.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.72);
+  var redAmt = tension>0.45 ? (tension-0.45)*1.15 : 0;
+  if(running) redAmt += 0.10;
+  if(redAmt>0.02){ var vg=ctx.createRadialGradient(W/2,H/2,H*0.30,W/2,H/2,H*0.70);
     vg.addColorStop(0,"rgba(200,0,0,0)");
-    vg.addColorStop(1,"rgba(200,0,0,"+((tension-0.6)*0.85)+")");
+    vg.addColorStop(1,"rgba(200,0,0,"+clamp(redAmt,0,0.62)+")");
     ctx.fillStyle=vg; ctx.fillRect(-12,-12,W+24,H+24); }
   ctx.restore();
 }
@@ -643,17 +750,18 @@ showTitle();
 requestAnimationFrame(frame);
 
 /* 検証用フック（画面には出ない） */
-window.__maguro2={
+window.__maguro3=window.__maguro2={
   snapshot:function(){ return { state:state, pressed:pressed,
     type:F?F.type:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
     tension:F?+F.tension.toFixed(3):null, cyc:F?F.cyc:null,
-    surfacing:F?F.surfacing:null, elapsed:F?+F.elapsed.toFixed(1):null,
+    surfacing:F?F.surfacing:null, jumping:!!(F&&F.jump), liftT:+liftT.toFixed(2), elapsed:F?+F.elapsed.toFixed(1):null,
     guide:$("guide").textContent, lastResult:lastResult,
     best:lsGet(LS.best), count:lsGet(LS.count),
     cardVisible:$("card").style.display==="block",
     againVisible:$("againBtn").style.display==="block" }; },
   start:function(kg,type){ startCast(kg,type); },
   setPressed:function(v){ setPressed(v); },
+  forceJump:function(){ if(F&&state==="fight") startJump(); },
   setTimeScale:function(v){ timeScale=v; },
   step:function(sec){ var n=Math.round(sec*60); for(var i=0;i<n;i++) update(1/60); draw(); },
   reset:function(){ try{ localStorage.removeItem(LS.best);
