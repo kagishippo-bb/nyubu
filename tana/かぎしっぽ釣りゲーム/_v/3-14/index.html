@@ -1898,10 +1898,10 @@ function drawCaught(){
     ctx.fillText(tierLabel(f.tier)+'で つれた',W/2,618+layDy);
   }
   if(result.isNewZukan){
-    ctx.fillStyle='#b8860b'; rr(W/2-240,760+layDy,480,48,24); ctx.fill();
+    ctx.fillStyle='#b8860b'; rr(W/2-240,778+layDy,480,48,24);   /* 版3-14直し：金色の帯を下げ、結果カードの下のふちに重ならない高さにした */ ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle='#fff'; ctx.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText(result.zukanJustDone?'ずかんが そろいました！！':'あと '+(15-zukanCount())+'種で、ぬしが近づく',W/2,785+layDy);
+    ctx.fillText(result.zukanJustDone?'ずかんが そろいました！！':'あと '+(15-zukanCount())+'種で、ぬしが近づく',W/2,803+layDy);
     if(result.sakujiPending){
       ctx.font='bold 22px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
       ctx.lineWidth=6; ctx.strokeStyle='rgba(43,26,14,0.85)';
@@ -1920,7 +1920,7 @@ function drawCaught(){
     ctx.fillText('ギンゾーマグロ一本釣りモード かいきん（近日）',W/2,845+layDy);
   }
   if(!isHiroimono(f.species)){
-    cardBtn.y=(f.species==='nushi')?Math.max(892,868+layDy+8):892;   /* ぬしの帯が下がった分だけ、カードのボタンも下げる（版3-5） */
+    cardBtn.y=(f.species==='nushi')?Math.max(892,868+layDy+8):(result.isNewZukan?Math.max(892,778+layDy+48+16):892);   /* ぬしの帯が下がった分だけ、カードのボタンも下げる（版3-5） */
     ctx.fillStyle='#fff8e8'; rr(cardBtn.x,cardBtn.y,cardBtn.w,cardBtn.h,34); ctx.fill();
     ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle=OUT; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
