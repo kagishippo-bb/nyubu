@@ -120,7 +120,7 @@ var ENDING_VIDEO_SRC='ending-nushi.mp4';   /* 版3-15：字なし版（定規の
 var endingVideoEl=null;
 var endingSizeEl=null, endingSizeRaf=0;
 /* 版3-15：実際に釣れた大きさを動画に重ねる（ドラ社長の指定）。
-   文「ぬし　全長 ○○.○cm！」・12.6秒から最後まで0.3秒でふわっと・
+   文「ぬし　全長 ○○.○cm！」・9.4秒から最後まで（カメラが止まってから）0.3秒でふわっと・
    字の真ん中は動画の横38.2%・縦47.3%・大きさは動画の高さの2.3%・色#C4501E・丸ゴシック。
    位置と大きさは、object-fit:contain で実際に映っている動画の範囲を基準にする */
 function endingSizeLayout(){
@@ -137,7 +137,7 @@ function endingSizeTick(){
   endingSizeRaf=0;
   if(!endingVideoEl||!endingSizeEl||endingVideoEl.style.display==='none') return;
   var t=endingVideoEl.currentTime||0;
-  var o=t<12.6?0:Math.min(1,(t-12.6)/0.3);
+  var o=t<9.4?0:Math.min(1,(t-9.4)/0.3);
   endingSizeEl.style.opacity=o;
   endingSizeLayout();
   if(!endingVideoEl.ended) endingSizeRaf=requestAnimationFrame(endingSizeTick);
