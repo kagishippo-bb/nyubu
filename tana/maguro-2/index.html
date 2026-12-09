@@ -72,6 +72,36 @@
   #card .stamp{position:absolute;right:16px;bottom:84px;width:52px;height:52px;border:3.5px solid #c0392b;
     border-radius:50%;color:#c0392b;font-weight:800;font-size:19px;line-height:46px;transform:rotate(-12deg);
     background:rgba(255,248,220,.55)}
+  #card .species{font-size:clamp(28px,8.5vw,38px);font-weight:800;color:#123a5c;line-height:1.1;
+    text-shadow:0 2px 0 #ffe9a8}
+  #card .species .diff{display:inline-block;vertical-align:middle;margin-left:8px;padding:.12em .55em;
+    border-radius:999px;background:#123a5c;color:#ffe9a8;font-size:14px;letter-spacing:.08em}
+  #ginzoBubble{position:relative;margin:10px auto 2px;max-width:88%;padding:9px 14px;border-radius:18px;
+    background:#fff;border:3px solid #123a5c;color:#123a5c;font-size:clamp(18px,5.5vw,23px);font-weight:800}
+  #ginzoBubble:after{content:"";position:absolute;left:34px;top:-14px;border:7px solid transparent;
+    border-bottom-color:#123a5c}
+  #ginzoBubble .who{font-size:12px;color:#8c5a12;letter-spacing:.2em}
+  #speciesRecord{margin-top:9px;padding:0 56px;font-size:13px;font-weight:800;color:#5a4a28;line-height:1.55}
+  #speciesRecord .got{color:#8c1d12}
+  #speciesRecord .yet{color:#9a8f74}
+  /* クロマグロのエンディング（仮置き。動画ができたら ENDING_VIDEO_SRC に入れて差しかえる） */
+  #ending{position:absolute;inset:0;z-index:20;display:none;text-align:center;color:#fff;overflow:hidden;
+    background:radial-gradient(circle at 50% 34%,#ffe98a 0,#f7b733 34%,#c65d12 68%,#5e2408 100%)}
+  #ending .eTitle{margin-top:11%;padding:0 10px;font-size:clamp(26px,7.6vw,34px);font-weight:800;line-height:1.25;
+    text-shadow:0 3px 0 rgba(120,50,0,.55),0 6px 18px rgba(0,0,0,.4)}
+  #ending .eSub{margin-top:10px;font-size:clamp(17px,5vw,22px);font-weight:800;
+    text-shadow:0 2px 8px rgba(0,0,0,.45)}
+  #ending .notes{position:relative;height:250px;margin-top:2%}
+  #ending .note{position:absolute;font-weight:800;color:#fff8dc;
+    text-shadow:0 3px 10px rgba(120,50,0,.6);animation:noteFloat 1.6s ease-in-out infinite alternate}
+  @keyframes noteFloat{from{transform:translateY(8px) rotate(-6deg)}to{transform:translateY(-14px) rotate(7deg)}}
+  #ending .plaque{display:inline-block;margin-top:2%;padding:14px 22px;border-radius:14px;
+    background:linear-gradient(#a9743c,#7a4e2c);border:4px solid #5a3a22;color:#fff3cf;
+    font-size:clamp(20px,6vw,27px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+  #ending .thanks{margin-top:12px;font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+  #endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+  #endingBtns{position:absolute;left:0;bottom:7%;width:100%}
+  #endingBtns .btn{margin:0 5px;font-size:20px;padding:.5em 1.15em}
   #ver{position:absolute;right:8px;bottom:6px;z-index:5;font-size:11px;color:rgba(255,255,255,.75);
     text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
 </style>
@@ -172,8 +202,8 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
     <svg viewBox="0 0 320 150" aria-hidden="true">
       <defs>
         <linearGradient id="tunaGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#16365e"/><stop offset=".42" stop-color="#3f7fb8"/>
-          <stop offset=".72" stop-color="#cfe3ee"/><stop offset="1" stop-color="#f7e3a1"/>
+          <stop offset="0" id="cg0" stop-color="#16365e"/><stop offset=".42" id="cg1" stop-color="#3f7fb8"/>
+          <stop offset=".72" id="cg2" stop-color="#cfe3ee"/><stop offset="1" id="cg3" stop-color="#f7e3a1"/>
         </linearGradient>
         <radialGradient id="goldGlow" cx=".5" cy=".5" r=".55">
           <stop offset="0" stop-color="#ffe98a" stop-opacity=".95"/>
@@ -215,23 +245,41 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
       <path d="M24 88 Q44 96 62 92" stroke="#10283f" stroke-width="3" fill="none" stroke-linecap="round"/>
       <g fill="#fff3b0"><path d="M112 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M224 116l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z"/><path d="M52 116l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z"/></g>
     </svg>
+    <div class="species" id="cardSpecies">クロマグロ</div>
     <div class="wt" id="cardWt">212kg</div>
     <div class="ln" id="cardLn">全長 245cm</div>
     <div class="best" id="cardBest"></div>
     <div class="date" id="cardDate"></div>
+    <div id="ginzoBubble"><div class="who">ギンゾー</div><span id="ginzoLine">コイツじゃないゾウ</span></div>
+    <div id="speciesRecord"></div>
     <div class="stamp">大漁</div>
     <button class="btn" id="cardBtn">もう1回</button>
   </div>
 
+  <div id="ending">
+    <video id="endingVideo" playsinline></video>
+    <div id="endingPlace">
+      <div class="eTitle">クロマグロを<br>釣ったね、おめでとう！</div>
+      <div class="eSub">♪ 喜びの歌 ♪</div>
+      <div class="notes" id="endingNotes"></div>
+      <div class="plaque">あそんでくれて、ありがとう！</div>
+      <div class="thanks">ドラ・タマ・ミケが歌うエンディング動画は、ここに流れます</div>
+    </div>
+    <div id="endingBtns">
+      <button class="btn" id="endingAgainBtn">もう1回</button>
+      <button class="btn" id="endingTitleBtn">タイトルへ</button>
+    </div>
+  </div>
+
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-8</div>
+  <div id="ver">maguro-9</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-8・難しさ上げ）
+   ギンゾー マグロ一本釣り（maguro-9・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -254,6 +302,40 @@ var KATA = {
     runSpeed:1.18, reelMul:0.94, hookMul:0.78, kgMedian:130, kgSigma:0.37, kgMin:40, kgMax:270,
     epithets:["空とぶ大物","波切りの申し子","銀の弾丸"] }
 };
+/* マグロ5種類（小さい順）。難易度は今の難しさ＝3（メバチ）を真ん中に1〜5。
+   種類は水面に出るまで分からない（影・対決演出は全種類同じ）。
+   クロマグロ以外はギンゾー「コイツじゃないゾウ」、クロマグロでエンディング。 */
+var SPECIES = [
+  { id:"binnaga", name:"ビンナガ", diff:1, rate:0.30, kgMedian:28, kgSigma:0.30, kgMin:15, kgMax:48, cmBase:96,
+    hookMul:0.80, reelMul:1.20, runMul:0.84, runTimeMul:0.84, restTimeMul:1.16,
+    colors:["#4a7d9e","#8fb6c9","#dfe9ee","#f4f1e2"], fin:"#33586e", eye:1.0, pectoral:1.9,
+    epithets:["長い胸びれの旅人","白銀の小さい勝負師","沖のすばしっこい子"] },
+  { id:"kihada", name:"キハダ", diff:2, rate:0.27, kgMedian:58, kgSigma:0.32, kgMin:32, kgMax:98, cmBase:126,
+    hookMul:0.96, reelMul:1.07, runMul:0.94, runTimeMul:0.94, restTimeMul:1.05,
+    colors:["#1d5f8f","#4d94c4","#cfe3ee","#f7e3a1"], fin:"#f2c230", eye:1.0, pectoral:1.0,
+    epithets:["黄色いひれの俊足","南の海のあばれもの","金色の疾風"] },
+  { id:"mebachi", name:"メバチ", diff:3, rate:0.20, kgMedian:112, kgSigma:0.33, kgMin:58, kgMax:185, cmBase:162,
+    hookMul:1.06, reelMul:1.00, runMul:1.00, runTimeMul:1.00, restTimeMul:1.00,
+    colors:["#274b73","#5d86a8","#c9dbe6","#eef0e4"], fin:"#7a2e22", eye:1.75, pectoral:1.0,
+    epithets:["大きな目の番人","深い海の見張り","赤いひれの巨体"] },
+  { id:"minami", name:"ミナミマグロ", diff:4, rate:0.13, kgMedian:148, kgSigma:0.32, kgMin:82, kgMax:225, cmBase:178,
+    hookMul:1.20, reelMul:0.90, runMul:1.12, runTimeMul:1.12, restTimeMul:0.91,
+    colors:["#16365e","#3f6d9e","#b9d2e2","#f2e7c8"], fin:"#22384f", eye:1.05, pectoral:1.0,
+    epithets:["南氷洋の主","冷たい海の王者","沈黙の巨体"] },
+  { id:"kuromaguro", name:"クロマグロ", diff:5, rate:0.10, kgMedian:258, kgSigma:0.30, kgMin:150, kgMax:420, cmBase:242,
+    hookMul:1.15, reelMul:0.91, runMul:1.14, runTimeMul:1.14, restTimeMul:0.90,
+    colors:["#0a1e38","#274b73","#9fbccf","#f7e3a1"], fin:"#0d2238", eye:1.1, pectoral:1.0,
+    epithets:["本マグロ","銀造丸のぬし","黒潮の王者"] }
+];
+function speciesById(id){ for(var i=0;i<SPECIES.length;i++) if(SPECIES[i].id===id) return SPECIES[i]; return SPECIES[2]; }
+function rollSpecies(first){
+  if(first) return SPECIES[0]; /* 最初の1匹はビンナガ（やさしく覚える） */
+  var r=Math.random(), acc=0;
+  for(var i=0;i<SPECIES.length;i++){ acc+=SPECIES[i].rate; if(r<acc) return SPECIES[i]; }
+  return SPECIES[SPECIES.length-1];
+}
+/* エンディング動画ができたら、ここにファイル名を入れる（仮置き画面と差しかわる） */
+var ENDING_VIDEO_SRC = "";
 var BASE = {
   DIST0: 92, SURFACE_DIST: 10,
   REEL: 4.9, RUN_REGAIN: 1.10,
@@ -271,7 +353,7 @@ var gestured=false;
 function buzz(p){ if(!gestured) return; try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 
 /* ---------- 記録（localStorage） ---------- */
-var LS = { best:"maguro2_best_kg", count:"maguro2_catch_count", plays:"maguro2_plays" };
+var LS = { best:"maguro2_best_kg", count:"maguro2_catch_count", plays:"maguro2_plays", species:"maguro9_species" };
 function lsGet(k){ try{ var v = localStorage.getItem(k); return v==null?null:JSON.parse(v); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 
@@ -345,18 +427,17 @@ var lastResult = null;
 var liftT = 0; /* 最後の引き上げ（スローな一瞬）の残り時間 */
 var vsT = 0, vsDur = 1.05; /* 食いついた瞬間の対決演出（半分割）の残り時間 */
 
-function makeFish(forceKg, forceType){
+function makeFish(forceKg, forceType, forceSpecies){
   var keys = Object.keys(KATA);
   var type = forceType || keys[Math.floor(Math.random()*keys.length)];
   var K = KATA[type], plays = lsGet(LS.plays) || 0, first = plays === 0;
-  var kg, nushi = false;
-  if(forceKg){ kg = forceKg; nushi = kg >= BASE.NUSHI_KG[0]; }
-  else if(first){ kg = Math.round(rand(110,155)); }
-  else if(Math.random() < BASE.NUSHI_RATE){ kg = Math.round(rand(BASE.NUSHI_KG[0], BASE.NUSHI_KG[1])); nushi = true; }
-  else kg = Math.round(clamp(K.kgMedian*Math.exp(K.kgSigma*gauss()), K.kgMin, K.kgMax));
-  var cm = Math.round(165 * Math.pow(kg/70, 0.31)); // 目安の全長（70kg≒165cm・400kg≒283cm）
-  return { type:type, K:K, kg:kg, cm:cm, nushi:nushi, first:first,
-    epithet: nushi ? "銀造丸のぬし" : K.epithets[Math.floor(Math.random()*K.epithets.length)],
+  var sp = forceSpecies ? speciesById(forceSpecies) : rollSpecies(first);
+  var kg;
+  if(forceKg) kg = forceKg;
+  else kg = Math.round(clamp(sp.kgMedian*Math.exp(sp.kgSigma*gauss()), sp.kgMin, sp.kgMax));
+  var cm = Math.round(sp.cmBase * Math.pow(kg/sp.kgMedian, 0.31));
+  return { type:type, K:K, species:sp, kg:kg, cm:cm, nushi:sp.id==="kuromaguro", first:first,
+    epithet: sp.epithets[Math.floor(Math.random()*sp.epithets.length)],
     dist:BASE.DIST0, tension:0, slack:0, graceT:0, elapsed:0,
     cyc:"rest", cycT:1.7, surfacing:false, result:null, cause:null,
     x:300, y:520, dir:-1, wig:Math.random()*10, jump:null, jumpCd:rand(3.5,6) };
@@ -373,22 +454,34 @@ function bigMsg(text, sub){
   b.textContent=text||""; b.style.display=text?"block":"none";
   s.textContent=sub||""; s.style.display=sub?"block":"none";
 }
+function speciesRecord(){ return lsGet(LS.species) || {}; }
+function speciesRecordHtml(){
+  var rec=speciesRecord(), got=0, parts=[];
+  SPECIES.forEach(function(sp){ var r=rec[sp.id];
+    if(r&&r.count>0){ got++; parts.push('<span class="got">●'+sp.name+' '+r.best+'kg</span>'); }
+    else parts.push('<span class="yet">○'+sp.name+'</span>'); });
+  return "釣った種類 "+got+"/5　"+parts.join("　");
+}
 function showTitle(){
   state="title"; F=null; pressed=false; vsT=0;
   $("titleBox").style.display="block"; $("startBtn").style.display="block";
   $("card").style.display="none"; $("againBtn").style.display="none";
+  $("ending").style.display="none";
   $("pressBtn").style.display="none"; setGuide(null); bigMsg(null);
   var best = lsGet(LS.best);
-  $("bestLine").textContent = best ? ("自己ベスト " + best + "kg") : "";
+  var rec=speciesRecord(), gotN=SPECIES.filter(function(sp){return rec[sp.id]&&rec[sp.id].count>0;}).length;
+  $("bestLine").textContent = (best ? ("自己ベスト " + best + "kg　") : "") +
+    "釣った種類 "+gotN+"/5" + (rec.kuromaguro&&rec.kuromaguro.count>0 ? "　クロマグロ釣った！" : "　クロマグロを釣ろう");
 }
-function startCast(forceKg, forceType){
+function startCast(forceKg, forceType, forceSpecies){
   audio();
-  F = makeFish(forceKg, forceType);   /* 最初の1匹判定のため、数える前に作る */
+  F = makeFish(forceKg, forceType, forceSpecies);   /* 最初の1匹判定のため、数える前に作る */
   lsSet(LS.plays, (lsGet(LS.plays)||0)+1);
   state="wait"; biteT = rand(BASE.BITE_WAIT[0], BASE.BITE_WAIT[1]);
   pressed=false; vsT=0; surfaceSplashDone=false; particles=[]; ripples=[];
   $("titleBox").style.display="none"; $("startBtn").style.display="none";
   $("card").style.display="none"; $("againBtn").style.display="none";
+  $("ending").style.display="none";
   $("pressBtn").style.display="none";
   setGuide(null); bigMsg(null);
   splashSnd(false);
@@ -434,10 +527,24 @@ function finishCatch(){
   var count=(lsGet(LS.count)||0)+1; lsSet(LS.count,count);
   var prevBest=lsGet(LS.best), isNew = prevBest==null || F.kg>prevBest;
   if(isNew) lsSet(LS.best,F.kg);
+  var rec=speciesRecord(), sr=rec[F.species.id]||{count:0,best:0};
+  var isNewSpecies = sr.count===0;
+  sr.count++; if(F.kg>sr.best) sr.best=F.kg; rec[F.species.id]=sr; lsSet(LS.species,rec);
   lastResult={caught:true, kg:F.kg, cm:F.cm, epithet:F.epithet, type:F.type,
+              species:F.species.id, speciesName:F.species.name, diff:F.species.diff,
+              isNewSpecies:isNewSpecies,
               fightSec:F.elapsed, isNewBest:isNew, prevBest:prevBest, count:count};
   $("cardNo").textContent="銀造丸 第"+count+"号";
   $("cardEp").textContent=F.epithet;
+  $("cardSpecies").innerHTML=F.species.name+
+    '<span class="diff">難しさ '+'★'.repeat(F.species.diff)+'☆'.repeat(5-F.species.diff)+'</span>';
+  ["cg0","cg1","cg2","cg3"].forEach(function(id,i){ $(id).setAttribute("stop-color",F.species.colors[i]); });
+  $("ginzoLine").textContent = F.species.id==="kuromaguro"
+    ? "コイツだゾウ！ 本マグロだゾウ！"
+    : "コイツじゃないゾウ";
+  $("speciesRecord").innerHTML=speciesRecordHtml()+
+    (isNewSpecies ? "<br>はじめての "+F.species.name+"！" : "");
+  $("cardBtn").textContent = F.species.id==="kuromaguro" ? "エンディングへ" : "もう1回";
   $("cardWt").textContent=F.kg+"kg";
   $("cardLn").textContent="全長 "+F.cm+"cm";
   var b=$("cardBest");
@@ -450,10 +557,30 @@ function finishCatch(){
   setTimeout(function(){tone(784,1046,0.34,"triangle",0.18);},280);
   buzz([40,60,40]);
 }
+function showEnding(){
+  state="ending"; pressed=false;
+  $("card").style.display="none"; $("pressBtn").style.display="none";
+  setGuide(null); bigMsg(null);
+  var notes=$("endingNotes"); notes.innerHTML="";
+  var glyphs=["♪","♫","にゃん","♪","♬","にゃ","♪","♫"];
+  glyphs.forEach(function(g,i){ var d=document.createElement("div"); d.className="note";
+    d.textContent=g; d.style.left=(6+i*12)+"%"; d.style.top=((i*37)%62)+"%";
+    d.style.fontSize=(g.length>1?30:44)+"px"; d.style.animationDelay=(i*0.18)+"s";
+    notes.appendChild(d); });
+  $("ending").style.display="block";
+  var v=$("endingVideo");
+  if(ENDING_VIDEO_SRC){ v.src=ENDING_VIDEO_SRC; v.style.display="block";
+    $("endingPlace").style.display="none"; v.play().catch(function(){}); }
+  else { v.style.display="none"; $("endingPlace").style.display="block";
+    /* 喜びの歌の仮の音（動画が入るまでの仮置き） */
+    [523,587,659,784,659,587,523,440,523].forEach(function(f,i){
+      setTimeout(function(){ tone(f,f,0.34,"triangle",0.15); }, i*300); }); }
+  buzz([60,40,60,40,120]);
+}
 function finishEscape(cause){
   state="escape"; escapeT=0; pressed=false;
   F.result="escape"; F.cause=cause;
-  lastResult={caught:false, cause:cause, fightSec:F.elapsed, type:F.type};
+  lastResult={caught:false, cause:cause, fightSec:F.elapsed, type:F.type, species:F.species.id};
   $("pressBtn").style.display="none"; setGuide(null);
   bigMsg("おしかった", cause==="snap" ? "糸が切れた…" : "ゆるんで逃げた…");
   $("againBtn").style.display="block";
@@ -475,7 +602,7 @@ function updateFight(dt){
   var tired = clamp((F.elapsed-45)/35, 0, 1);
   if(!F.surfacing && F.dist <= BASE.SURFACE_DIST){
     F.surfacing = true; F.cyc="rest";
-    bigMsg("でかい！", null); msgT=1.2;
+    bigMsg(F.species.name+"だ！", F.species.id==="kuromaguro" ? "コイツだゾウ！" : null); msgT=1.4;
     splashBig(); taiko(0.6); buzz(80); shake=Math.max(shake,9);
     burst(F.x, SEA_Y+2, 80, 2.1);
     if(!F.jump) startJump();
@@ -489,7 +616,7 @@ function updateFight(dt){
     if(F.cycT<=0){
       if(F.cyc==="rest"){
         F.cyc="run";
-        F.cycT = rand(F.K.runMs[0],F.K.runMs[1])/1000 * (1-0.35*tired);
+        F.cycT = rand(F.K.runMs[0],F.K.runMs[1])/1000 * F.species.runTimeMul * (1-0.35*tired);
         buzz(30); shake=Math.max(shake,3.5); taiko(0.28);
         if(!F.jump) burst(F.x, SEA_Y+4, F.type==="haneru"?34:18, 1.1);
         if(F.type==="haneru") splashSnd(true);
@@ -497,22 +624,22 @@ function updateFight(dt){
            Math.random() < (F.type==="haneru"?0.85:0.55)) startJump();
       } else {
         F.cyc="rest";
-        F.cycT = rand(F.K.restMs[0],F.K.restMs[1])/1000;
+        F.cycT = rand(F.K.restMs[0],F.K.restMs[1])/1000 * F.species.restTimeMul;
       }
     }
-    var hookMul = F.K.hookMul;
+    var hookMul = F.K.hookMul * F.species.hookMul;
     if(F.cyc==="run"){
       if(pressed){
         F.tension += BASE.TENSION_RISE * hookMul * (0.8+0.3*sf) * dt;
         F.dist += 0.25*dt;
       } else {
         F.tension -= BASE.TENSION_DOWN_RELEASE*dt;
-        F.dist += BASE.RUN_REGAIN * F.K.runSpeed * Math.sqrt(sf) * (1-0.5*tired) * dt;
+        F.dist += BASE.RUN_REGAIN * F.K.runSpeed * F.species.runMul * Math.sqrt(sf) * (1-0.5*tired) * dt;
       }
       F.slack = clamp(F.slack-0.12*dt,0,1);
     } else { /* rest：巻く時間 */
       if(pressed){
-        var reel = BASE.REEL * F.K.reelMul / (0.62+0.50*sf) * (1+0.9*tired);
+        var reel = BASE.REEL * F.K.reelMul * F.species.reelMul / (0.62+0.50*sf) * (1+0.9*tired);
         F.dist -= reel*dt;
         F.tension -= BASE.TENSION_DOWN_REEL*dt;
         F.slack = clamp(F.slack-1.2*dt,0,1);
@@ -769,9 +896,15 @@ function draw(){
         var len=clamp(F.cm*0.92,120,330);
         ctx.save(); ctx.translate(F.x,F.y); ctx.rotate(Math.sin(tNow*7)*0.06-0.05);
         var grad=ctx.createLinearGradient(0,-len*0.12,0,len*0.12);
-        grad.addColorStop(0,"#274b73"); grad.addColorStop(0.55,"#7fa8c4"); grad.addColorStop(1,"#dfe9ee");
+        grad.addColorStop(0,F.species.colors[0]); grad.addColorStop(0.55,F.species.colors[1]);
+        grad.addColorStop(0.82,F.species.colors[2]); grad.addColorStop(1,F.species.colors[3]);
         ctx.fillStyle=grad; tunaPath(len,tNow*10); ctx.fill();
-        ctx.fillStyle="#1c3550"; ctx.beginPath(); ctx.arc(-len*0.38,-len*0.03,len*0.022+2,0,7); ctx.fill();
+        ctx.fillStyle=F.species.fin; ctx.beginPath();
+        ctx.moveTo(-len*0.20,len*0.07);
+        ctx.quadraticCurveTo(-len*0.08,len*(0.07+0.10*F.species.pectoral),len*0.04,len*0.16);
+        ctx.quadraticCurveTo(-len*0.08,len*0.10,-len*0.20,len*0.07); ctx.fill();
+        ctx.fillStyle="#1c3550"; ctx.beginPath();
+        ctx.arc(-len*0.38,-len*0.03,(len*0.022+2)*F.species.eye,0,7); ctx.fill();
         ctx.strokeStyle="rgba(20,40,60,.55)"; ctx.lineWidth=2.5;
         ctx.beginPath(); ctx.moveTo(-len*0.27,-len*0.1);
         ctx.quadraticCurveTo(-len*0.2,0,-len*0.27,len*0.1); ctx.stroke();
@@ -1011,19 +1144,20 @@ function draw(){
     /* マグロ本体（金属光沢＋金色の腹） */
     ctx.save(); ctx.translate(lx,ly); ctx.rotate(-0.5+lp*0.34);
     var lg=ctx.createLinearGradient(0,-llen*0.14,0,llen*0.14);
-    lg.addColorStop(0,"#122f52"); lg.addColorStop(0.38,"#2f6ea6");
-    lg.addColorStop(0.66,"#a9cadd"); lg.addColorStop(0.88,"#f2e7c8"); lg.addColorStop(1,"#e9b93c");
+    lg.addColorStop(0,F.species.colors[0]); lg.addColorStop(0.38,F.species.colors[1]);
+    lg.addColorStop(0.66,F.species.colors[2]); lg.addColorStop(0.88,F.species.colors[3]);
+    lg.addColorStop(1,F.species.id==="kuromaguro"?"#e9b93c":F.species.colors[3]);
     ctx.fillStyle=lg; ctx.strokeStyle="#8a5a08"; ctx.lineWidth=3; ctx.lineJoin="round";
     tunaPath(llen,tNow*9); ctx.fill(); ctx.stroke();
     /* 背びれ・胸びれ・尾びれの金色 */
-    ctx.fillStyle="#1d4e79"; ctx.strokeStyle="#8a5a08"; ctx.lineWidth=2.5;
+    ctx.fillStyle=F.species.fin; ctx.strokeStyle="#8a5a08"; ctx.lineWidth=2.5;
     ctx.beginPath(); ctx.moveTo(-llen*0.08,-llen*0.13);
     ctx.quadraticCurveTo(llen*0.06,-llen*0.30,llen*0.20,-llen*0.17);
     ctx.quadraticCurveTo(llen*0.02,-llen*0.10,-llen*0.08,-llen*0.13); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-llen*0.22,llen*0.08);
-    ctx.quadraticCurveTo(-llen*0.10,llen*0.26,llen*0.02,llen*0.20);
+    ctx.quadraticCurveTo(-llen*0.10,llen*(0.10+0.16*F.species.pectoral),llen*0.02,llen*0.20);
     ctx.quadraticCurveTo(-llen*0.10,llen*0.10,-llen*0.22,llen*0.08); ctx.fill(); ctx.stroke();
-    ctx.fillStyle="#f2c230";
+    ctx.fillStyle=(F.species.id==="kihada"||F.species.id==="kuromaguro")?"#f2c230":F.species.fin;
     for(var fin=0;fin<3;fin++){
       ctx.beginPath();
       ctx.moveTo(llen*(0.24+fin*0.07),-llen*0.10);
@@ -1040,7 +1174,7 @@ function draw(){
     ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=5; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(-llen*0.34,-llen*0.07);
     ctx.quadraticCurveTo(0,-llen*0.13,llen*0.34,-llen*0.05); ctx.stroke();
-    ctx.fillStyle="#0d2238"; ctx.beginPath(); ctx.arc(-llen*0.38,-llen*0.03,llen*0.024+2.5,0,7); ctx.fill();
+    ctx.fillStyle="#0d2238"; ctx.beginPath(); ctx.arc(-llen*0.38,-llen*0.03,(llen*0.024+2.5)*F.species.eye,0,7); ctx.fill();
     ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(-llen*0.37,-llen*0.045,2.4,0,7); ctx.fill();
     ctx.strokeStyle="#0d2238"; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(-llen*0.48,llen*0.045);
@@ -1093,7 +1227,10 @@ window.addEventListener("keydown",function(e){ if(e.code==="Space"){ e.preventDe
 window.addEventListener("keyup",function(e){ if(e.code==="Space") setPressed(false); });
 $("startBtn").addEventListener("click",function(){ startCast(); });
 $("againBtn").addEventListener("click",function(){ startCast(); });
-$("cardBtn").addEventListener("click",function(){ startCast(); });
+$("cardBtn").addEventListener("click",function(){
+  if(F && F.species.id==="kuromaguro" && state==="card") showEnding(); else startCast(); });
+$("endingAgainBtn").addEventListener("click",function(){ startCast(); });
+$("endingTitleBtn").addEventListener("click",function(){ showTitle(); });
 
 /* ---------- ループ ---------- */
 var lastTs=0;
@@ -1107,22 +1244,25 @@ showTitle();
 requestAnimationFrame(frame);
 
 /* 検証用フック（画面には出ない） */
-window.__maguro3=window.__maguro2={
+window.__maguro9=window.__maguro3=window.__maguro2={
   snapshot:function(){ return { state:state, pressed:pressed,
-    type:F?F.type:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
+    type:F?F.type:null, species:F?F.species.id:null, diff:F?F.species.diff:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
     tension:F?+F.tension.toFixed(3):null, cyc:F?F.cyc:null,
     surfacing:F?F.surfacing:null, jumping:!!(F&&F.jump), liftT:+liftT.toFixed(2), vsT:+vsT.toFixed(2), elapsed:F?+F.elapsed.toFixed(1):null,
     guide:$("guide").textContent, lastResult:lastResult,
     best:lsGet(LS.best), count:lsGet(LS.count),
     cardVisible:$("card").style.display==="block",
+    endingVisible:$("ending").style.display==="block",
+    speciesRecord:speciesRecord(),
     againVisible:$("againBtn").style.display==="block" }; },
-  start:function(kg,type){ startCast(kg,type); },
+  start:function(kg,type,species){ startCast(kg,type,species); },
   setPressed:function(v){ setPressed(v); },
   forceJump:function(){ if(F&&state==="fight") startJump(); },
   setTimeScale:function(v){ timeScale=v; },
   step:function(sec){ var n=Math.round(sec*60); for(var i=0;i<n;i++) update(1/60); draw(); },
   reset:function(){ try{ localStorage.removeItem(LS.best);
-    localStorage.removeItem(LS.count); localStorage.removeItem(LS.plays);}catch(e){}
+    localStorage.removeItem(LS.count); localStorage.removeItem(LS.plays);
+    localStorage.removeItem(LS.species);}catch(e){}
     showTitle(); }
 };
 </script>
