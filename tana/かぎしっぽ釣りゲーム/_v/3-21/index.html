@@ -471,7 +471,7 @@ var ZUKAN15=[]; ZUKAN_TIERS.forEach(function(t){ t.list.forEach(function(k){ ZUK
 var ZUKAN_HINT={haze:'ちかく すなのうえ',kawahagi:'ちかく ついばむ',fugu:'まるく ふくらむ',mebaru:'ちかく いわのそば',kasago:'ちかく いわのかげ',aji:'まんなか はやい',saba:'まんなか はやいむれ',iwashi:'まんなか むれ',ika:'まんなか ジェット',tako:'まんなか あし たくさん',tai:'とおくの さかな',buri:'とおく はやい',katsuo:'とおく とてもはやい',hirame:'ひらたい',ei:'とおく ひらたい',sanma:'とくべつな 1ぴき',nushi:'ずかんの さきに'};
 function zukanCount(){ var n=0; for(var i=0;i<ZUKAN15.length;i++) if(REC[ZUKAN15[i]]) n++; return n; }
 function nushiNear(){ var n=zukanCount()/15; return n*n; }   /* 近づき度＝(埋まった数/15)^2：最初ゆっくり・後ろほど大きく（下読みの段） */
-function nushiRateNow(){ return 0.03+0.08*nushiNear(); }   /* とおくの出やすさ：3%→約11% */
+function nushiRateNow(){ return 0.03+0.30*nushiNear(); }   /* とおくの出やすさ：3%→図鑑がそろうと約33%（12/10 BJ） */
 function nushiReelMul(){ return 0.05+0.45*nushiNear()+Math.min(0.1,(REC.nushiEsc||0)*0.02); }   /* 巻き取り：段で0.05→0.50。逃げ救済は独立に+0.02/回・上限+0.1 */
 function nushiHookMul(){ return 1.7-0.7*nushiNear(); }   /* かぎの開き：1.7→1.0 */
 function zukanSizeNorm(k){ var R={haze:[8,7],kawahagi:[15,10],fugu:[15,15],mebaru:[15,13],kasago:[20,15],aji:[15,15],saba:[30,15],iwashi:[10,10],ika:[20,20],tako:[30,30],tai:[30,45],buri:[60,40],katsuo:[40,30],hirame:[30,30],ei:[50,40],sanma:[22,16]}; var r=R[k]||[20,20]; if(k==='nushi') return 1; return clamp((((REC[k]?REC[k].cm:r[0])-r[0])/r[1]),0,1); }
