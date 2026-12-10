@@ -2101,7 +2101,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-24',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-25',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2138,7 +2138,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-24',W-12,H-14);
+  ctx.fillText('版3-25',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2445,7 +2445,7 @@ function drawCaught(){
     drawCaughtFish(f,W/2,330+hiroDy,f.species==='bashu'?0.95:1.15);
   } else {
     /* ドラが魚を両手で抱える姿（版3-3・BJさん）：体の前に魚を重ね、手は魚の体の前側に置く。腕は抱える2本だけ（版3-4：元の挙げた腕は描かない）。魚の位置は版3-5のレイアウト（顔が隠れない高さ） */
-    if(selectedCat==='dora') drawBodyResult(272,214,176,211); else drawBodyResult(286,254,148,176);   /* 版3-21：タマ・ミケは少し小さく下げ、耳が「つれた！」の字に重ならない高さに（耳の上端228・字の下212） */
+    if(selectedCat==='dora') drawBodyResult(272,214,176,211); else drawBodyResult(282,216,156,186);   /* 版3-25：タマ・ミケを少し上へ。魚を持つ姿と顔が全部見える高さに */
     drawCaughtFish(f,W/2,layCy,layRsc);
     drawGripPaws(W/2,layCy,layRfw,f);
   }
@@ -2492,7 +2492,7 @@ function drawCaught(){
     if(selectedCat==='tama'){
       /* 目がキラッ：結果のタマの両目（版3-21で猫を下げたので、およそ347,291と373,291）に光の粒と短い線 */
       var tw2=0.65+0.35*Math.sin(T*7);
-      [[347,291],[373,291]].forEach(function(ep){
+      [[345,253],[373,253]].forEach(function(ep){
         ctx.save(); ctx.globalAlpha=tw2;
         ctx.strokeStyle='#ffd94d'; ctx.lineWidth=4; ctx.lineCap='round';
         for(var ri=0;ri<4;ri++){ var ra=ri*Math.PI/2+0.5+T*1.2;
