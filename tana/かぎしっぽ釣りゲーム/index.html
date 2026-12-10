@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-22";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-23";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-22</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-23</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-22";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-23";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -508,6 +508,26 @@ var catchStreak=0;   /* 続けて釣れた数（逃げたら0に戻る） */
 function streakPitch(){ return catchStreak>=3?1+Math.min(catchStreak-2,3)*0.12:1; }   /* 3れんぞくで曲が一段上がり、続くほど少しずつ上がる（上限あり） */
 var tamaSleep={idle:0,shown:false,text:''};   /* タマ：食いつき待ちで放っておくと寝て、寝言で次の魚のヒント（寝言は当たる） */
 var readyIdle=0;   /* 投げる前も、タマは放っておくと寝る（ヒントは食いつき待ちの寝言だけ） */
+/* 版3-23：タマの寝言（まっ暗の間に1つずつ小さく）と目覚めの一言（タマさん作・12/10） */
+var TAMA_DARK_TALKS=['‥サンマ、まって','‥もう、食べられない','‥手が、かってに','‥しっぽ、くすぐったい','‥おさかな、ふかふか','‥ドラジ、それタマの','‥むにゃ、つかまえた','‥ふとん、うごいてる','‥イワシは、ミケちゃんの','‥あと5ふん…'];
+var tamaDarkTalk={text:'',shownAt:0,nextAt:0,last:-1};   /* まっ暗の間、寝言を1つずつ（同じ物は続けて出さない） */
+function updateTamaDarkTalk(){
+  if(!(selectedCat==='tama'&&tamaDarkTarget()&&tamaDarkAmt>0.6)){ tamaDarkTalk.text=''; tamaDarkTalk.nextAt=0; return; }
+  if(tamaDarkTalk.text){
+    if(T-tamaDarkTalk.shownAt>=2.4){ tamaDarkTalk.text=''; tamaDarkTalk.nextAt=T+0.9; }
+  } else if(T>=tamaDarkTalk.nextAt){
+    var idx; do{ idx=Math.floor(Math.random()*TAMA_DARK_TALKS.length); }while(idx===tamaDarkTalk.last);
+    tamaDarkTalk.last=idx; tamaDarkTalk.text=TAMA_DARK_TALKS[idx]; tamaDarkTalk.shownAt=T;
+    if(TEST.on) TEST.log.push('tama:darktalk:'+tamaDarkTalk.text);
+  }
+}
+var TAMA_WAKE_LINES=['…あれ？\nタマ、釣った？','ねてないです。','…これ、だれの？','ゆめで、釣りました。'];
+var TAMA_WAKE_NOT_SANMA='…サンマじゃない。\nもっかい。';   /* サンマ以外が釣れたときだけ混ぜる */
+function tamaWakeLine(species){
+  var lines=TAMA_WAKE_LINES.slice();
+  if(species!=='sanma'&&!isHiroimono(species)) lines.push(TAMA_WAKE_NOT_SANMA);
+  return lines[Math.floor(Math.random()*lines.length)];
+}
 function tamaHintText(f){
   if(isHiroimono(f.species)) return '…さかなじゃ…\n…ないの…';
   if(f.species==='nushi') return '…した…すごいの…\n…でっかいの…';
@@ -956,7 +976,7 @@ function doCaught(){
   if(f.fav){ soundFav(); spawnSparkles(W/2,270,22); if(TEST.on) TEST.log.push('fav:caught:'+selectedCat+':'+f.species); }   /* 版3-20 */
   if(result.isBest&&result.prevBestCm){ soundBest(); spawnSparkles(W/2,320,30); }   /* 版3-16：自己ベスト更新は音と光で大きく */
   shakeT=Math.max(shakeT,0.20);   /* 版3-16：釣り上げた瞬間のゆれ */
-  if(selectedCat==='tama') result.tamaWake=true;   /* 版3-22：明るくなって「あっ、釣れてた」と目を覚ます */
+  if(selectedCat==='tama'){ result.tamaWake=true; result.tamaWakeText=tamaWakeLine(f.species); if(TEST.on) TEST.log.push('tama:wake:'+result.tamaWakeText.replace(/\n/g,'/')+':'+f.species); }   /* 版3-23：明るくなって目覚めの一言（ランダム・サンマ以外なら「…サンマじゃない。もっかい。」も） */
   if(f.species==='nushi'){ result.nushiWidePending=true; buzz([30,50,30,50,90]); } else buzz(25);   /* 版3-22：ぬしの振動はAndroidだけのおまけ */
   state='caught';
   if(TEST.on){ TEST.log.push('caught:'+f.species); TEST.shots.caught=canvas.toDataURL('image/jpeg',0.55); }
@@ -1006,6 +1026,7 @@ function update(dt){
   T+=dt;
   if(state==='ready') readyIdle+=dt; else readyIdle=0;   /* 版3-20：タマの居眠り用 */
   { var tdT=tamaDarkTarget(); tamaDarkAmt+=clamp(tdT-tamaDarkAmt,-dt/0.18,dt/0.35); if(tamaDarkAmt<0)tamaDarkAmt=0; if(tamaDarkAmt>1)tamaDarkAmt=1; }   /* 版3-22：タマのまっ暗（入るのはゆっくり、かかったらすぐもどる） */
+  updateTamaDarkTalk();   /* 版3-23：まっ暗の間の寝言（1つずつ小さく） */
   updateFx(dt);
   if(state==='pulling'&&pull){ var pgt=pullTierOf(pull.amount); window.__PULL__={a:Math.round(pull.amount*1000)/1000, tier:pgt.tier, perfect:pgt.perfect, over:pgt.over}; }
   if(state==='waiting'&&wait){ window.__WAIT__={dur:Math.round(wait.dur*100)/100, t:Math.round(wait.t*100)/100, lureX:lureX===null?null:Math.round(lureX), lureTX:lureTX===null?null:Math.round(lureTX), castX:castX, shX:Math.round(shX), k1:wait.kotsu1, k2:wait.kotsu2}; }
@@ -1778,6 +1799,16 @@ function drawTamaDark(){
   ctx.globalAlpha=a*0.75;
   ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   ctx.fillText('すう…',158,318);
+  /* 版3-23：寝言を1つずつ小さく（ふわっと出て、ふわっと消える。回す円の上・Zzzの右） */
+  if(tamaDarkTalk.text){
+    var talkAge=T-tamaDarkTalk.shownAt;
+    var talkAlpha=Math.min(1,talkAge/0.45)*Math.min(1,Math.max(0,(2.4-talkAge)/0.55));
+    ctx.globalAlpha=a*0.92*talkAlpha;
+    ctx.font='bold 33px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.lineWidth=7; ctx.strokeStyle='rgba(2,4,14,0.85)';
+    ctx.strokeText(tamaDarkTalk.text,428,150);
+    ctx.fillStyle='#e6efff'; ctx.fillText(tamaDarkTalk.text,428,150);
+  }
   ctx.globalAlpha=a;
   var darkLabel=inFight?(runNow?'はなして':'まわして巻こう'):'かかったら、ここを回す';
   ctx.strokeText(darkLabel,GUIDE.x,GUIDE.y+150);
@@ -2065,7 +2096,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-22',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-23',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2102,7 +2133,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-22',W-12,H-14);
+  ctx.fillText('版3-23',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2477,17 +2508,22 @@ function drawCaught(){
       ctx.fillText(joy,160,264);
     }
   }
-  if(result.tamaWake&&!isHiroimono(f.species)){   /* 版3-22：寝ていたタマが目を覚ます（字はタマさんが後で考える） */
+  if(result.tamaWake&&!isHiroimono(f.species)){   /* 版3-23：寝ていたタマが目を覚ます（一言はタマさん作・ランダム） */
     var wakePop=result.animT<0.75?0.6+0.4*((result.animT-0.55)/0.2):1;
     if(wakePop<0.6)wakePop=0.6; if(wakePop>1)wakePop=1;
-    var wx=f.fav?542:182;
+    var wakeLines=(result.tamaWakeText||'あっ、釣れてた').split('\n');
+    ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    var wakeW=0; wakeLines.forEach(function(wl){ wakeW=Math.max(wakeW,ctx.measureText(wl).width); });
+    var wrx=Math.max(132,wakeW/2+24), wry=wakeLines.length>1?58:46;
+    var wx=clamp(f.fav?542:182,wrx+8,W-wrx-8);
     ctx.save(); ctx.translate(wx,258); ctx.scale(wakePop,wakePop);
-    ctx.fillStyle='#fff8e8'; ctx.beginPath(); ctx.ellipse(0,0,132,46,0,0,7); ctx.fill();
+    ctx.fillStyle='#fff8e8'; ctx.beginPath(); ctx.ellipse(0,0,wrx,wry,0,0,7); ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(f.fav?-92:78,32); ctx.lineTo(f.fav?-128:118,58); ctx.lineTo(f.fav?-66:58,44); ctx.closePath();
     ctx.fillStyle='#fff8e8'; ctx.fill(); ctx.stroke();
-    ctx.fillStyle=OUT; ctx.font='bold 31px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.textAlign='center'; ctx.fillText('あっ、釣れてた',0,2);
+    ctx.fillStyle=OUT; ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.textAlign='center';
+    wakeLines.forEach(function(wl,wi){ ctx.fillText(wl,0,2+(wi-(wakeLines.length-1)/2)*36); });
     ctx.restore();
     if(result.animT<1.5){   /* Zzzが消えていく */
       ctx.save(); ctx.globalAlpha=clamp(1.5-result.animT,0,1)*0.8;
@@ -3739,7 +3775,7 @@ if(TEST.on){ window.__G__={ get state(){return state;}, get result(){return resu
   backToReady:backToReady, makeCatchCard:makeCatchCard, openNushiWide:openNushiWide, closeNushiWide:closeNushiWide, get nushiWide(){return nushiWide;}, nushiTapBtn:nushiTapBtn, nushiSkipBtn:nushiSkipBtn, nushiWideCloseBtn:nushiWideCloseBtn, nushiRotCloseBtn:nushiRotCloseBtn, get W(){return W;}, get H(){return H;},
   questState:questState, todayQuest:todayQuest, questText:questText, QUEST_REC:QUEST_REC, questOnCaught:questOnCaught,
   get streak(){return catchStreak;}, set streak(v){catchStreak=v;}, streakPitch:streakPitch,
-  get tamaSleep(){return tamaSleep;}, get tamaDarkAmt(){return tamaDarkAmt;}, tamaHintText:tamaHintText, get kagiCount(){return kagiCount;},
+  get tamaSleep(){return tamaSleep;}, get tamaDarkAmt(){return tamaDarkAmt;}, tamaHintText:tamaHintText, get tamaDarkTalk(){return tamaDarkTalk;}, TAMA_DARK_TALKS:TAMA_DARK_TALKS, TAMA_WAKE_LINES:TAMA_WAKE_LINES, TAMA_WAKE_NOT_SANMA:TAMA_WAKE_NOT_SANMA, tamaWakeLine:tamaWakeLine, get kagiCount(){return kagiCount;},
   lineup:function(){ ctx.fillStyle='#eaf4f2'; ctx.fillRect(0,0,W,H); var SPS=['haze','kawahagi','fugu','mebaru','kasago','aji','saba','iwashi','ika','tako','tai','buri','katsuo','hirame','ei','sanma','nushi'];
     ctx.textAlign='center'; ctx.textBaseline='middle';
     SPS.forEach(function(sp,i){ var cx=120+(i%3)*240, cy=95+Math.floor(i/3)*172;
