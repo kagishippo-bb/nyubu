@@ -8,7 +8,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#08263f;height:100%;overflow:hidden;
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
-  #wrap{position:relative;margin:0 auto;width:min(100vw,calc(100dvh*375/812));height:min(100dvh,calc(100vw*812/375));
+  #wrap{position:relative;margin:0 auto;container-type:inline-size;width:min(100vw,calc(100dvh*375/812));height:min(100dvh,calc(100vw*812/375));
     touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden;background:#7ec8e3}
   canvas{display:block;width:100%;height:100%}
   .pill{position:absolute;left:50%;top:2.2%;transform:translateX(-50%);z-index:6;display:none;
@@ -51,39 +51,43 @@
   #startBtn:active{transform:translateX(-50%) scale(.96)}
   #againBtn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:8;display:none}
   #againBtn:active{transform:translateX(-50%) scale(.96)}
-  /* 魚拓カード */
-  #card{top:4.5%;width:92%;display:none;color:#20303c;border:6px solid #b8860b;outline:3px solid #f3d27a;
+  /* 魚拓カード：字も絵もカード幅（cqw）と見える高さ（dvh）の小さい方に合わせて縮む。
+     iPhoneのブラウザバーで見える高さが低くても、ふきだしとボタンまで全部収まる。 */
+  #card{top:2%;width:92%;max-height:96%;display:none;flex-direction:column;align-items:center;
+    color:#20303c;border:6px solid #b8860b;outline:3px solid #f3d27a;
     background:radial-gradient(circle at 50% 38%,#fff8dc 0,#f6efdc 46%,#ecd9a8 100%);
-    border-radius:16px;padding:16px 12px 16px;
+    border-radius:16px;padding:min(16px,2.2dvh) 12px min(16px,2.2dvh);
     box-shadow:0 0 0 4px #7a4e12,0 0 42px rgba(255,196,40,.85),0 16px 38px rgba(0,0,0,.55)}
   #card:before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:10px 10px 0 0;
     background:repeating-linear-gradient(90deg,#c0392b 0 26px,#fff 26px 52px,#c0392b 52px 78px)}
+  #card>*{flex:none;max-width:100%}
   #card .ep{color:#8c1d12;text-shadow:0 2px 0 #f3d27a}
   #card .wt{color:#7a3b06;text-shadow:0 2px 0 #ffe9a8,0 4px 10px rgba(184,134,11,.45)}
-  #card .no{font-size:14px;letter-spacing:.25em;font-weight:700}
-  #card .ep{font-size:clamp(24px,7.5vw,32px);font-weight:800;margin:2px 0 0}
-  #card svg{width:92%;height:auto;display:block;margin:4px auto 0}
-  #card .wt{font-size:clamp(34px,10.5vw,44px);font-weight:800;line-height:1.1}
-  #card .ln{font-size:17px;font-weight:700;color:#445}
-  #card .best{margin-top:8px;font-size:16px;font-weight:800}
-  #card .best.new{color:#c4501e;font-size:20px}
-  #card .date{margin-top:4px;font-size:13px;color:#667}
-  #cardBtn{margin-top:12px}
-  #card .stamp{position:absolute;right:16px;bottom:84px;width:52px;height:52px;border:3.5px solid #c0392b;
-    border-radius:50%;color:#c0392b;font-weight:800;font-size:19px;line-height:46px;transform:rotate(-12deg);
-    background:rgba(255,248,220,.55)}
-  #card .species{font-size:clamp(28px,8.5vw,38px);font-weight:800;color:#123a5c;line-height:1.1;
-    text-shadow:0 2px 0 #ffe9a8}
+  #card .no{font-size:min(14px,3.8cqw,2.2dvh);letter-spacing:.25em;font-weight:700;white-space:nowrap}
+  #card .ep{font-size:min(32px,8.4cqw,4.4dvh);font-weight:800;margin:2px 0 0;white-space:nowrap;line-height:1.15}
+  #card svg{width:92%;height:auto;min-height:0;flex:0 1 auto;display:block;margin:2px auto 0}
+  #card .species{font-size:min(38px,8.8cqw,5dvh);font-weight:800;color:#123a5c;line-height:1.15;
+    text-shadow:0 2px 0 #ffe9a8;white-space:nowrap}
   #card .species .diff{display:inline-block;vertical-align:middle;margin-left:8px;padding:.12em .55em;
-    border-radius:999px;background:#123a5c;color:#ffe9a8;font-size:14px;letter-spacing:.08em}
-  #ginzoBubble{position:relative;margin:10px auto 2px;max-width:88%;padding:9px 14px;border-radius:18px;
-    background:#fff;border:3px solid #123a5c;color:#123a5c;font-size:clamp(18px,5.5vw,23px);font-weight:800}
+    border-radius:999px;background:#123a5c;color:#ffe9a8;font-size:min(14px,3.7cqw,2.1dvh);letter-spacing:.08em;white-space:nowrap}
+  #card .wt{font-size:min(44px,11.5cqw,6dvh);font-weight:800;line-height:1.1;white-space:nowrap}
+  #card .ln{font-size:min(17px,4.6cqw,2.5dvh);font-weight:700;color:#445;white-space:nowrap}
+  #card .best{margin-top:min(8px,1.2dvh);font-size:min(16px,4.25cqw,2.4dvh);font-weight:800;white-space:nowrap}
+  #card .best.new{color:#c4501e;font-size:min(20px,5.4cqw,2.9dvh)}
+  #card .date{margin-top:3px;font-size:min(13px,3.5cqw,2dvh);color:#667;white-space:nowrap}
+  #ginzoBubble{position:relative;margin:min(10px,1.5dvh) auto 2px;max-width:94%;padding:min(9px,1.3dvh) 14px;border-radius:18px;
+    background:#fff;border:3px solid #123a5c;color:#123a5c;font-size:min(23px,6cqw,3.3dvh);font-weight:800;line-height:1.25}
   #ginzoBubble:after{content:"";position:absolute;left:34px;top:-14px;border:7px solid transparent;
     border-bottom-color:#123a5c}
-  #ginzoBubble .who{font-size:12px;color:#8c5a12;letter-spacing:.2em}
-  #speciesRecord{margin-top:9px;padding:0 56px;font-size:13px;font-weight:800;color:#5a4a28;line-height:1.55}
+  #ginzoBubble .who{font-size:min(12px,3.2cqw,1.9dvh);color:#8c5a12;letter-spacing:.2em}
+  #speciesRecord{margin-top:min(9px,1.3dvh);padding:0 min(48px,13cqw);font-size:min(13px,3.5cqw,2dvh);font-weight:800;color:#5a4a28;line-height:1.5}
   #speciesRecord .got{color:#8c1d12}
   #speciesRecord .yet{color:#9a8f74}
+  #cardBtn{margin-top:min(12px,1.7dvh);font-size:min(27px,7cqw,3.8dvh);padding:.45em 1.4em;white-space:nowrap}
+  #card .stamp{position:absolute;right:14px;bottom:16%;width:min(52px,14cqw);height:min(52px,14cqw);
+    border:3.5px solid #c0392b;border-radius:50%;color:#c0392b;font-weight:800;
+    font-size:min(19px,5cqw);line-height:min(46px,12.4cqw);transform:rotate(-12deg);
+    background:rgba(255,248,220,.55)}
   /* クロマグロのエンディング（仮置き。動画ができたら ENDING_VIDEO_SRC に入れて差しかえる） */
   #ending{position:absolute;inset:0;z-index:20;display:none;text-align:center;color:#fff;overflow:hidden;
     background:radial-gradient(circle at 50% 34%,#ffe98a 0,#f7b733 34%,#c65d12 68%,#5e2408 100%)}
@@ -273,13 +277,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-9</div>
+  <div id="ver">maguro-10</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-9・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-10・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -536,11 +540,11 @@ function finishCatch(){
               fightSec:F.elapsed, isNewBest:isNew, prevBest:prevBest, count:count};
   $("cardNo").textContent="銀造丸 第"+count+"号";
   $("cardEp").textContent=F.epithet;
-  $("cardSpecies").innerHTML=F.species.name+
+  $("cardSpecies").innerHTML="<span style=\"white-space:nowrap\">"+F.species.name+"</span>"+
     '<span class="diff">難しさ '+'★'.repeat(F.species.diff)+'☆'.repeat(5-F.species.diff)+'</span>';
   ["cg0","cg1","cg2","cg3"].forEach(function(id,i){ $(id).setAttribute("stop-color",F.species.colors[i]); });
-  $("ginzoLine").textContent = F.species.id==="kuromaguro"
-    ? "コイツだゾウ！ 本マグロだゾウ！"
+  $("ginzoLine").innerHTML = F.species.id==="kuromaguro"
+    ? "<span style=\"white-space:nowrap\">コイツだゾウ！</span> <span style=\"white-space:nowrap\">本マグロだゾウ！</span>"
     : "コイツじゃないゾウ";
   $("speciesRecord").innerHTML=speciesRecordHtml()+
     (isNewSpecies ? "<br>はじめての "+F.species.name+"！" : "");
@@ -552,7 +556,7 @@ function finishCatch(){
   else { b.textContent="自己ベスト "+prevBest+"kg まであと "+(prevBest-F.kg)+"kg"; b.className="best"; }
   var d=new Date();
   $("cardDate").textContent=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"　銀造丸";
-  $("card").style.display="block";
+  $("card").style.display="flex";
   tone(523,523,0.16,"triangle",0.16); setTimeout(function(){tone(659,659,0.16,"triangle",0.16);},140);
   setTimeout(function(){tone(784,1046,0.34,"triangle",0.18);},280);
   buzz([40,60,40]);
@@ -1244,14 +1248,14 @@ showTitle();
 requestAnimationFrame(frame);
 
 /* 検証用フック（画面には出ない） */
-window.__maguro9=window.__maguro3=window.__maguro2={
+window.__maguro10=window.__maguro9=window.__maguro3=window.__maguro2={
   snapshot:function(){ return { state:state, pressed:pressed,
     type:F?F.type:null, species:F?F.species.id:null, diff:F?F.species.diff:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
     tension:F?+F.tension.toFixed(3):null, cyc:F?F.cyc:null,
     surfacing:F?F.surfacing:null, jumping:!!(F&&F.jump), liftT:+liftT.toFixed(2), vsT:+vsT.toFixed(2), elapsed:F?+F.elapsed.toFixed(1):null,
     guide:$("guide").textContent, lastResult:lastResult,
     best:lsGet(LS.best), count:lsGet(LS.count),
-    cardVisible:$("card").style.display==="block",
+    cardVisible:$("card").style.display==="flex",
     endingVisible:$("ending").style.display==="block",
     speciesRecord:speciesRecord(),
     againVisible:$("againBtn").style.display==="block" }; },

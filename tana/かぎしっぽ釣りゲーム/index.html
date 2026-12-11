@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-26";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-27";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-26</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-27</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-26";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-27";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -492,9 +492,9 @@ try{ tutorialDone=!!(window.localStorage&&window.localStorage.getItem('kagishipp
    最初（記録なし）は選択画面から。選んだ猫は localStorage に保存し、次回はその猫でタイトルから始まる。
    タイトルの「ねこをかえる」でいつでも選び直せる。得意な距離はタマ=ちかく(0)・ミケ=まんなか(1)・ドラ=とおく(2) */
 var CATS={
-  dora:{name:'ドラ', tier:2, tierLabel:'とおくが とくい', desc:'とおくの魚が 少し大きい', fav:'saba'},     /* 版3-20：すきな魚 ドラ=サバ */
-  tama:{name:'タマ', tier:0, tierLabel:'ちかくが とくい', desc:'ちかくの魚が 少し大きい', fav:'sanma'},   /* タマ=サンマ */
-  mike:{name:'ミケ', tier:1, tierLabel:'まんなかが とくい', desc:'まんなかの魚が 少し大きい', fav:'iwashi'} /* ミケ=イワシ */
+  dora:{name:'ドラ', tier:2, tierLabel:'とおくが とくい', desc:'とおくの魚が 少し大きい', feature:'かぎしっぽで 止める', fav:'saba'},     /* 版3-20：すきな魚 ドラ=サバ */
+  tama:{name:'タマ', tier:0, tierLabel:'ちかくが とくい', desc:'ちかくの魚が 少し大きい', feature:'寝たまま 釣る', fav:'sanma'},   /* タマ=サンマ */
+  mike:{name:'ミケ', tier:1, tierLabel:'まんなかが とくい', desc:'まんなかの魚が 少し大きい', feature:'群れが集まる・たまにダブル', fav:'iwashi'} /* ミケ=イワシ */
 };
 var selectedCat='dora', hasChosenCat=false;
 try{
@@ -512,6 +512,32 @@ var SELECT_CARDS=[
   {id:'tama',x:56,y:424,w:608,h:224},
   {id:'mike',x:56,y:672,w:608,h:224}
 ];
+/* ---------- 版3-27：ミケの群れとダブル（BJさん決定） ----------
+   ドラ＝かぎしっぽで止める／タマ＝寝たまま釣る／ミケ＝群れが集まる・たまに2匹同時のダブル */
+var MIKE_DOUBLE_RATE=0.25;   /* ダブルの確率：約4回に1回（強すぎない範囲） */
+var mikeSchool=[];           /* 投げた先に集まる魚の影たち */
+var forceDouble=false;       /* test用：次の釣果を必ずダブルにする */
+function makeSecondFish(){
+  /* 2匹目はその距離の魚から選ぶ（ぬし・ひろいものは対象外） */
+  var list=ZUKAN_TIERS[castTier].list;
+  forceNext=list[Math.floor(Math.random()*list.length)];
+  var f2=makeFish();
+  f2.guaranteed=false; f2.tier=castTier;
+  return f2;
+}
+function buildMikeSchool(){
+  mikeSchool=[];
+  if(selectedCat!=='mike') return;
+  for(var i=0;i<10;i++){
+    var side=i%2?1:-1;
+    mikeSchool.push({
+      sx:castX+side*rand(260,430), sy:castLandY+rand(-10,130),
+      dx:rand(-165,165), dy:rand(-6,92),
+      w:rand(62,118), phase:rand(0,6.28), delay:rand(0,0.35), flip:side>0
+    });
+  }
+  if(TEST.on) TEST.log.push('mike:school:'+mikeSchool.length);
+}
 /* ---------- 版3-20：タマの寝言／ドラのかぎしっぽ止め／ギンゾーのお題／れんぞく ---------- */
 var catchStreak=0;   /* 続けて釣れた数（逃げたら0に戻る） */
 function streakPitch(){ return catchStreak>=3?1+Math.min(catchStreak-2,3)*0.12:1; }   /* 3れんぞくで曲が一段上がり、続くほど少しずつ上がる（上限あり） */
@@ -917,6 +943,7 @@ function waitDuration(){
   var r=Math.random();
   var dur=(r<0.15)?rand(6.0,8.0):rand(2.0,6.0);
   if(ringHit) dur=1.8+(dur-2.0)*0.6;                          /* リングヒットは少し早め（今までの決まり・下限も合わせて短くした） */
+  if(selectedCat==='mike') dur=Math.max(1.3,dur*0.62);        /* 版3-27：ミケは群れが集まるので食いつきが速い */
   return dur;
 }
 function beginWait(){
@@ -937,6 +964,8 @@ function beginWait(){
     var tzDelay=Math.min(1.6,dur*0.3); wait.teaser={t:0, delay:tzDelay, dur:Math.min(3.4,Math.max(1.6,dur-tzDelay-0.15)), from:tFrom, dir:(tFrom<0?1:-1)};   /* 版3-12：待ちが短くなったので、予告の影も待ちの中で横切り終える長さに合わせる */
     if(TEST.on) TEST.log.push('teaser:shown:cast='+REC.casts);
   }
+  buildMikeSchool();   /* 版3-27：ミケの時だけ、投げた先に群れが集まる */
+  if(selectedCat==='mike') popups.push({x:castX,y:Math.max(300,castLandY-64),t:T,text:'群れが集まってきた！',size:34,life:1.3,strong:true,col:'#c75100'});
   state='waiting';
 }
 function beginFight(){
@@ -1023,9 +1052,14 @@ function schedulePhase(){
 }
 function doCaught(){
   var f=fish;
-  result={fish:f, animT:0, isBest:false, star:(noriLevel()===3)};
+  /* 版3-27：ミケのダブル（ぬし・ひろいものは対象外。ぬし戦いは今までどおり1匹） */
+  var f2=null;
+  if(selectedCat==='mike'&&f.species!=='nushi'&&!isHiroimono(f.species)&&(forceDouble||Math.random()<MIKE_DOUBLE_RATE)) f2=makeSecondFish();
+  forceDouble=false;
+  result={fish:f, fish2:f2, double:!!f2, animT:0, isBest:false, star:(noriLevel()===3)};
   /* その戦いの良かった所を1行（結果に出す） */
-  if(f.fav&&selectedCat==='tama') result.praise='すきな魚だ！目がキラッ';   /* 版3-20：喜び方は結果画面の吹き出し／目のきらめきで出す */
+  if(f2) result.praise='ダブル！群れがついてきた';
+  else if(f.fav&&selectedCat==='tama') result.praise='すきな魚だ！目がキラッ';   /* 版3-20：喜び方は結果画面の吹き出し／目のきらめきで出す */
   else if(f.fav) result.praise='すきな魚だ！';
   else if(f.species==='ball') result.praise='運も、実力のうちです';
   else if(f.species==='bashu') result.praise='片っぽだけ、つれました';
@@ -1034,19 +1068,21 @@ function doCaught(){
   else if(fight&&(fight.elapsed||0)>=30) result.praise='あきらめず、巻き続けました';
   else result.praise='落ち着いて、巻けました';
   var isNewZukan=false, zukanJustDone=false;
-  if(!isHiroimono(f.species)){
-    var prev=REC[f.species];
-    result.prevBestCm=prev?prev.cm:null;   /* 版3-16：更新前の自己ベスト（「あと少し」表示に使う） */
-    result.bestGap=prev?Math.round((prev.cm-f.cm)*10)/10:null;
-    if(!prev && ZUKAN15.indexOf(f.species)>=0) isNewZukan=true;
-    if(!prev || f.cm>prev.cm){ REC[f.species]={cm:f.cm,g:f.g}; result.isBest=true; }
-    if(isNewZukan && zukanCount()>=15 && !REC.zukanDoneAt){ REC.zukanDoneAt=REC.casts; zukanJustDone=true; }   /* 15種そろった：次の数投でぬしが必ず出る */
-  }
+  var caughtList=f2?[f,f2]:[f];   /* 版3-27：ダブルは2匹とも図鑑・記録に入れる */
+  caughtList.forEach(function(cf,ci){
+    if(isHiroimono(cf.species)) return;
+    var prev=REC[cf.species];
+    if(ci===0){ result.prevBestCm=prev?prev.cm:null; result.bestGap=prev?Math.round((prev.cm-cf.cm)*10)/10:null; }
+    if(!prev && ZUKAN15.indexOf(cf.species)>=0) isNewZukan=true;
+    if(!prev || cf.cm>prev.cm){ REC[cf.species]={cm:cf.cm,g:cf.g}; result.isBest=true; }
+  });
+  if(isNewZukan && zukanCount()>=15 && !REC.zukanDoneAt){ REC.zukanDoneAt=REC.casts; zukanJustDone=true; }   /* 15種そろった：次の数投でぬしが必ず出る */
   result.isNewZukan=isNewZukan; result.zukanJustDone=zukanJustDone;
   result.sakujiPending=zukanJustDone; result.sakujiScene=false;   /* 知らせは結果の画面と重ねず、タップのあとに1つずつ出す（版3-11） */
-  REC.total++; sessionCatch++;
+  REC.total+=caughtList.length; sessionCatch+=caughtList.length;
   catchStreak++; result.streak=catchStreak;   /* 版3-20：れんぞく（3回で曲が上がり、ふちが光る） */
   result.quest=questOnCaught(f);              /* 版3-20：ギンゾーのお題の進み */
+  if(f2){ var q2=questOnCaught(f2); if(q2&&(!result.quest||q2.doneNow)) result.quest=q2; }   /* 版3-27：ダブルの2匹目もお題に数える */
   if(result.quest&&result.quest.doneNow){ soundQuestDone(); spawnSparkles(W/2,240,26); if(TEST.on) TEST.log.push('quest:done:'+result.quest.text); }
   else if(result.quest&&TEST.on) TEST.log.push('quest:progress:'+result.quest.progress+'/'+result.quest.goal);
   if(catchStreak===3){ soundStreakUp(); if(TEST.on) TEST.log.push('streak:3'); }
@@ -1054,6 +1090,7 @@ function doCaught(){
   if(isNewZukan){ soundZukan(); spawnSparkles(shX,WATER_Y-16,22); spawnSparkles(W/2,300,14); if(TEST.on) TEST.log.push('zukan:new:'+f.species+':'+zukanCount()+'/15'+(zukanJustDone?':done':'')); }   /* 新しい魚が図鑑に入った瞬間の小さい祝い（音と光） */
   tailPinUntil=T+1.15;
   spawnSplash(shX,WATER_Y+2,true);
+  if(f2){ spawnSplash(shX+70,WATER_Y+2,true); spawnSparkles(W/2,300,26); if(TEST.on) TEST.log.push('mike:double:'+f.species+'+'+f2.species); }   /* 版3-27 */
   ripples.push({x:shX,t:T});
   if(f.species==='ball'){ soundBall(); }
   else if(f.species==='bashu'){ soundBashu(); }
@@ -1086,7 +1123,7 @@ function backToReady(){
   if(fightsPlayed>=2&&!tutorialDone){ tutorialDone=true; try{ if(window.localStorage) window.localStorage.setItem('kagishippo-rod-tutorial','1'); }catch(e){} }
   nori=0; prevLevel=0;
   nushiWide=null; setCanvasSize(720,1080);   /* 版3-22：横画面のまま戻らない */
-  fish=null; fight=null; wait=null; result=null; escapeInfo=null;
+  fish=null; fight=null; wait=null; result=null; escapeInfo=null; mikeSchool=[];
   lureX=null; lureTX=null; waitDrag=null;
   newRing();
   state='ready';
@@ -1664,6 +1701,29 @@ function drawShadow(){
   }
   ctx.restore(); ctx.globalAlpha=1;
 }
+/* 版3-27：ミケの群れ。投げた先へ魚の影がたくさん集まってくる（待ちの間に寄り、戦いの間はまわりを回る） */
+function drawMikeSchool(){
+  if(selectedCat!=='mike'||!mikeSchool.length) return;
+  if(state!=='waiting'&&state!=='fight') return;
+  var pr=(state==='waiting'&&wait)?clamp(wait.t/wait.dur,0,1):1;
+  var anchorX=(state==='fight')?shX:((lureX!==null)?lureX:castX);
+  var anchorY=(state==='fight')?shY:castLandY+34;
+  mikeSchool.forEach(function(s,i){
+    var lp=clamp((pr-s.delay)/(1-s.delay),0,1), e=lp*lp*(3-2*lp);
+    var tx=anchorX+s.dx+Math.sin(T*1.6+s.phase)*14;
+    var ty=anchorY+s.dy+Math.cos(T*1.3+s.phase)*7;
+    var x=lerp(s.sx,tx,e), y=lerp(s.sy,ty,e);
+    if(y<WATER_Y+16) y=WATER_Y+16;
+    ctx.save();
+    ctx.globalAlpha=(state==='fight'?0.34:0.30+0.34*e);
+    ctx.translate(x,y);
+    if(s.flip) ctx.scale(-1,1);
+    ctx.rotate(Math.sin(T*2.2+s.phase)*0.07);
+    drawFishShadowShape(s.w,s.w*0.38);
+    ctx.restore();
+  });
+  ctx.globalAlpha=1;
+}
 /* ぬしの予告の影：本物の影（ルアーへ寄る）とは別に、画面を横切って去る大きな影 */
 function drawTeaser(){
   if(state!=='waiting'||!wait||!wait.teaser) return;
@@ -2185,7 +2245,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-26',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-27',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2205,9 +2265,11 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
     ctx.fillStyle='#c25e10'; ctx.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.fillText(c.tierLabel,card.x+242,card.y+114);
     ctx.fillStyle='#7a5428'; ctx.font='bold 26px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText(c.desc,card.x+242,card.y+152);
-    ctx.fillStyle='#c75100'; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText('すきな魚：'+NAMES[c.fav],card.x+242,card.y+190);   /* 版3-20 */
+    ctx.fillText(c.desc,card.x+242,card.y+146);
+    ctx.fillStyle='#2f6d84'; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText(c.feature,card.x+242,card.y+182);   /* 版3-27：3匹の違いが一言で分かる形 */
+    ctx.fillStyle='#c75100'; ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.textAlign='right'; ctx.fillText('すきな魚：'+NAMES[c.fav],card.x+card.w-28,card.y+206); ctx.textAlign='left';   /* 版3-20／3-27：特徴の行と重ならない位置へ */
     if(sel){
       ctx.fillStyle='#e06f1d'; rr(card.x+card.w-168,card.y+24,140,46,23); ctx.fill();
       ctx.fillStyle='#fff'; ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
@@ -2222,7 +2284,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-26',W-12,H-14);
+  ctx.fillText('版3-27',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2507,6 +2569,11 @@ function drawCaught(){
   if(result.animT<1.15){
     if(result.animT<0.55){
       var t=result.animT/0.55, e=1-(1-t)*(1-t);
+      if(result.double){   /* 版3-27：2匹が左右に跳ぶ */
+        drawCaughtFish(f,lerp(shX,W/2-128,e),lerp(shY,420,e)-Math.sin(t*Math.PI)*150,0.42+e*0.95);
+        drawCaughtFish(result.fish2,lerp(shX+70,W/2+128,e),lerp(shY,452,e)-Math.sin(t*Math.PI)*185,0.42+e*0.95);
+        return;
+      }
       var hx=lerp(shX,W/2,e);
       var hy=lerp(shY,430,e)-Math.sin(t*Math.PI)*(result.star?170:110);
       drawCaughtFish(f,hx,hy,0.5+e*1.15);   /* 手前に来るほど大きく */
@@ -2514,15 +2581,26 @@ function drawCaught(){
     }
     ctx.fillStyle='rgba(43,26,14,0.35)'; ctx.fillRect(0,0,W,H);
     var holdT=clamp((result.animT-0.55)/0.4,0,1);
-    ctx.save(); ctx.translate(W/2,430); ctx.rotate(Math.sin(holdT*Math.PI)*-0.06);
-    drawCaughtFish(f,0,0,1.65+Math.sin(holdT*Math.PI)*0.12);
-    ctx.restore();
+    if(result.double){   /* 版3-27：2匹並べて見せる */
+      ctx.save(); ctx.translate(W/2-128,420); ctx.rotate(Math.sin(holdT*Math.PI)*-0.08);
+      drawCaughtFish(f,0,0,1.32+Math.sin(holdT*Math.PI)*0.10); ctx.restore();
+      ctx.save(); ctx.translate(W/2+128,452); ctx.rotate(Math.sin(holdT*Math.PI)*0.08);
+      drawCaughtFish(result.fish2,0,0,1.32+Math.sin(holdT*Math.PI)*0.10); ctx.restore();
+      ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font='bold 74px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+      ctx.lineWidth=13; ctx.strokeStyle='#fff8e8'; ctx.strokeText('ダブル！',W/2,238);
+      ctx.fillStyle='#c75100'; ctx.fillText('ダブル！',W/2,238); ctx.restore();
+    } else {
+      ctx.save(); ctx.translate(W/2,430); ctx.rotate(Math.sin(holdT*Math.PI)*-0.06);
+      drawCaughtFish(f,0,0,1.65+Math.sin(holdT*Math.PI)*0.12);
+      ctx.restore();
+    }
     if(result.animT>=0.95){
       var st=clamp((result.animT-0.95)/0.2,0,1), ssc=2.3-1.3*(1-(1-st)*(1-st));
       ctx.save(); ctx.translate(W/2,640); ctx.rotate(-0.10); ctx.scale(ssc,ssc);
       ctx.globalAlpha=clamp(st*2,0,1);
-      var stampText=isHiroimono(f.species)?NAMES[f.species]+'！':NAMES[f.species]+'　'+f.cm+'cm';
-      ctx.font='bold 52px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+      var stampText=result.double?('ダブル！ '+NAMES[f.species]+f.cm+'cm＋'+NAMES[result.fish2.species]+result.fish2.cm+'cm'):(isHiroimono(f.species)?NAMES[f.species]+'！':NAMES[f.species]+'　'+f.cm+'cm');
+      ctx.font='bold '+(result.double?36:52)+'px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
       var swd=ctx.measureText(stampText).width+56;
       ctx.fillStyle='rgba(255,248,232,0.96)'; rr(-swd/2,-48,swd,96,20); ctx.fill();
       ctx.lineWidth=7; ctx.strokeStyle='#c75100'; ctx.stroke();
@@ -2544,6 +2622,7 @@ function drawCaught(){
   ctx.font='bold 46px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   if(f.species==='nushi'){ ctx.fillStyle='#b8860b'; ctx.fillText('ぬしを つった！！',W/2,206); }
   else if(isHiroimono(f.species)){ ctx.fillStyle=OUT; ctx.fillText(NAMES[f.species]+'！',W/2,206+hiroDy); }
+  else if(result.double){ ctx.fillStyle='#c75100'; ctx.fillText('ダブル！',W/2,206); }   /* 版3-27 */
   else if(result.star){ ctx.fillStyle='#b8860b'; ctx.fillText('ゾーンキャッチ！',W/2,206); }
   else { ctx.fillStyle=OUT; ctx.fillText('つれた！',W/2,206); }
   if(isHiroimono(f.species)){
@@ -2551,8 +2630,13 @@ function drawCaught(){
   } else {
     /* ドラが魚を両手で抱える姿（版3-3・BJさん）：体の前に魚を重ね、手は魚の体の前側に置く。腕は抱える2本だけ（版3-4：元の挙げた腕は描かない）。魚の位置は版3-5のレイアウト（顔が隠れない高さ） */
     if(selectedCat==='dora') drawBodyResult(272,214,176,211); else drawBodyResult(282,216,156,186);   /* 版3-26：タマ・ミケを少し上へ。魚を持つ姿と顔が全部見える高さに */
-    drawCaughtFish(f,W/2,layCy,layRsc);
-    drawGripPaws(W/2,layCy,layRfw,f);
+    if(result.double){   /* 版3-27：結果画面にも2匹並ぶ */
+      drawCaughtFish(f,W/2-138,layCy+6,layRsc*0.74);
+      drawCaughtFish(result.fish2,W/2+138,layCy+22,layRsc*0.74);
+    } else {
+      drawCaughtFish(f,W/2,layCy,layRsc);
+      drawGripPaws(W/2,layCy,layRfw,f);
+    }
   }
   if(isHiroimono(f.species)){
     ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle=OUT;
@@ -2562,10 +2646,17 @@ function drawCaught(){
     ctx.font='bold 23px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a7a63';
     ctx.fillText(tierLabel(f.tier)+'で つれた',W/2,548+hiroDy);
   } else {
-    ctx.font='bold 38px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle=OUT;
-    ctx.fillText(NAMES[f.species]+'　'+f.cm+'cm',W/2,446+layDy);
-    ctx.font='bold 28px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a5a2e';
-    ctx.fillText('おもさ '+fmtWeight(f.g),W/2,482+layDy);   /* 版3-21：下の帯とすれすれだったので少し上へ */
+    if(result.double){   /* 版3-27 */
+      ctx.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle=OUT;
+      ctx.fillText(NAMES[f.species]+' '+f.cm+'cm ＋ '+NAMES[result.fish2.species]+' '+result.fish2.cm+'cm',W/2,446+layDy);
+      ctx.font='bold 26px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a5a2e';
+      ctx.fillText('おもさ 合計 '+fmtWeight(f.g+result.fish2.g),W/2,482+layDy);
+    } else {
+      ctx.font='bold 38px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle=OUT;
+      ctx.fillText(NAMES[f.species]+'　'+f.cm+'cm',W/2,446+layDy);
+      ctx.font='bold 28px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a5a2e';
+      ctx.fillText('おもさ '+fmtWeight(f.g),W/2,482+layDy);   /* 版3-21：下の帯とすれすれだったので少し上へ */
+    }
     if(result.isBest){
       var bp=1+Math.sin(T*6)*0.03;   /* 版3-16：自己ベスト更新は大きく・少し弾む帯で */
       ctx.save(); ctx.translate(W/2,540+layDy); ctx.scale(bp,bp);   /* 版3-21：帯を少し下へ（おもさとの間14） */
@@ -3297,18 +3388,30 @@ function makeCatchCard(){
   panel(40,40,640,1000);
   g2.textAlign='center'; g2.textBaseline='middle';
   g2.font='bold 62px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#c25e10';
-  g2.fillText('きょうのいちばん',360,138);
+  g2.fillText(result.double?'きょうのダブル！':'きょうのいちばん',360,138);   /* 版3-27 */
   drawBodyResult(265,246,190,228);   /* カードでも腕は抱える2本だけ（版3-4） */
   var cardScale=Math.max(0.9,Math.min(2.0,290/caughtFishWidth(f,1)));
   var cw2=caughtFishWidth(f,cardScale);
   /* カードでも顔が全部見える高さに（版3-5）：あご（246＋216×0.5＝354）より魚の上の縁が下に来る位置 */
   var cardCy=Math.max(398,Math.ceil(354+6+caughtFishTopHalf(f,cw2)));
-  drawCaughtFish(f,360,cardCy,cardScale);   /* ドラが両手で抱える位置（版3-3・BJさん） */
-  drawGripPaws(360,cardCy,cw2,f);
-  g2.font='bold 54px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle=OUT;
-  g2.fillText(NAMES[f.species]+'　'+f.cm+'cm',360,600);
-  g2.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#8a5a2e';
-  g2.fillText('おもさ '+fmtWeight(f.g),360,650);   /* 版3-21：カードでも帯とすれすれだったので少し上へ */
+  if(result.double){   /* 版3-27：カードにも2匹並ぶ */
+    drawCaughtFish(f,360-138,cardCy+6,cardScale*0.74);
+    drawCaughtFish(result.fish2,360+138,cardCy+22,cardScale*0.74);
+  } else {
+    drawCaughtFish(f,360,cardCy,cardScale);   /* ドラが両手で抱える位置（版3-3・BJさん） */
+    drawGripPaws(360,cardCy,cw2,f);
+  }
+  if(result.double){
+    g2.font='bold 42px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle=OUT;
+    g2.fillText(NAMES[f.species]+' '+f.cm+'cm ＋ '+NAMES[result.fish2.species]+' '+result.fish2.cm+'cm',360,600);
+    g2.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#8a5a2e';
+    g2.fillText('おもさ 合計 '+fmtWeight(f.g+result.fish2.g),360,650);
+  } else {
+    g2.font='bold 54px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle=OUT;
+    g2.fillText(NAMES[f.species]+'　'+f.cm+'cm',360,600);
+    g2.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#8a5a2e';
+    g2.fillText('おもさ '+fmtWeight(f.g),360,650);   /* 版3-21：カードでも帯とすれすれだったので少し上へ */
+  }
   if(result.isBest){
     g2.fillStyle='#e06f1d'; rr(360-190,684,380,58,29);   /* 版3-21：カードの帯も少し下へ */ g2.fill(); g2.lineWidth=4; g2.strokeStyle=OUT; g2.stroke();
     g2.fillStyle='#fff'; g2.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
@@ -3322,6 +3425,9 @@ function makeCatchCard(){
   var ctr=ZUKAN_TRIVIA[f.species];   /* 版3-26：カードにも豆知識を1行 */
   if(ctr){ g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#7a5428';
     g2.fillText(ctr[0]+ctr[1],360,880); }
+  if(result.double){ var ctr2=ZUKAN_TRIVIA[result.fish2.species];   /* 版3-27：2匹目の豆知識も */
+    if(ctr2&&result.fish2.species!==f.species){ g2.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#7a5428';
+      g2.fillText(NAMES[result.fish2.species]+'：'+ctr2[0]+ctr2[1],360,922); } }
   var d=new Date();
   g2.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#8a7a63';
   g2.fillText(d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',360,770);   /* 版3-21：帯を下げた分、日付も少し下へ */
@@ -3572,6 +3678,7 @@ function draw(){
   var ge2=gakunEnv(); if(ge2>0) ctx.translate(gakunStr*6*Math.sin(ge2*18)*ge2, gakunStr*19*ge2);   /* ガクン：画面が一度だけ大きく沈んで収まる（長くは揺らさない）。12/3に沈みを13→19へ底上げ */
   drawBackground(T);
   drawRing();
+  drawMikeSchool();   /* 版3-27 */
   drawShadow();
   drawTeaser();
   drawPier();
@@ -3917,7 +4024,8 @@ if(TEST.on){ window.__G__={ get state(){return state;}, get result(){return resu
   setState:function(s){state=s;}, setResult:function(r){result=r;state='caught';},
   force:function(sp,tier){ forceNext=sp; state='ready'; startCast(520,undefined,tier===undefined?1:tier); },
   backToReady:backToReady, makeCatchCard:makeCatchCard, openNushiWide:openNushiWide, closeNushiWide:closeNushiWide, get nushiWide(){return nushiWide;}, nushiTapBtn:nushiTapBtn, nushiSkipBtn:nushiSkipBtn, nushiWideCloseBtn:nushiWideCloseBtn, nushiRotCloseBtn:nushiRotCloseBtn, get W(){return W;}, get H(){return H;},
-  shakeBtn:shakeBtn, get shakeMode(){return shakeMode;}, enableShake:enableShake, onDeviceMotion:onDeviceMotion, castByAmount:castByAmount, flickVelocity:flickVelocity, flickAmount:flickAmount, ZUKAN_TRIVIA:ZUKAN_TRIVIA, reelPitchMul:reelPitchMul, nushiRateNow:nushiRateNow,
+  shakeBtn:shakeBtn, get shakeMode(){return shakeMode;},
+  get mikeSchool(){return mikeSchool;}, MIKE_DOUBLE_RATE:MIKE_DOUBLE_RATE, set forceDouble(v){forceDouble=!!v;}, get forceDouble(){return forceDouble;}, zukanCount:zukanCount, enableShake:enableShake, onDeviceMotion:onDeviceMotion, castByAmount:castByAmount, flickVelocity:flickVelocity, flickAmount:flickAmount, ZUKAN_TRIVIA:ZUKAN_TRIVIA, reelPitchMul:reelPitchMul, nushiRateNow:nushiRateNow,
   questState:questState, todayQuest:todayQuest, questText:questText, QUEST_REC:QUEST_REC, questOnCaught:questOnCaught,
   get streak(){return catchStreak;}, set streak(v){catchStreak=v;}, streakPitch:streakPitch,
   get tamaSleep(){return tamaSleep;}, get tamaDarkAmt(){return tamaDarkAmt;}, tamaHintText:tamaHintText, get tamaDarkTalk(){return tamaDarkTalk;}, TAMA_DARK_TALKS:TAMA_DARK_TALKS, TAMA_WAKE_LINES:TAMA_WAKE_LINES, TAMA_WAKE_NOT_SANMA:TAMA_WAKE_NOT_SANMA, tamaWakeLine:tamaWakeLine, get kagiCount(){return kagiCount;},
