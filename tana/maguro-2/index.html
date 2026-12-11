@@ -277,13 +277,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-10</div>
+  <div id="ver">maguro-11</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-10・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-11・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -307,35 +307,43 @@ var KATA = {
     epithets:["空とぶ大物","波切りの申し子","銀の弾丸"] }
 };
 /* マグロ5種類（小さい順）。難易度は今の難しさ＝3（メバチ）を真ん中に1〜5。
+   maguro-11：BJ「釣りより簡単。全部ちょっと手ごわく」で5種とも張り+約5%・巻き-約2%・走り+約3%、猶予0.28→0.26秒。出現率は不変。
    種類は水面に出るまで分からない（影・対決演出は全種類同じ）。
    クロマグロ以外はギンゾー「コイツじゃないゾウ」、クロマグロでエンディング。 */
 var SPECIES = [
   { id:"binnaga", name:"ビンナガ", diff:1, rate:0.30, kgMedian:28, kgSigma:0.30, kgMin:15, kgMax:48, cmBase:96,
-    hookMul:0.80, reelMul:1.20, runMul:0.84, runTimeMul:0.84, restTimeMul:1.16,
+    hookMul:0.84, reelMul:1.18, runMul:0.87, runTimeMul:0.87, restTimeMul:1.14,
     colors:["#4a7d9e","#8fb6c9","#dfe9ee","#f4f1e2"], fin:"#33586e", eye:1.0, pectoral:1.9,
     epithets:["長い胸びれの旅人","白銀の小さい勝負師","沖のすばしっこい子"] },
   { id:"kihada", name:"キハダ", diff:2, rate:0.27, kgMedian:58, kgSigma:0.32, kgMin:32, kgMax:98, cmBase:126,
-    hookMul:0.96, reelMul:1.07, runMul:0.94, runTimeMul:0.94, restTimeMul:1.05,
+    hookMul:1.01, reelMul:1.05, runMul:0.97, runTimeMul:0.97, restTimeMul:1.03,
     colors:["#1d5f8f","#4d94c4","#cfe3ee","#f7e3a1"], fin:"#f2c230", eye:1.0, pectoral:1.0,
     epithets:["黄色いひれの俊足","南の海のあばれもの","金色の疾風"] },
   { id:"mebachi", name:"メバチ", diff:3, rate:0.20, kgMedian:112, kgSigma:0.33, kgMin:58, kgMax:185, cmBase:162,
-    hookMul:1.06, reelMul:1.00, runMul:1.00, runTimeMul:1.00, restTimeMul:1.00,
+    hookMul:1.11, reelMul:0.98, runMul:1.03, runTimeMul:1.03, restTimeMul:0.98,
     colors:["#274b73","#5d86a8","#c9dbe6","#eef0e4"], fin:"#7a2e22", eye:1.75, pectoral:1.0,
     epithets:["大きな目の番人","深い海の見張り","赤いひれの巨体"] },
   { id:"minami", name:"ミナミマグロ", diff:4, rate:0.13, kgMedian:148, kgSigma:0.32, kgMin:82, kgMax:225, cmBase:178,
-    hookMul:1.20, reelMul:0.90, runMul:1.12, runTimeMul:1.12, restTimeMul:0.91,
+    hookMul:1.26, reelMul:0.88, runMul:1.15, runTimeMul:1.15, restTimeMul:0.89,
     colors:["#16365e","#3f6d9e","#b9d2e2","#f2e7c8"], fin:"#22384f", eye:1.05, pectoral:1.0,
     epithets:["南氷洋の主","冷たい海の王者","沈黙の巨体"] },
   { id:"kuromaguro", name:"クロマグロ", diff:5, rate:0.10, kgMedian:258, kgSigma:0.30, kgMin:150, kgMax:420, cmBase:242,
-    hookMul:1.15, reelMul:0.91, runMul:1.14, runTimeMul:1.14, restTimeMul:0.90,
+    hookMul:1.21, reelMul:0.89, runMul:1.17, runTimeMul:1.17, restTimeMul:0.88,
     colors:["#0a1e38","#274b73","#9fbccf","#f7e3a1"], fin:"#0d2238", eye:1.1, pectoral:1.0,
     epithets:["本マグロ","銀造丸のぬし","黒潮の王者"] }
 ];
 function speciesById(id){ for(var i=0;i<SPECIES.length;i++) if(SPECIES[i].id===id) return SPECIES[i]; return SPECIES[2]; }
 function rollSpecies(first){
   if(first) return SPECIES[0]; /* 最初の1匹はビンナガ（やさしく覚える） */
-  var r=Math.random(), acc=0;
-  for(var i=0;i<SPECIES.length;i++){ acc+=SPECIES[i].rate; if(r<acc) return SPECIES[i]; }
+  /* 他の4種類を釣ったら、クロマグロは10%→25%（BJ 2026-12-11） */
+  var rec={}; try{ rec=JSON.parse(localStorage.getItem("maguro9_species")||"{}"); }catch(e){}
+  var others=SPECIES.slice(0,4).every(function(sp){ return rec[sp.id]&&rec[sp.id].count>0; });
+  var kuroRate=(others && !(rec.kuromaguro&&rec.kuromaguro.count>0)) ? 0.25 : 0.10;
+  var scale=(1-kuroRate)/0.90, r=Math.random(), acc=0;
+  for(var i=0;i<SPECIES.length;i++){
+    acc += (SPECIES[i].id==="kuromaguro" ? kuroRate : SPECIES[i].rate*scale);
+    if(r<acc) return SPECIES[i];
+  }
   return SPECIES[SPECIES.length-1];
 }
 /* エンディング動画ができたら、ここにファイル名を入れる（仮置き画面と差しかわる） */
@@ -343,7 +351,7 @@ var ENDING_VIDEO_SRC = "";
 var BASE = {
   DIST0: 92, SURFACE_DIST: 10,
   REEL: 4.9, RUN_REGAIN: 1.10,
-  TENSION_RISE: 1.35, GRACE: 0.28,
+  TENSION_RISE: 1.35, GRACE: 0.26,
   TENSION_DOWN_RELEASE: 0.52, TENSION_DOWN_REEL: 0.11,
   SLACK_SEC: 4.8, BITE_WAIT: [2.2, 5.0],
   NUSHI_RATE: 0.03, NUSHI_KG: [330, 420]
@@ -1248,7 +1256,7 @@ showTitle();
 requestAnimationFrame(frame);
 
 /* 検証用フック（画面には出ない） */
-window.__maguro10=window.__maguro9=window.__maguro3=window.__maguro2={
+window.__maguro11=window.__maguro10=window.__maguro9=window.__maguro3=window.__maguro2={
   snapshot:function(){ return { state:state, pressed:pressed,
     type:F?F.type:null, species:F?F.species.id:null, diff:F?F.species.diff:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
     tension:F?+F.tension.toFixed(3):null, cyc:F?F.cyc:null,

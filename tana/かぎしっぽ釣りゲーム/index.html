@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-27";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-28";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-27</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-28</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-27";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-28";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -2245,7 +2245,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-27',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-28',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2794,7 +2794,7 @@ function caughtFishWidth(f,scaleMul){
   if(f.species==='ei') return 240*q*scaleMul;
   if(f.species==='ika') return 205*q*scaleMul;
   if(f.species==='tako') return 195*q*scaleMul;
-  var VW={aji:175,saba:195,iwashi:160,haze:135,kasago:185,buri:270,kawahagi:170,fugu:165,mebaru:175,katsuo:250};
+  var VW={aji:175,saba:195,iwashi:160,haze:135,kasago:185,buri:270,kawahagi:170,fugu:165,mebaru:175,katsuo:250,tai:210,sanma:190};   /* 版3-28：タイ・サンマも同じ描き方に */
   if(VW[f.species]) return VW[f.species]*q*scaleMul;
   if(f.species==='nushi') return 390*scaleMul;
   return (f.species==='sanma'?180:200)*q*scaleMul;
@@ -2810,38 +2810,27 @@ function drawCaughtFish(f,cx,cy,scaleMul){
   if(f.species==='ei'){ drawEi(f,cx,cy,240*(0.75+f.sizeNorm*0.6)*scaleMul); return; }   /* エイも平たい形で別に描く */
   if(f.species==='ika'){ drawIka(f,cx,cy,205*(0.75+f.sizeNorm*0.6)*scaleMul); return; }
   if(f.species==='tako'){ drawTako(f,cx,cy,195*(0.75+f.sizeNorm*0.6)*scaleMul); return; }
-  var VW={aji:175,saba:195,iwashi:160,haze:135,kasago:185,buri:270,kawahagi:170,fugu:165,mebaru:175,katsuo:250};
-  if(VW[f.species]){
-    /* ベクターで描く種は、タイ・サンマの絵と同じタッチ（太い茶色の輪郭・平たい色・大きな目）で描き分ける */
-    drawVectorFish(f,cx,cy,VW[f.species]*(0.75+f.sizeNorm*0.6)*scaleMul);
-    return;
-  }
-  var tai=f.species!=='sanma';
-  var img=tai?IMG.fishTai:IMG.fishSanma;
-  var base=tai?SZ.fishTai:SZ.fishSanma;
-  var w=(tai?200:180)*(0.75+f.sizeNorm*0.6)*scaleMul;
-  if(f.species==='nushi') w=390*scaleMul;
-  var h=w*base.h/base.w;
-  ctx.save(); ctx.translate(cx,cy);
+  var VW={aji:175,saba:195,iwashi:160,haze:135,kasago:185,buri:270,kawahagi:170,fugu:165,mebaru:175,katsuo:250,tai:210,sanma:190};
   if(f.species==='nushi'){
-    /* ぬしだけ金色（12/3 BJ）：釣り上げた結果の姿だけを金に光らせる。水中で出会う影の色は今のまま（濃さ＝近さ） */
-    var R=w*0.78;
+    /* 版3-28：ぬしも同じ描き方で、金色のタイの姿＋後光（絵柄を1つにそろえる） */
+    var w=390*scaleMul, R=w*0.78;
+    ctx.save(); ctx.translate(cx,cy);
     var rg=ctx.createRadialGradient(0,0,R*0.08,0,0,R);
     rg.addColorStop(0,'rgba(255,216,80,0.55)');
     rg.addColorStop(0.55,'rgba(255,180,0,0.26)');
     rg.addColorStop(1,'rgba(255,180,0,0)');
     ctx.fillStyle=rg; ctx.fillRect(-R,-R,R*2,R*2);
-    ctx.strokeStyle='rgba(255,205,60,0.55)'; ctx.lineWidth=3;   /* 版3-16：ぬしの後光の輪 */
+    ctx.strokeStyle='rgba(255,205,60,0.55)'; ctx.lineWidth=3;
     [0.62,0.78].forEach(function(rr2){ ctx.beginPath(); ctx.ellipse(0,0,R*rr2,R*rr2*0.62,0,0,7); ctx.stroke(); });
-    ctx.drawImage(goldVersion(img),-w/2,-h/2,w,h);
-  } else {
-    ctx.drawImage(img,-w/2,-h/2,w,h);
+    ctx.restore();
+    drawVectorFish({species:'tai',sizeNorm:1},cx,cy,w,{h:0.42,back:'#f5a623',mid:'#ffc61f',belly:'#ffe9a3',fin:'#e8890c',stripe:null,taiSpots:'#c4501e',gold:true});
+    return;
   }
-  /* 版3-17：絵の魚（タイ=heavy・サンマ=jump・ぬし=dash）にも同じ顔つきを重ねる */
-  if(f.species==='nushi') drawFishFace(-w*0.32,-h*0.08,w*0.038,'dash',Math.max(3,w*0.016));
-  else if(tai) drawFishFace(-w*0.32,-h*0.08,w*0.038,'heavy',Math.max(2.6,w*0.016));
-  else drawFishFace(-w*0.38,-h*0.20,w*0.032,'jump',Math.max(2.4,w*0.015));
-  ctx.restore();
+  if(VW[f.species]){
+    /* 版3-28：全種同じタッチ（太い茶色の輪郭・平たい色・大きな目）で描き分ける */
+    drawVectorFish(f,cx,cy,VW[f.species]*(0.75+f.sizeNorm*0.6)*scaleMul);
+    return;
+  }
 }
 /* タイの絵を金色に染めた版（ぬし専用・1回だけ作って使い回す）。multiply で金のグラデーションを掛け、
    絵の線や明暗はそのまま残す。overlay を薄く重ねて金色のつやを足す */
@@ -2875,40 +2864,38 @@ function goldVersion(img){
 /* 版3-16（タマさん）：顔つきを「引き」と結びつける。heavy=眠そう／dash=つり上がった眉／jump=丸く見開いた目／dive=きりっとした眉 */
 function fishFaceType(sp){ return {haze:'heavy',fugu:'heavy',tai:'heavy',saba:'dash',katsuo:'dash',buri:'dash',nushi:'dash',kasago:'dive',mebaru:'dive',tako:'dive',hirame:'dive',ei:'dive',aji:'jump',iwashi:'jump',kawahagi:'jump',ika:'jump',sanma:'jump'}[sp]||'heavy'; }
 function drawFishFace(ex,ey,er,type,lw){
-  /* 版3-17：4型の差をはっきり強める（図鑑の小さい絵でも見分けられる太さと形に） */
+  /* 版3-28：まゆは目に沿わせて浮かせない。4型の差は角度と形で出す */
   ctx.strokeStyle=OUT; ctx.lineCap='round'; ctx.lineJoin='round';
-  if(type==='heavy'){ /* 眠そう：目の上半分をまぶたで覆い、平らで下がった眉 */
+  if(type==='heavy'){ /* 眠そう：目の上半分をまぶたで覆い、目に近い平らな眉 */
     ctx.save();
     ctx.beginPath(); ctx.arc(ex,ey,er*1.02,0,7); ctx.clip();
     ctx.fillStyle='rgba(232,214,182,0.92)'; ctx.fillRect(ex-er*1.1,ey-er*1.1,er*2.2,er*1.05);
     ctx.restore();
     ctx.lineWidth=lw*1.15; ctx.beginPath(); ctx.moveTo(ex-er*1.05,ey-er*0.05); ctx.quadraticCurveTo(ex,ey+er*0.22,ex+er*1.05,ey-er*0.05); ctx.stroke();
-    ctx.lineWidth=lw*1.05; ctx.beginPath(); ctx.moveTo(ex-er*1.25,ey-er*1.35); ctx.quadraticCurveTo(ex,ey-er*1.10,ex+er*1.25,ey-er*1.35); ctx.stroke();
-  } else if(type==='dash'){ /* 暴れる：鼻側が低く、ぐっとつり上がった太い眉＋怒りの短い線 */
-    ctx.lineWidth=lw*1.55; ctx.beginPath(); ctx.moveTo(ex-er*1.35,ey-er*0.75); ctx.lineTo(ex+er*1.15,ey-er*2.15); ctx.stroke();
-    ctx.lineWidth=lw*0.95; ctx.beginPath(); ctx.moveTo(ex-er*1.05,ey-er*1.55); ctx.lineTo(ex+er*0.55,ey-er*2.45); ctx.stroke();
-  } else if(type==='jump'){ /* 跳ねる：高く上がった丸い眉＋目のまわりのきらめき */
-    ctx.lineWidth=lw*1.15; ctx.beginPath(); ctx.arc(ex,ey-er*0.75,er*1.35,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
-    ctx.lineWidth=lw*0.85;
-    ctx.beginPath(); ctx.moveTo(ex-er*1.75,ey-er*0.85); ctx.lineTo(ex-er*2.15,ey-er*1.35); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ex+er*1.55,ey-er*1.15); ctx.lineTo(ex+er*1.95,ey-er*1.70); ctx.stroke();
-  } else { /* dive：目に近い、まっすぐできりっとした太い眉（dashの斜めと見分ける） */
-    ctx.lineWidth=lw*1.45; ctx.beginPath(); ctx.moveTo(ex-er*1.35,ey-er*1.30); ctx.lineTo(ex+er*1.25,ey-er*1.55); ctx.stroke();
-    ctx.lineWidth=lw*0.8; ctx.beginPath(); ctx.moveTo(ex-er*1.15,ey+er*1.25); ctx.quadraticCurveTo(ex,ey+er*1.55,ex+er*1.05,ey+er*1.20); ctx.stroke();
+    ctx.lineWidth=lw*1.0; ctx.beginPath(); ctx.moveTo(ex-er*1.05,ey-er*1.18); ctx.quadraticCurveTo(ex,ey-er*1.02,ex+er*1.05,ey-er*1.18); ctx.stroke();
+  } else if(type==='dash'){ /* 暴れる：鼻側が低く、目に沿ってつり上がる太い眉1本 */
+    ctx.lineWidth=lw*1.45; ctx.beginPath(); ctx.moveTo(ex-er*1.15,ey-er*0.95); ctx.lineTo(ex+er*1.05,ey-er*1.65); ctx.stroke();
+  } else if(type==='jump'){ /* 跳ねる：目のすぐ上に沿う丸い眉 */
+    ctx.lineWidth=lw*1.1; ctx.beginPath(); ctx.arc(ex,ey-er*0.30,er*1.18,Math.PI*1.15,Math.PI*1.85); ctx.stroke();
+  } else { /* dive：目に近い、まっすぐできりっとした太い眉 */
+    ctx.lineWidth=lw*1.35; ctx.beginPath(); ctx.moveTo(ex-er*1.15,ey-er*1.22); ctx.lineTo(ex+er*1.10,ey-er*1.38); ctx.stroke();
   }
 }
-function drawVectorFish(f,cx,cy,w){
+function drawVectorFish(f,cx,cy,w,palOverride){
   var sp=f.species;
-  var P= sp==='aji' ? {h:0.30, back:'#74a58c', mid:'#b7d4bf', belly:'#f0f5e6', fin:'#5d8f73', stripe:null}
-       : sp==='saba' ? {h:0.27, back:'#2f7f8f', mid:'#7fb5b5', belly:'#eef6f2', fin:'#256b7a', stripe:'#1d5566'}
-       : sp==='iwashi' ? {h:0.20, back:'#4f7fa6', mid:'#c3d5dd', belly:'#f4f8f7', fin:'#3d6a8c', stripe:null}
+  var P= palOverride ? palOverride
+       : sp==='tai' ? {h:0.42, back:'#e2706a', mid:'#f2a49b', belly:'#fdf0e4', fin:'#d9574f', stripe:null, taiSpots:'#5b8fc4'}
+       : sp==='sanma' ? {h:0.18, back:'#3d6e96', mid:'#a9c6d8', belly:'#f7fafc', fin:'#2f5a7d', stripe:null, beak:true}
+       : sp==='aji' ? {h:0.32, back:'#3f9163', mid:'#9cc9a8', belly:'#f0f7e2', fin:'#2f7350', stripe:null, goldLine:true, scutes:true}
+       : sp==='saba' ? {h:0.27, back:'#17739e', mid:'#6fb3c9', belly:'#f2f8fa', fin:'#0f5c80', stripe:'#0b4258'}
+       : sp==='iwashi' ? {h:0.18, back:'#7fb2d9', mid:'#d7e6ee', belly:'#ffffff', fin:'#5d94bd', stripe:null, sideDots:'#2f5a7d'}
        : sp==='haze' ? {h:0.26, back:'#8a6b48', mid:'#b99b6e', belly:'#eee2c8', fin:'#75572f', stripe:null, speckle:'#6e5133', roundTail:true}
        : sp==='kasago' ? {h:0.44, back:'#7e4230', mid:'#b26a48', belly:'#eccfae', fin:'#6e3524', stripe:null, bands:'#5f2d1d', roundTail:true, spiky:true}
-       : sp==='buri' ? {h:0.30, back:'#2f6d84', mid:'#a8c8cf', belly:'#f2f6f2', fin:'#26586c', stripe:null, goldLine:true}
+       : sp==='buri' ? {h:0.34, back:'#1f6b57', mid:'#8fbcb0', belly:'#f4f7ee', fin:'#17503f', stripe:null, goldLine:true, yellowTail:true}
        : sp==='kawahagi' ? {h:0.52, back:'#a08b5f', mid:'#c4af82', belly:'#f2ead2', fin:'#8a744c', stripe:null, speckle:'#7a6540'}
        : sp==='fugu' ? {h:0.62, back:'#8fae6d', mid:'#b9cf9d', belly:'#f6f3df', fin:'#7d9c5c', stripe:null, speckle:'#5f7d45'}
        : sp==='mebaru' ? {h:0.42, back:'#5d4a38', mid:'#8a6f52', belly:'#e8d9bd', fin:'#4c3a2a', stripe:null, bands:'#463526'}
-       : sp==='katsuo' ? {h:0.30, back:'#33526e', mid:'#7d99b5', belly:'#eef3f6', fin:'#274058', stripe:'#223f58'}
+       : sp==='katsuo' ? {h:0.30, back:'#1e3a5f', mid:'#5f7fa3', belly:'#ffffff', fin:'#162c47', stripe:null, bellyStripes:true}
        :               {h:0.16, back:'#c8ad83', mid:'#e6d7b8', belly:'#f7efdb', fin:'#b39468', stripe:null};
   var h=w*P.h, lw=Math.max(3.4,w*0.030);   /* 版3-16（タマさん）：線の太さを猫たちにそろえる */
   ctx.save(); ctx.translate(cx,cy);
@@ -2927,7 +2914,7 @@ function drawVectorFish(f,cx,cy,w){
     ctx.quadraticCurveTo(w*0.40,h*0.44, w*0.27,h*0.13);
   }
   ctx.closePath();
-  ctx.fillStyle=P.mid; ctx.fill();
+  ctx.fillStyle=P.yellowTail?'#e8c832':P.mid; ctx.fill();
   ctx.lineWidth=lw; ctx.strokeStyle=OUT; ctx.stroke();
   /* dorsal fin（カサゴはトゲトゲ） */
   if(P.spiky){
@@ -2973,7 +2960,7 @@ function drawVectorFish(f,cx,cy,w){
   /* saba: dark wavy stripes on the back */
   if(P.stripe){
     ctx.save(); bodyPath(); ctx.clip();
-    ctx.strokeStyle=P.stripe; ctx.globalAlpha=0.5; ctx.lineWidth=lw*0.85;
+    ctx.strokeStyle=P.stripe; ctx.globalAlpha=0.8; ctx.lineWidth=lw*0.85;
     for(var i=0;i<5;i++){
       var sx=w*(-0.02+i*0.075);
       ctx.beginPath();
@@ -3040,27 +3027,37 @@ function drawVectorFish(f,cx,cy,w){
   ctx.restore();
   ctx.strokeStyle='rgba(74,44,20,0.40)'; ctx.lineWidth=lw*0.45;   /* 尾びれの筋 */
   for(var tfi=-1;tfi<=1;tfi++){ ctx.beginPath(); ctx.moveTo(w*0.30,tfi*h*0.05); ctx.quadraticCurveTo(w*0.42,tfi*h*0.13,w*0.485,tfi*h*0.19); ctx.stroke(); }
-  if(sp==='katsuo'){ ctx.save(); bodyPath(); ctx.clip(); ctx.fillStyle='rgba(38,64,88,0.55)';   /* カツオ：腹のしま */
-    for(var kbi=0;kbi<4;kbi++){ ctx.beginPath(); ctx.ellipse(w*(-0.10+kbi*0.11),h*0.30,w*0.028,h*0.16,0.25,0,7); ctx.fill(); } ctx.restore(); }
   if(sp==='fugu'){ ctx.strokeStyle='rgba(95,125,69,0.8)'; ctx.lineWidth=lw*0.5;   /* フグ：小さなトゲ */
     var FSP=[[-0.30,-0.34],[-0.12,-0.42],[0.06,-0.40],[0.20,-0.28],[-0.36,-0.10],[0.26,-0.08]];
     for(var fsi=0;fsi<FSP.length;fsi++){ ctx.beginPath(); ctx.moveTo(w*FSP[fsi][0],h*FSP[fsi][1]); ctx.lineTo(w*FSP[fsi][0]+w*0.012,h*FSP[fsi][1]-h*0.09); ctx.stroke(); } }
   if(sp==='kawahagi'){ ctx.strokeStyle=OUT; ctx.lineWidth=lw*0.8;   /* カワハギ：頭の角 */
     ctx.beginPath(); ctx.moveTo(-w*0.30,-h*0.44); ctx.quadraticCurveTo(-w*0.34,-h*0.62,-w*0.26,-h*0.68); ctx.stroke(); }
+  /* 版3-28：種の見分け模様（タイの青い点・イワシの点列・アジの尾の稜・アジ／ブリの金線は上） */
+  if(P.taiSpots){ ctx.save(); bodyPath(); ctx.clip(); ctx.fillStyle=P.taiSpots; ctx.globalAlpha=0.75;
+    var TSP=[[-0.20,-0.28],[-0.06,-0.36],[0.08,-0.30],[0.20,-0.20],[-0.14,-0.08],[0.02,-0.14],[0.16,-0.02],[-0.26,-0.14]];
+    for(var tsi2=0;tsi2<TSP.length;tsi2++){ ctx.beginPath(); ctx.arc(w*TSP[tsi2][0],h*TSP[tsi2][1],Math.max(1.6,w*0.016),0,7); ctx.fill(); }
+    ctx.restore(); ctx.globalAlpha=1; }
+  if(P.sideDots){ ctx.fillStyle=P.sideDots;
+    for(var sdi=0;sdi<5;sdi++){ ctx.beginPath(); ctx.arc(w*(-0.22+sdi*0.11),-h*0.02,Math.max(1.5,w*0.015),0,7); ctx.fill(); } }
+  if(P.scutes){ ctx.strokeStyle='rgba(47,115,80,0.85)'; ctx.lineWidth=lw*0.55;
+    for(var sci=0;sci<4;sci++){ ctx.beginPath(); ctx.moveTo(w*(0.10+sci*0.05),h*0.02); ctx.lineTo(w*(0.13+sci*0.05),h*0.14); ctx.stroke(); } }
+  if(P.bellyStripes){ ctx.save(); bodyPath(); ctx.clip(); ctx.fillStyle='rgba(22,44,71,0.8)';
+    for(var kbi2=0;kbi2<4;kbi2++){ ctx.beginPath(); ctx.ellipse(w*(-0.08+kbi2*0.105),h*0.32,w*0.026,h*0.20,0.3,0,7); ctx.fill(); } ctx.restore(); }
   /* pectoral fin: エラの下に置く細長いしずく形。色は体に寄せて浮かないように（タイの絵の胸びれの形と色に寄せる） */
+  /* 版3-28：胸びれは目の下・後ろへ下げて、目に重ねない */
   ctx.beginPath();
-  ctx.ellipse(-w*0.185,h*0.225,w*0.056,h*0.295,-0.5,0,7);
-  ctx.fillStyle=P.mid; ctx.fill();
-  ctx.lineWidth=lw; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.ellipse(-w*0.115,h*0.315,w*0.045,h*0.20,-0.65,0,7);
+  ctx.fillStyle=P.fin; ctx.globalAlpha=0.85; ctx.fill(); ctx.globalAlpha=1;
+  ctx.lineWidth=lw*0.9; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.strokeStyle='rgba(74,44,20,0.45)'; ctx.lineWidth=lw*0.5;
-  ctx.beginPath(); ctx.moveTo(-w*0.22,h*0.10); ctx.lineTo(-w*0.155,h*0.335); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-w*0.145,h*0.20); ctx.lineTo(-w*0.085,h*0.42); ctx.stroke();
   /* gill arc */
   ctx.strokeStyle=OUT; ctx.lineWidth=lw*0.9;
   ctx.beginPath(); ctx.moveTo(-w*0.295,-h*0.30);
   ctx.quadraticCurveTo(-w*0.175,0, -w*0.255,h*0.33); ctx.stroke();
   /* eye: big, dark brown with a white highlight (same touch as タイ・サンマ) */
   var er=Math.max(4.2,Math.min(w*0.072,h*0.40));   /* 版3-16（タマさん）：猫と同じ丸い目 */
-  var faceT=fishFaceType(sp); if(faceT==='jump') er*=1.18; else if(faceT==='heavy') er*=0.92;   /* 版3-17：見開く／眠そうを目の大きさでも */
+  var faceT=P.gold?'dash':fishFaceType(sp);   /* 版3-28：ぬしはつり上がった眉 */ if(faceT==='jump') er*=1.18; else if(faceT==='heavy') er*=0.92;   /* 版3-17：見開く／眠そうを目の大きさでも */
   var ex=-w*0.375, ey=-h*0.07;
   ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#fffdf6'; ctx.fill();
   ctx.lineWidth=lw*0.75; ctx.strokeStyle=OUT; ctx.stroke();
@@ -3071,11 +3068,14 @@ function drawVectorFish(f,cx,cy,w){
   /* mouth: small smile */
   ctx.strokeStyle=OUT; ctx.lineWidth=lw*0.7;
   ctx.beginPath(); ctx.arc(-w*0.452,h*0.10,w*0.030,Math.PI*0.15,Math.PI*0.75); ctx.stroke();
+  if(P.beak){ /* サンマ：長く伸びた下あご */
+    ctx.lineWidth=lw*0.8; ctx.beginPath(); ctx.moveTo(-w*0.50,h*0.06); ctx.lineTo(-w*0.575,h*0.16); ctx.stroke();
+  }
   ctx.restore();
 }
 /* ヒラメ：平たい楕円の体・両目は頭の近くに2つ・まわりはヒラヒラのひれ・砂色のまだら */
 function drawHirame(f,cx,cy,w){
-  var h=w*0.54, lw=Math.max(3.4,w*0.028);
+  var h=w*0.54, lw=Math.max(3.4,w*0.030);
   ctx.save(); ctx.translate(cx,cy);
   ctx.lineJoin='round'; ctx.lineCap='round';
   /* tail: small fan at the right */
@@ -3122,9 +3122,10 @@ function drawHirame(f,cx,cy,w){
   /* eyes: both on the same side, near the head */
   function eyeAt(ex,ey){
     var er=w*0.046;
-    ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#d9bd8a'; ctx.fill();
-    ctx.lineWidth=lw*0.6; ctx.strokeStyle=OUT; ctx.stroke();
-    ctx.beginPath(); ctx.arc(ex,ey-er*0.08,er*0.58,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#fffdf6'; ctx.fill();
+    ctx.lineWidth=lw*0.75; ctx.strokeStyle=OUT; ctx.stroke();
+    ctx.beginPath(); ctx.arc(ex,ey,er*0.72,0,7); ctx.fillStyle='#7a4a21'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex,ey+er*0.05,er*0.42,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
     ctx.beginPath(); ctx.arc(ex-er*0.26,ey-er*0.36,er*0.28,0,7); ctx.fillStyle='#fff'; ctx.fill();
   }
   eyeAt(-w*0.315,-h*0.14);
@@ -3137,7 +3138,7 @@ function drawHirame(f,cx,cy,w){
 }
 /* エイ：平たいひし形の体・長い尾・両目は頭の近く。砂色に白い斑点 */
 function drawEi(f,cx,cy,w){
-  var h=w*0.62, lw=Math.max(3.4,w*0.028);
+  var h=w*0.62, lw=Math.max(3.4,w*0.030);
   ctx.save(); ctx.translate(cx,cy);
   ctx.lineJoin='round'; ctx.lineCap='round';
   ctx.strokeStyle=OUT; ctx.lineWidth=lw*1.1;
@@ -3158,9 +3159,10 @@ function drawEi(f,cx,cy,w){
   for(var i=0;i<SP.length;i++){ ctx.beginPath(); ctx.arc(w*SP[i][0],h*SP[i][1],Math.max(1.5,w*0.016),0,7); ctx.fill(); }
   function eiEye(ex,ey){
     var er=w*0.042;
-    ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#d9bd8a'; ctx.fill();
-    ctx.lineWidth=lw*0.6; ctx.strokeStyle=OUT; ctx.stroke();
-    ctx.beginPath(); ctx.arc(ex,ey-er*0.08,er*0.58,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#fffdf6'; ctx.fill();
+    ctx.lineWidth=lw*0.75; ctx.strokeStyle=OUT; ctx.stroke();
+    ctx.beginPath(); ctx.arc(ex,ey,er*0.72,0,7); ctx.fillStyle='#7a4a21'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex,ey+er*0.05,er*0.42,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
     ctx.beginPath(); ctx.arc(ex-er*0.26,ey-er*0.36,er*0.28,0,7); ctx.fillStyle='#fff'; ctx.fill();
   }
   /* 版3-16：体の輪のもよう */
@@ -3172,7 +3174,7 @@ function drawEi(f,cx,cy,w){
 }
 /* イカ：長い外套膜・三角のひれ・波打つ足・大きな輪の目 */
 function drawIka(f,cx,cy,w){
-  var h=w*0.5, lw=Math.max(3.4,w*0.028);
+  var h=w*0.5, lw=Math.max(3.4,w*0.030);
   ctx.save(); ctx.translate(cx,cy);
   ctx.lineJoin='round'; ctx.lineCap='round';
   ctx.strokeStyle='#b0623f'; ctx.lineWidth=lw*1.5;
@@ -3204,16 +3206,17 @@ function drawIka(f,cx,cy,w){
   ctx.fillStyle='rgba(255,240,230,0.75)';
   for(var isi=0;isi<4;isi++) for(var isj=0;isj<3;isj++){ ctx.beginPath(); ctx.arc(-w*(0.30+isj*0.07),-h*0.28+isi*h*0.19+(isj%2)*h*0.05,Math.max(1.3,w*0.011),0,7); ctx.fill(); }
   var er=Math.max(3,w*0.05), ex=-w*0.17, ey=0;
-  ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#f3e3cf'; ctx.fill();
-  ctx.lineWidth=lw*0.6; ctx.strokeStyle=OUT; ctx.stroke();
-  ctx.beginPath(); ctx.arc(ex,ey,er*0.55,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
+  ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#fffdf6'; ctx.fill();
+  ctx.lineWidth=lw*0.75; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.beginPath(); ctx.arc(ex,ey,er*0.72,0,7); ctx.fillStyle='#7a4a21'; ctx.fill();
+  ctx.beginPath(); ctx.arc(ex,ey+er*0.05,er*0.42,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
   ctx.beginPath(); ctx.arc(ex-er*0.3,ey-er*0.34,er*0.28,0,7); ctx.fillStyle='#fff'; ctx.fill();
   drawFishFace(ex,ey,er,'jump',lw);
   ctx.restore();
 }
 /* タコ：丸い頭・うねる8本の足（下に5本見える形）・吸盤の点 */
 function drawTako(f,cx,cy,w){
-  var h=w*0.58, lw=Math.max(3.4,w*0.028);
+  var h=w*0.58, lw=Math.max(3.4,w*0.030);
   ctx.save(); ctx.translate(cx,cy);
   ctx.lineJoin='round'; ctx.lineCap='round';
   ctx.strokeStyle='#b04f52';
@@ -3235,9 +3238,10 @@ function drawTako(f,cx,cy,w){
   for(var i3=0;i3<SP.length;i3++){ ctx.beginPath(); ctx.arc(w*SP[i3][0],h*SP[i3][1],Math.max(1.4,w*0.016),0,7); ctx.fill(); }
   function tkEye(ex){
     var er=w*0.045, ey=-h*0.02;
-    ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#7a4a21'; ctx.fill();
-    ctx.lineWidth=lw*0.6; ctx.strokeStyle=OUT; ctx.stroke();
-    ctx.beginPath(); ctx.arc(ex,ey+er*0.05,er*0.58,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex,ey,er,0,7); ctx.fillStyle='#fffdf6'; ctx.fill();
+    ctx.lineWidth=lw*0.75; ctx.strokeStyle=OUT; ctx.stroke();
+    ctx.beginPath(); ctx.arc(ex,ey,er*0.72,0,7); ctx.fillStyle='#7a4a21'; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex,ey+er*0.05,er*0.42,0,7); ctx.fillStyle='#2e1a08'; ctx.fill();
     ctx.beginPath(); ctx.arc(ex-er*0.3,ey-er*0.34,er*0.28,0,7); ctx.fillStyle='#fff'; ctx.fill();
   }
   /* 版3-16：頭のもようと足の吸盤 */
