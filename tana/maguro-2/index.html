@@ -298,7 +298,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-14b</div>
+  <div id="ver">maguro-14c</div>
 </div>
 
 <script>
@@ -674,7 +674,9 @@ function finishEscape(cause){
   F.result="escape"; F.cause=cause;
   lastResult={caught:false, cause:cause, fightSec:F.elapsed, type:F.type, species:F.species.id};
   $("pressBtn").style.display="none"; setGuide(null);
-  bigMsg("おしかった", cause==="snap" ? "糸が切れた…" : "ゆるんで逃げた…");
+  /* 14c：クロマグロに逃げられた時だけ、正体を明かす（BJ 2026-12-12 OK） */
+  bigMsg("おしかった", (cause==="snap" ? "糸が切れた…" : "ゆるんで逃げた…")+(F.species.id==="kuromaguro" ? "\n今のは、クロマグロだった…" : ""));
+  $("subMsg").style.whiteSpace="pre-line";
   $("againBtn").style.display="block";
   splashSnd(true); buzz(120); shake=Math.max(shake,6);
   burst(F.x, SEA_Y+4, 34, 1.3);
