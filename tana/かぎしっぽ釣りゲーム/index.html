@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-34";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-35";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-34</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-35</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-34";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-35";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -963,6 +963,7 @@ var shakeMode=(typeof DeviceMotionEvent!=='undefined')?'off':'unsupported';   /*
 var shakeLastMag=null, shakeCoolUntil=0;
 var shakeNotice=null;        /* 許可の結果の案内（消えない札）。投げたら消える */
 var shakeMeter=0, shakeMeterAt=0;   /* 振る強さの目安（0..1）。投げる帯と同じ物差し */
+var shakeCollect=null;   /* 版3-35：振り始めから少し待って、一番強い所（ピーク）を測ってから投げる */
 function shakeSay(lines){ shakeNotice={lines:lines}; if(TEST.on) TEST.log.push('shakeNotice:'+lines[0]); }
 function shakeOnSay(){
   shakeSay(['振って投げられます！','小さく振ると近く、大きく振ると遠くへ。','思いきり振ると、行き過ぎることもあります。']);
@@ -973,30 +974,48 @@ function shakeDeniedSay(){
 function shakeUnsupportedSay(){
   shakeSay(['このブラウザでは、振って投げられません。','指ではじいて投げてください。']);
 }
+function shakeAmountOf(mag,gravity){
+  /* 版3-35：実機の加速度の幅に合わせて広く取る。弱い振り=ちかく、普通=まんなか、大きい振り=とおく／ぴったり */
+  if(gravity) return clamp(0.02+0.98*Math.sqrt(clamp((mag-3)/38,0,1)),0,1);
+  return clamp(0.02+0.98*Math.sqrt(clamp((mag-4)/52,0,1)),0,1);
+}
+function shakeFinish(){
+  var c=shakeCollect; shakeCollect=null;
+  if(!c||shakeMode!=='on'||state!=='ready') return;
+  if(performance.now()<shakeCoolUntil) return;
+  shakeCoolUntil=performance.now()+1400; shakeNotice=null;
+  shakeMeter=c.amt; shakeMeterAt=performance.now();
+  if(TEST.on) TEST.log.push('shakePeak:mag='+Math.round(c.mag*10)/10+':a='+Math.round(c.amt*100)/100);
+  castByAmount(c.amt,'shake',0);
+}
+function shakeFeed(mag,gravity,now){
+  var amt=shakeAmountOf(mag,gravity);
+  var trigger=gravity?6:7.5;
+  if(shakeCollect){
+    if(mag>shakeCollect.mag){ shakeCollect.mag=mag; shakeCollect.amt=amt; }
+    shakeMeter=Math.max(shakeMeter,shakeCollect.amt); shakeMeterAt=now;
+    return;
+  }
+  shakeMeter=Math.max(shakeMeter,amt); shakeMeterAt=now;
+  if(mag<trigger||now<shakeCoolUntil) return;   /* ふだんの持ち替えでは投げない。小さく振れば近くへ */
+  /* 版3-35：境目を超えた瞬間に投げると、いつも同じ強さ（真ん中）になる。
+     350msだけ一番強い所を測ってから、その強さで投げる */
+  shakeCollect={mag:mag,amt:amt,until:now+350};
+  shakeMeter=Math.max(shakeMeter,amt);
+  setTimeout(shakeFinish,350);
+}
 function onDeviceMotion(e){
   if(shakeMode!=='on'||state!=='ready') return;   /* 投げる前だけ。戦い・待ちの間は読まない */
   var now=performance.now();
-  var mag=null, amt=null;
   if(e.acceleration&&e.acceleration.x!==null&&e.acceleration.x!==undefined){
     var ax=e.acceleration.x||0, ay=e.acceleration.y||0, az=e.acceleration.z||0;
-    mag=Math.sqrt(ax*ax+ay*ay+az*az);
-    amt=(mag<16)?(mag/16)*0.42:clamp(0.42+(mag-16)/26*0.58,0,1);
-    shakeMeter=Math.max(shakeMeter,amt); shakeMeterAt=now;
-    if(mag<16) return;   /* ふだんの持ち替えでは投げない */
-    if(now<shakeCoolUntil) return;
-    shakeCoolUntil=now+1400; shakeNotice=null;
-    castByAmount(amt,'shake',0);
+    shakeFeed(Math.sqrt(ax*ax+ay*ay+az*az),false,now);
   } else if(e.accelerationIncludingGravity){
     var gx=e.accelerationIncludingGravity.x||0, gy=e.accelerationIncludingGravity.y||0, gz=e.accelerationIncludingGravity.z||0;
-    mag=Math.sqrt(gx*gx+gy*gy+gz*gz);
+    var mag=Math.sqrt(gx*gx+gy*gy+gz*gz);
     var delta=(shakeLastMag===null)?0:Math.abs(mag-shakeLastMag);
     shakeLastMag=mag;
-    amt=(delta<13)?(delta/13)*0.42:clamp(0.42+(delta-13)/22*0.58,0,1);
-    shakeMeter=Math.max(shakeMeter,amt); shakeMeterAt=now;
-    if(delta<13) return;
-    if(now<shakeCoolUntil) return;
-    shakeCoolUntil=now+1400; shakeNotice=null;
-    castByAmount(amt,'shake',0);
+    shakeFeed(delta,true,now);
   }
 }
 function enableShake(){
@@ -2385,7 +2404,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-34',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-35',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2424,7 +2443,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-34',W-12,H-14);
+  ctx.fillText('版3-35',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -4191,7 +4210,7 @@ if(TEST.on){ window.__G__={ get state(){return state;}, get result(){return resu
   force:function(sp,tier){ forceNext=sp; state='ready'; startCast(520,undefined,tier===undefined?1:tier); },
   backToReady:backToReady, makeCatchCard:makeCatchCard, openNushiWide:openNushiWide, closeNushiWide:closeNushiWide, get nushiWide(){return nushiWide;}, nushiTapBtn:nushiTapBtn, nushiSkipBtn:nushiSkipBtn, nushiWideCloseBtn:nushiWideCloseBtn, nushiRotCloseBtn:nushiRotCloseBtn, get W(){return W;}, get H(){return H;},
   shakeBtn:shakeBtn, get shakeMode(){return shakeMode;}, get shakeNotice(){return shakeNotice;}, get shakeMeter(){return shakeMeter;}, set shakeMode(v){shakeMode=v;},
-  get mikeSchool(){return mikeSchool;}, MIKE_DOUBLE_RATE:MIKE_DOUBLE_RATE, set forceDouble(v){forceDouble=!!v;}, get forceDouble(){return forceDouble;}, zukanCount:zukanCount, enableShake:enableShake, onDeviceMotion:onDeviceMotion, castByAmount:castByAmount, flickVelocity:flickVelocity, flickAmount:flickAmount, ZUKAN_TRIVIA:ZUKAN_TRIVIA, reelPitchMul:reelPitchMul, nushiRateNow:nushiRateNow,
+  get mikeSchool(){return mikeSchool;}, MIKE_DOUBLE_RATE:MIKE_DOUBLE_RATE, set forceDouble(v){forceDouble=!!v;}, get forceDouble(){return forceDouble;}, zukanCount:zukanCount, enableShake:enableShake, onDeviceMotion:onDeviceMotion, shakeAmountOf:shakeAmountOf, get shakeCollect(){return shakeCollect;}, castByAmount:castByAmount, flickVelocity:flickVelocity, flickAmount:flickAmount, ZUKAN_TRIVIA:ZUKAN_TRIVIA, reelPitchMul:reelPitchMul, nushiRateNow:nushiRateNow,
   isSeasonalNow:isSeasonalNow, nushiBestText:nushiBestText, clubRecordLines:clubRecordLines, get clubRecord(){return CLUB_NUSHI_RECORD;}, set clubRecord(v){CLUB_NUSHI_RECORD=v;}, VISIT:VISIT, visitRewardText:visitRewardText, SEASONAL:SEASONAL, questState:questState, todayQuest:todayQuest, questText:questText, QUEST_REC:QUEST_REC, questOnCaught:questOnCaught,
   get streak(){return catchStreak;}, set streak(v){catchStreak=v;}, streakPitch:streakPitch,
   get tamaSleep(){return tamaSleep;}, get tamaDarkAmt(){return tamaDarkAmt;}, tamaHintText:tamaHintText, get tamaDarkTalk(){return tamaDarkTalk;}, TAMA_DARK_TALKS:TAMA_DARK_TALKS, TAMA_WAKE_LINES:TAMA_WAKE_LINES, TAMA_WAKE_NOT_SANMA:TAMA_WAKE_NOT_SANMA, tamaWakeLine:tamaWakeLine, get kagiCount(){return kagiCount;},
