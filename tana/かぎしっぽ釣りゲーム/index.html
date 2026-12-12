@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-32";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-33";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-32</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-33</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-32";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-33";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -92,7 +92,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
 </head>
 <body>
-<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="かぎしっぽ釣りゲーム。ドラ・タマ・ミケから選んだ猫が竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、画面の下半分で円を描くように指を回して巻き上げ、魚が走ったら指を止めます。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video><div id="endingSize"></div></div>
+<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="カギしっぽ釣りゲーム。ドラ・タマ・ミケから選んだ猫が竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、画面の下半分で円を描くように指を回して巻き上げ、魚が走ったら指を止めます。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video><div id="endingSize"></div></div>
 <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">かぎしっぽ釣り試作：押して離してルアーを投げ、魚がかかったら画面の下半分で円を描くように指を回して巻き上げる釣りゲームです。魚が走っている間に回し続けるとルアーのかぎが開いて逃げられます。止めすぎても糸がたるんで逃げられます。</p>
 <script>
 (function(){
@@ -487,7 +487,7 @@ function fmtRecDate(ds){ if(!ds) return ''; var a=String(ds).split('-'); return 
 var CLUB_NUSHI_RECORD=null;
 /* ★漫画へのリンク先（書きかえる所はここ1か所だけ）★ */
 var MANGA_URL='https://www.threads.com/@kagishippo_basket';
-var SHARE_TAG='#かぎしっぽ釣りゲーム';
+var SHARE_TAG='#カギしっぽ釣りゲーム';
 function shareText(){   /* 版3-31：そのまま貼れるシェア文。ダブル・限定魚・部の最高記録超えも文が合う */
   if(!result||!result.fish) return '';
   var f=result.fish;
@@ -953,8 +953,9 @@ function flickAmount(vy){ return clamp(0.32+0.68*Math.sqrt(clamp((-vy-850)/2100,
    iPhone Safariは「振って投げる」ボタンのタップで許可をもらってからでないと動きを読めない。
    一度断られると、押しても許可の画面は出ず即「許可なし」で返る（BJさんの実機で確認）。
    前は短い字が1.6秒出るだけでボタンも同じ字のままだったので「押しても何も起きない」に見えた。
-   版3-32：許可された／断られた／このブラウザでは使えない、を消えない案内の札で出し、
-   断られた時はSafariの設定の直し方まで書く。許可を断っても・Android・PCでも、
+   版3-32：許可された／断られた／このブラウザでは使えない、を消えない案内の札で出す。
+   版3-33：今のiPhoneに設定項目はなく許可はサイトごとなので、断られた時の案内は
+   タブを閉じるかSafariを終了して開き直し、もう一度押して許可してもらう形に直した。許可を断っても・Android・PCでも、
    従来の押して離す／フリックでそのまま遊べる。
    振る判定は投げる前（ready）だけ有効で、巻いている間は切る（巻く手の動きで投げ直さない） */
 var shakeBtn={x:190,y:940,w:340,h:66};
@@ -967,7 +968,7 @@ function shakeOnSay(){
   shakeSay(['振って投げられます！','小さく振ると近く、大きく振ると遠くへ。','思いきり振ると、行き過ぎることもあります。']);
 }
 function shakeDeniedSay(){
-  shakeSay(['許可がありませんでした。','iPhoneの設定アプリで Safari を開き、','「モーションと画面の向きのアクセス」を','オンにして、このページを開き直してください。','そのままでも、指ではじいて投げられます。']);
+  shakeSay(['許可がありませんでした。','タブを閉じるか、Safariを終了して','開き直し、もう一度ボタンを押して、','許可してください。','そのままでも、指ではじいて投げられます。']);
 }
 function shakeUnsupportedSay(){
   shakeSay(['このブラウザでは、振って投げられません。','指ではじいて投げてください。']);
@@ -2382,7 +2383,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-32',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-33',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2421,7 +2422,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-32',W-12,H-14);
+  ctx.fillText('版3-33',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -3589,7 +3590,7 @@ function makeCatchCard(){
   g2.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#8a7a63';
   g2.fillText(CATS[selectedCat].name+'が釣った　'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',360,770);   /* 版3-30：選んだ猫の名前 */   /* 版3-21：帯を下げた分、日付も少し下へ */
   g2.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='rgba(122,84,40,0.65)';
-  g2.textAlign='right'; g2.fillText('かぎしっぽ釣りゲーム',648,996);   /* 版3-30：ゲームの名前 */
+  g2.textAlign='right'; g2.fillText('カギしっぽ釣りゲーム',648,996);   /* 版3-30：ゲームの名前 */
   ctx=savedCtx;
   window.__CARD__=c.toDataURL('image/png');
   if(result) result.cardToastAt=T;   /* 作れたことを結果の画面にも出す（版3-1） */
@@ -3605,7 +3606,7 @@ function makeCatchCard(){
     try{ file=new File([blob],fname,{type:'image/png'}); }catch(e){}
     if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
       if(result) result.cardHow='share';
-      navigator.share({files:[file],title:'かぎしっぽ釣りゲーム'}).catch(function(){});
+      navigator.share({files:[file],title:'カギしっぽ釣りゲーム'}).catch(function(){});
       if(TEST.on) TEST.log.push('card:share');
     } else if(window.URL&&URL.createObjectURL){
       if(result) result.cardHow='download';
