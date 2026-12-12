@@ -964,7 +964,7 @@ var shakeLastMag=null, shakeCoolUntil=0;
 var shakeNotice=null;        /* 許可の結果の案内（消えない札）。投げたら消える */
 var shakeMeter=0, shakeMeterAt=0;   /* 振る強さの目安（0..1）。投げる帯と同じ物差し */
 var shakeCollect=null;   /* 版3-35：振り始めから少し待って、一番強い所（ピーク）を測ってから投げる */
-var shakeRejectUntil=0;   /* 版3-38：軽い動きを振りと見分けられなかった直後の、短い休み */
+var shakeRejectUntil=0;   /* 版3-39：軽い動きを振りと見分けられなかった直後の、短い休み */
 function shakeSay(lines){ shakeNotice={lines:lines}; if(TEST.on) TEST.log.push('shakeNotice:'+lines[0]); }
 function shakeOnSay(){
   shakeSay(['振って投げられます！','小さく振ると近く、大きく振ると遠くへ。','思いきり振ると、行き過ぎることもあります。']);
@@ -976,7 +976,7 @@ function shakeUnsupportedSay(){
   shakeSay(['このブラウザでは、振って投げられません。','指ではじいて投げてください。']);
 }
 function shakeAmountOf(mag,gravity){
-  /* 版3-38：小さく振った時だけ近くへ。軽く動いただけの値は、そもそも投げる判定に入れない。
+  /* 版3-39：小さく振った時だけ近くへ。軽く動いただけの値は、そもそも投げる判定に入れない。
      ピーク約14=ちかく、約24=まんなか、約38=とおく、約44=ぴったり（重力込みの差は約0.75倍の物差し） */
   if(gravity) return clamp(0.02+0.98*Math.sqrt(clamp((mag-6)/42,0,1)),0,1);
   return clamp(0.02+0.98*Math.sqrt(clamp((mag-8)/55,0,1)),0,1);
@@ -986,7 +986,7 @@ function shakeFinish(){
   if(!c||shakeMode!=='on'||state!=='ready') return;
   var now=performance.now();
   if(now<shakeCoolUntil) return;
-  /* 版3-38：1回だけ跳ねた値は、スマホが少し動いただけとして投げない。
+  /* 版3-39：1回だけ跳ねた値は、スマホが少し動いただけとして投げない。
      短い間に強い所が3回以上続き、ピークも境目を超えた時だけ「振った」とする */
   if(c.hits<3||c.mag<c.confirm){
     shakeRejectUntil=now+220; shakeMeter=0;
@@ -1000,7 +1000,7 @@ function shakeFinish(){
 }
 function shakeFeed(mag,gravity,now){
   var amt=shakeAmountOf(mag,gravity);
-  /* 版3-38：境目を上げた。持ち替えや少し傾けただけでは候補にも入らない */
+  /* 版3-39：境目を上げた。持ち替えや少し傾けただけでは候補にも入らない */
   var trigger=gravity?8:10.5;      /* 候補に入る境目 */
   var confirm=gravity?10:13;       /* 投げるために必要なピーク */
   if(shakeCollect){
@@ -1011,7 +1011,7 @@ function shakeFeed(mag,gravity,now){
   }
   if(mag<trigger||now<shakeCoolUntil||now<shakeRejectUntil) return;
   /* 版3-35：境目を超えた瞬間に投げると、いつも同じ強さ（真ん中）になる。
-     350msだけ一番強い所を測ってから、その強さで投げる（版3-38：続いた回数も数える） */
+     350msだけ一番強い所を測ってから、その強さで投げる（版3-39：続いた回数も数える） */
   shakeCollect={mag:mag,amt:amt,until:now+350,hits:1,trigger:trigger,confirm:confirm};
   setTimeout(shakeFinish,350);
 }
@@ -1044,7 +1044,7 @@ function enableShake(){
     try{ audio(); }catch(err){}
     if(!req||typeof req.then!=='function'){ shakeMode='denied'; shakeDeniedSay(); if(TEST.on) TEST.log.push('shake:denied'); return; }
     req.then(function(res){
-      if(res==='granted'){ shakeMode='on'; shakeCoolUntil=performance.now()+800; window.addEventListener('devicemotion',onDeviceMotion); shakeOnSay(); }   /* 版3-38：許可の直後の手の動きでは投げない */
+      if(res==='granted'){ shakeMode='on'; shakeCoolUntil=performance.now()+800; window.addEventListener('devicemotion',onDeviceMotion); shakeOnSay(); }   /* 版3-39：許可の直後の手の動きでは投げない */
       else { shakeMode='denied'; shakeDeniedSay(); }
       if(TEST.on) TEST.log.push('shake:'+shakeMode);
     }).catch(function(){ shakeMode='denied'; shakeDeniedSay(); if(TEST.on) TEST.log.push('shake:denied'); });
@@ -1055,8 +1055,9 @@ function enableShake(){
     if(TEST.on) TEST.log.push('shake:on');
   }
 }
+function isPC(){ return !('ontouchstart' in window); }
 function drawShakeBtn(){
-  if(state!=='ready'||!hasCast) return;
+  if(state!=='ready'||!hasCast||isPC()) return;
   ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle';
   /* 許可の結果の案内（消えない札）。ボタンのすぐ上に置く */
   if(shakeNotice&&shakeNotice.lines&&shakeNotice.lines.length){
@@ -2390,7 +2391,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-38',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-39',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2429,7 +2430,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-38',W-12,H-14);
+  ctx.fillText('版3-39',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2438,11 +2439,12 @@ function drawReadyHint(){
     ctx.font='bold 31px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.lineWidth=8; ctx.strokeStyle='#fff8e8'; ctx.strokeText('はじいて、なげよう',W/2,690+bob);
     ctx.fillStyle=OUT; ctx.fillText('はじいて、なげよう',W/2,690+bob);
+    var ph=(T%1.2)/1.2, hy=860-ph*180; ctx.font='64px sans-serif'; ctx.fillText(isPC()?'↗':'👆',W/2,hy);
   } else {
     ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.globalAlpha=0.75+0.25*Math.sin(T*3);
-    ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('おして、はなして もういちど',W/2,700);
-    ctx.fillStyle=OUT; ctx.fillText('おして、はなして もういちど',W/2,700);
+    ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('はじいて、もういちど',W/2,700);
+    ctx.fillStyle=OUT; ctx.fillText('はじいて、もういちど',W/2,700);
     ctx.globalAlpha=1;
   }
 }
@@ -2927,12 +2929,12 @@ function drawCaught(){
   ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.fillStyle='#fff'; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   ctx.fillText('漫画を読む・毎日20時',mangaBtn.x+mangaBtn.w/2,mangaBtn.y+34);
-  againBtn.x=200; againBtn.w=320; againBtn.y=648+layDy+hiroDy;
+  againBtn.x=70; againBtn.w=300; againBtn.y=648+layDy+hiroDy;
   ctx.fillStyle='#e06f1d'; rr(againBtn.x,againBtn.y,againBtn.w,againBtn.h,40); ctx.fill();
   ctx.lineWidth=5; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.fillStyle='#fff'; ctx.font='bold 35px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-  ctx.fillText('もう一回',W/2,againBtn.y+42);
-  catBtn2.y=againBtn.y+92; ctx.fillStyle='#fff8e8'; rr(catBtn2.x,catBtn2.y,catBtn2.w,catBtn2.h,32); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke(); ctx.fillStyle=OUT; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillText('ねこをかえる',W/2,catBtn2.y+34);
+  ctx.fillText('もう一回',againBtn.x+150,againBtn.y+42);
+  catBtn2.x=390; catBtn2.w=260; catBtn2.y=againBtn.y+8; ctx.fillStyle='#fff8e8'; rr(catBtn2.x,catBtn2.y,catBtn2.w,catBtn2.h,32); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke(); ctx.fillStyle=OUT; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillText('ねこをかえる',catBtn2.x+130,catBtn2.y+34);
   /* カードを作った知らせ（保存のされ方は端末で違うので、失敗した時の道も一緒に書く・版3-1） */
   if(result.cardToastAt&&T-result.cardToastAt<3.2){
     ctx.fillStyle='rgba(74,44,20,0.92)'; rr(110,792,500,84,20); ctx.fill();   /* 版3-31：下のボタン列と重ならない高さ */
@@ -3807,7 +3809,7 @@ function drawEscaped(){
     ctx.lineWidth=5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle='#fff'; ctx.font='bold 34px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.fillText('もう1回',againBtn.x+againBtn.w/2,againBtn.y+42);
-    catBtn2.x=againBtn.x-60; catBtn2.w=320; catBtn2.y=againBtn.y+92; ctx.fillStyle='#fff8e8'; rr(catBtn2.x,catBtn2.y,catBtn2.w,64,32); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke(); ctx.fillStyle=OUT; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillText('ねこをかえる',catBtn2.x+160,catBtn2.y+34);
+    catBtn2.x=200; catBtn2.w=320; catBtn2.y=640; ctx.fillStyle='#fff8e8'; rr(catBtn2.x,catBtn2.y,catBtn2.w,64,32); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke(); ctx.fillStyle=OUT; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillText('ねこをかえる',catBtn2.x+160,catBtn2.y+34);
   }
   function reasonLines(y1,y2){
     ctx.font='bold 26px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#c23b2a';
@@ -3914,7 +3916,7 @@ canvas.addEventListener('pointerdown',function(e){
   if(state==='select'){   /* 版3-19：カードをタップで猫を決めてタイトルへ */
     for(var ci=0;ci<SELECT_CARDS.length;ci++){
       var card=SELECT_CARDS[ci];
-      if(p.x>=card.x&&p.x<=card.x+card.w&&p.y>=card.y&&p.y<=card.y+card.h){ chooseCat(card.id); soundTap(); state='title'; return; }
+      if(p.x>=card.x&&p.x<=card.x+card.w&&p.y>=card.y&&p.y<=card.y+card.h){ chooseCat(card.id); soundTap(); state='select'; return; }
     }
     return;
   }
@@ -3925,7 +3927,7 @@ canvas.addEventListener('pointerdown',function(e){
   }
   if(state==='zukan'){ if(p.x>=zukanCloseBtn.x&&p.x<=zukanCloseBtn.x+zukanCloseBtn.w&&p.y>=zukanCloseBtn.y&&p.y<=zukanCloseBtn.y+zukanCloseBtn.h){ soundTap(); state=zukanFrom; } return; }
   if(state==='ready'){
-    if(p.x>=shakeBtn.x&&p.x<=shakeBtn.x+shakeBtn.w&&p.y>=shakeBtn.y&&p.y<=shakeBtn.y+shakeBtn.h){ shakeTapPending=true; return; }   /* 版3-34：許可は指を離した瞬間に聞く */
+    if(hasCast&&!isPC()&&p.x>=shakeBtn.x&&p.x<=shakeBtn.x+shakeBtn.w&&p.y>=shakeBtn.y&&p.y<=shakeBtn.y+shakeBtn.h){ shakeTapPending=true; return; }   /* 版3-34：許可は指を離した瞬間に聞く */
     beginPull(p.x,p.y,e.pointerId); return; }   /* 指を置いた所から、下へ引っ張る／上へはじく投げが始まる */
   if(state==='caught'&&result&&result.animT>1.15){
     if(result.sakujiScene){ result.sakujiScene=false; soundTap(); return; }   /* サクジ監督の場面は、どこを触っても閉じて結果の画面に戻る */
@@ -3936,12 +3938,12 @@ canvas.addEventListener('pointerdown',function(e){
     if(!isHiroimono(result.fish.species)&&p.x>=shareBtn.x&&p.x<=shareBtn.x+shareBtn.w&&p.y>=shareBtn.y&&p.y<=shareBtn.y+shareBtn.h){ soundTap(); copyShareText(); return; }   /* 版3-31 */
     if(!isHiroimono(result.fish.species)&&p.x>=cardBtn.x&&p.x<=cardBtn.x+cardBtn.w&&p.y>=cardBtn.y&&p.y<=cardBtn.y+cardBtn.h){ soundTap(); makeCatchCard(); return; }
     if(result.fish.species==='nushi'&&!result.stealPlayed){ result.stealScene=true; result.stealPlayed=true; result.stealT=0; soundTap(); if(TEST.on) TEST.log.push('steal:start'); return; }   /* ぬしを釣ったら、金色の結果のあとに短い場面 */
-    if(p.x>=catBtn2.x&&p.x<=catBtn2.x+catBtn2.w&&p.y>=catBtn2.y&&p.y<=catBtn2.y+64){ soundTap(); state='title'; return; }
+    if(p.x>=catBtn2.x&&p.x<=catBtn2.x+catBtn2.w&&p.y>=catBtn2.y&&p.y<=catBtn2.y+64){ soundTap(); state='select'; return; }
     if(p.x>=againBtn.x&&p.x<=againBtn.x+againBtn.w&&p.y>=againBtn.y&&p.y<=againBtn.y+againBtn.h){ soundTap(); backToReady(); }
     return;
   }
   if(state==='escaped'&&escapeInfo&&escapeInfo.t>0.4){
-    if(p.x>=catBtn2.x&&p.x<=catBtn2.x+catBtn2.w&&p.y>=catBtn2.y&&p.y<=catBtn2.y+64){ soundTap(); state='title'; return; }
+    if(p.x>=catBtn2.x&&p.x<=catBtn2.x+catBtn2.w&&p.y>=catBtn2.y&&p.y<=catBtn2.y+64){ soundTap(); state='select'; return; }
     if(p.x>=againBtn.x&&p.x<=againBtn.x+againBtn.w&&p.y>=againBtn.y&&p.y<=againBtn.y+againBtn.h){ soundTap(); backToReady(); }
     return;
   }
