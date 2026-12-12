@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
-<title>かぎしっぽ釣り（試作①・竿とルアー）</title>
+<title>カギしっぽ釣りゲーム</title>
 <style>
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#2b1a0e;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
   body{display:flex;align-items:center;justify-content:center;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif}
@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-33";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-34";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-33</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-34</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-33";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-34";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -93,7 +93,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </head>
 <body>
 <div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="カギしっぽ釣りゲーム。ドラ・タマ・ミケから選んだ猫が竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、画面の下半分で円を描くように指を回して巻き上げ、魚が走ったら指を止めます。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video><div id="endingSize"></div></div>
-<p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">かぎしっぽ釣り試作：押して離してルアーを投げ、魚がかかったら画面の下半分で円を描くように指を回して巻き上げる釣りゲームです。魚が走っている間に回し続けるとルアーのかぎが開いて逃げられます。止めすぎても糸がたるんで逃げられます。</p>
+<p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">カギしっぽ釣りゲーム：押して離してルアーを投げ、魚がかかったら画面の下半分で円を描くように指を回して巻き上げる釣りゲームです。魚が走っている間に回し続けるとルアーのかぎが開いて逃げられます。止めすぎても糸がたるんで逃げられます。</p>
 <script>
 (function(){
 "use strict";
@@ -954,7 +954,7 @@ function flickAmount(vy){ return clamp(0.32+0.68*Math.sqrt(clamp((-vy-850)/2100,
    一度断られると、押しても許可の画面は出ず即「許可なし」で返る（BJさんの実機で確認）。
    前は短い字が1.6秒出るだけでボタンも同じ字のままだったので「押しても何も起きない」に見えた。
    版3-32：許可された／断られた／このブラウザでは使えない、を消えない案内の札で出す。
-   版3-33：今のiPhoneに設定項目はなく許可はサイトごとなので、断られた時の案内は
+   版3-34：今のiPhoneに設定項目はなく許可はサイトごとなので、断られた時の案内は
    タブを閉じるかSafariを終了して開き直し、もう一度押して許可してもらう形に直した。許可を断っても・Android・PCでも、
    従来の押して離す／フリックでそのまま遊べる。
    振る判定は投げる前（ready）だけ有効で、巻いている間は切る（巻く手の動きで投げ直さない） */
@@ -968,7 +968,7 @@ function shakeOnSay(){
   shakeSay(['振って投げられます！','小さく振ると近く、大きく振ると遠くへ。','思いきり振ると、行き過ぎることもあります。']);
 }
 function shakeDeniedSay(){
-  shakeSay(['許可がありませんでした。','タブを閉じるか、Safariを終了して','開き直し、もう一度ボタンを押して、','許可してください。','そのままでも、指ではじいて投げられます。']);
+  shakeSay(['許可がありませんでした。','タブを閉じるか、Safariを終了して','開き直し、もう一度ボタンを押して、','許可してください。','それでも出ない時は、設定→アプリ→Safari','→詳細→Webサイトデータで、','このサイトのデータを消して開き直してください。','（図鑑などの記録も消えます）','そのままでも、指ではじいて投げられます。']);
 }
 function shakeUnsupportedSay(){
   shakeSay(['このブラウザでは、振って投げられません。','指ではじいて投げてください。']);
@@ -1000,16 +1000,18 @@ function onDeviceMotion(e){
   }
 }
 function enableShake(){
-  try{ audio(); }catch(err){}
-  if(shakeMode==='on'){ shakeOnSay(); return; }              /* もう一度押したら、使い方をもう一度出す */
+  /* 版3-34：iOS Safariは、タップの処理の中でまず最初に許可を聞かないと、許可の画面を出さずに断ることがある。
+     音の準備など別の処理は、許可を聞いたあとにする */
+  if(shakeMode==='on'){ try{ audio(); }catch(err){} shakeOnSay(); return; }
   if(shakeMode==='asking'){ shakeSay(['許可の画面を待っています…','出てきたら「許可」を押してください。']); return; }
   if(shakeMode==='unsupported'||typeof DeviceMotionEvent==='undefined'){ shakeMode='unsupported'; shakeUnsupportedSay(); if(TEST.on) TEST.log.push('shake:unsupported'); return; }
   if(typeof DeviceMotionEvent.requestPermission==='function'){
-    shakeMode='asking';
-    shakeSay(['許可の画面を出します…']);
     var req;
     try{ req=DeviceMotionEvent.requestPermission(); }
     catch(err){ shakeMode='denied'; shakeDeniedSay(); if(TEST.on) TEST.log.push('shake:denied'); return; }
+    shakeMode='asking';
+    shakeSay(['許可の画面を出します…']);
+    try{ audio(); }catch(err){}
     if(!req||typeof req.then!=='function'){ shakeMode='denied'; shakeDeniedSay(); if(TEST.on) TEST.log.push('shake:denied'); return; }
     req.then(function(res){
       if(res==='granted'){ shakeMode='on'; window.addEventListener('devicemotion',onDeviceMotion); shakeOnSay(); }
@@ -2319,8 +2321,8 @@ function drawHUD(){
 function drawTitle(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.font='bold 64px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-  ctx.lineWidth=12; ctx.strokeStyle='#fff8e8'; ctx.strokeText('かぎしっぽ釣り',392,58);
-  ctx.fillStyle='#c25e10'; ctx.fillText('かぎしっぽ釣り',392,58);
+  ctx.lineWidth=12; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カギしっぽ釣り',392,58);
+  ctx.fillStyle='#c25e10'; ctx.fillText('カギしっぽ釣り',392,58);
   ctx.font='bold 22px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';   /* 版3-31：原作表示を小さく */
   ctx.lineWidth=6; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カギしっぽバスケ部の釣りゲーム',300,1052);
   ctx.fillStyle='#8a5a2e'; ctx.fillText('カギしっぽバスケ部の釣りゲーム',300,1052);
@@ -2383,7 +2385,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-33',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-34',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2422,7 +2424,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-33',W-12,H-14);
+  ctx.fillText('版3-34',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -3883,8 +3885,12 @@ function toGame(clientX,clientY){
   return {x:(clientX-rect.left)/rect.width*W, y:(clientY-rect.top)/rect.height*H};
 }
 var gesture=null;
+var shakeTapPending=false;   /* 版3-34：振って投げるボタンは、指を離した瞬間に許可を聞く（置いた瞬間はiOSがタップと認めないことがある） */
 canvas.addEventListener('pointerdown',function(e){
-  e.preventDefault(); audio(); readyIdle=0;
+  e.preventDefault();
+  var p0=toGame(e.clientX,e.clientY);
+  if(state==='ready'&&p0.x>=shakeBtn.x&&p0.x<=shakeBtn.x+shakeBtn.w&&p0.y>=shakeBtn.y&&p0.y<=shakeBtn.y+shakeBtn.h){ shakeTapPending=true; readyIdle=0; return; }   /* 版3-34：音の準備も含め、許可を聞く前に別の処理をしない */
+  audio(); readyIdle=0;
   if(state==='waiting'){ tamaSleep.idle=0; tamaSleep.shown=false; }   /* 版3-20：触るとタマが起きる（放っておくとまた寝る） */
   var p=toGame(e.clientX,e.clientY);
   if(nushiWide){   /* 版3-22：ぬしの横画面のボタンだけ受け付ける */
@@ -3911,7 +3917,7 @@ canvas.addEventListener('pointerdown',function(e){
   }
   if(state==='zukan'){ if(p.x>=zukanCloseBtn.x&&p.x<=zukanCloseBtn.x+zukanCloseBtn.w&&p.y>=zukanCloseBtn.y&&p.y<=zukanCloseBtn.y+zukanCloseBtn.h){ soundTap(); state=zukanFrom; } return; }
   if(state==='ready'){
-    if(p.x>=shakeBtn.x&&p.x<=shakeBtn.x+shakeBtn.w&&p.y>=shakeBtn.y&&p.y<=shakeBtn.y+shakeBtn.h){ soundTap(); enableShake(); return; }   /* 版3-26：許可はこのタップで聞く */
+    if(p.x>=shakeBtn.x&&p.x<=shakeBtn.x+shakeBtn.w&&p.y>=shakeBtn.y&&p.y<=shakeBtn.y+shakeBtn.h){ shakeTapPending=true; return; }   /* 版3-34：許可は指を離した瞬間に聞く */
     beginPull(p.x,p.y,e.pointerId); return; }   /* 指を置いた所から、下へ引っ張る／上へはじく投げが始まる */
   if(state==='caught'&&result&&result.animT>1.15){
     if(result.sakujiScene){ result.sakujiScene=false; soundTap(); return; }   /* サクジ監督の場面は、どこを触っても閉じて結果の画面に戻る */
@@ -3947,6 +3953,7 @@ window.addEventListener('pointermove',function(e){
   if(state==='fight'&&rot.down) rotPush(p.x,p.y);   /* 版3-18：指の円の軌跡が巻き上げになる */
 },{passive:true});
 window.addEventListener('pointerup',function(e){
+  if(shakeTapPending){ shakeTapPending=false; var sp=toGame(e.clientX,e.clientY); if(state==='ready'&&sp.x>=shakeBtn.x&&sp.x<=shakeBtn.x+shakeBtn.w&&sp.y>=shakeBtn.y&&sp.y<=shakeBtn.y+shakeBtn.h){ enableShake(); soundTap(); } gesture=null; rot.down=false; waitDrag=null; return; }
   if(state==='pulling'&&pull&&(pull.id===null||e.pointerId===pull.id)){
     var pp=toGame(e.clientX,e.clientY);
     pull.pts.push({x:pp.x,y:pp.y,t:performance.now()});
@@ -3958,7 +3965,7 @@ window.addEventListener('pointerup',function(e){
   rot.down=false;
   waitDrag=null;
 });
-window.addEventListener('pointercancel',function(){ cancelPull(); gesture=null; rot.down=false; waitDrag=null; });
+window.addEventListener('pointercancel',function(){ shakeTapPending=false; cancelPull(); gesture=null; rot.down=false; waitDrag=null; });
 canvas.addEventListener('touchstart',function(e){ e.preventDefault(); },{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('dblclick',function(e){e.preventDefault();});
