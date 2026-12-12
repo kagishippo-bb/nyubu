@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-37";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-40";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-37</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-40</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-37";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-40";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -1301,7 +1301,7 @@ var jiiTimer=0;
 function update(dt){
   T+=dt;
   if(state==='ready') readyIdle+=dt; else readyIdle=0;   /* 版3-20：タマの居眠り用 */
-  { var tdT=tamaDarkTarget(); tamaDarkAmt+=clamp(tdT-tamaDarkAmt,-dt/0.18,dt/0.35); if(tamaDarkAmt<0)tamaDarkAmt=0; if(tamaDarkAmt>1)tamaDarkAmt=1; }   /* 版3-22：タマのまっ暗（入るのはゆっくり、かかったらすぐもどる） */
+  { if(selectedCat==='tama'&&state==='casting'&&tamaPrevState!=='casting') tamaYawnUntil=T+1.4; tamaPrevState=state; var tdT=tamaDarkTarget(); tamaDarkAmt+=clamp(tdT-tamaDarkAmt,-dt/0.18,dt/0.35); if(tamaDarkAmt<0)tamaDarkAmt=0; if(tamaDarkAmt>1)tamaDarkAmt=1; }   /* 版3-22：タマのまっ暗（入るのはゆっくり、かかったらすぐもどる） */
   updateTamaDarkTalk();   /* 版3-23：まっ暗の間の寝言（1つずつ小さく） */
   updateFx(dt);
   if(state==='pulling'&&pull){ var pgt=pullTierOf(pull.amount); window.__PULL__={a:Math.round(pull.amount*1000)/1000, tier:pgt.tier, perfect:pgt.perfect, over:pgt.over}; }
@@ -2035,7 +2035,8 @@ function drawZoneCalm(){
    釣り上げる。釣れたら明るくもどり、魚が見える。そこが見えていれば、
    震えがないiPhoneでも釣れる。振動は震える端末（Android）だけのおまけ。 */
 var tamaDarkAmt=0;
-function tamaDarkTarget(){ return (selectedCat==='tama'&&(state==='casting'||state==='waiting'||state==='fight'))?1:0; }   /* 釣れたら（caught/escaped）明るくもどる */
+var tamaYawnUntil=0; var tamaPrevState='';   /* 版3-40：暗くなる前にあくびと「ねむい…」を出す */
+function tamaDarkTarget(){ if(T<tamaYawnUntil) return 0; return (selectedCat==='tama'&&(state==='casting'||state==='waiting'||state==='fight'))?1:0; }   /* 釣れたら（caught/escaped）明るくもどる */
 function drawTamaDark(){
   if(tamaDarkAmt<=0.01) return;
   var a=tamaDarkAmt;
@@ -2117,6 +2118,25 @@ function drawTamaDark(){
   ctx.restore();
 }
 
+function drawTamaYawn(){   /* 版3-40：タマのあくび（暗くなる前の眠い合図） */
+  if(selectedCat!=='tama'||T>=tamaYawnUntil) return;
+  var remain=tamaYawnUntil-T; var age=1.4-remain;
+  var alpha=Math.min(1,age/0.18)*Math.min(1,remain/0.3);
+  ctx.save(); ctx.globalAlpha=alpha; ctx.textAlign='center'; ctx.textBaseline='middle';
+  /* ふきだし「ねむい…」 */
+  ctx.fillStyle='rgba(255,248,232,0.97)'; ctx.beginPath(); ctx.ellipse(392,128,132,48,0,0,7); ctx.fill();
+  ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
+  ctx.beginPath(); ctx.arc(282,162,10,0,7); ctx.fillStyle='rgba(255,248,232,0.97)'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(262,180,6,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#5a4632'; ctx.font='bold 34px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+  ctx.fillText('ねむい…',392,128);
+  for(var i=0;i<3;i++){ var ph=((age*0.7+i/3)%1);
+    ctx.globalAlpha=alpha*0.9*(1-ph); ctx.fillStyle='#33607c';
+    ctx.font='bold '+(24+ph*20)+'px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText('Z',300+ph*46,120-ph*64);
+  }
+  ctx.restore();
+}
 function drawGuide(){
   if(state!=='fight') return;
   var runNow=fight&&fight.phase==='run';   /* 走っている間は円が赤＝「止める時」の合図 */
@@ -2391,7 +2411,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-39b',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-40',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2430,7 +2450,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-39b',W-12,H-14);
+  ctx.fillText('版3-40',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -3886,7 +3906,7 @@ function draw(){
   if(nushiWide) drawNushiWide();   /* 版3-22：ぬしの横画面（横向きでは画面全体・縦では結果の上） */
   if(!sceneOpen&&!nushiWide){ drawHUD(); drawMuteBtn(); }
   drawStreakGlow();   /* 版3-20：れんぞくのふちの光は一番上に */
-  if(!nushiWide) drawTamaDark();   /* 版3-22：タマのまっ暗＋回す所の光 */
+  if(!nushiWide){ drawTamaDark(); drawTamaYawn(); }   /* 版3-22：タマのまっ暗＋回す所の光 */
 }
 
 /* ---------- input ---------- */
