@@ -54,7 +54,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-36";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-37";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -66,7 +66,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 <div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
   <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
   <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-36</div>
+    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 3-37</div>
     <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px">
       <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
@@ -77,7 +77,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </div>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-36";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-37";
   var $=function(i){return document.getElementById(i)};
   $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
   $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
@@ -964,6 +964,7 @@ var shakeLastMag=null, shakeCoolUntil=0;
 var shakeNotice=null;        /* 許可の結果の案内（消えない札）。投げたら消える */
 var shakeMeter=0, shakeMeterAt=0;   /* 振る強さの目安（0..1）。投げる帯と同じ物差し */
 var shakeCollect=null;   /* 版3-35：振り始めから少し待って、一番強い所（ピーク）を測ってから投げる */
+var shakeRejectUntil=0;   /* 版3-37：軽い動きを振りと見分けられなかった直後の、短い休み */
 function shakeSay(lines){ shakeNotice={lines:lines}; if(TEST.on) TEST.log.push('shakeNotice:'+lines[0]); }
 function shakeOnSay(){
   shakeSay(['振って投げられます！','小さく振ると近く、大きく振ると遠くへ。','思いきり振ると、行き過ぎることもあります。']);
@@ -975,33 +976,43 @@ function shakeUnsupportedSay(){
   shakeSay(['このブラウザでは、振って投げられません。','指ではじいて投げてください。']);
 }
 function shakeAmountOf(mag,gravity){
-  /* 版3-35：実機の加速度の幅に合わせて広く取る。弱い振り=ちかく、普通=まんなか、大きい振り=とおく／ぴったり */
-  if(gravity) return clamp(0.02+0.98*Math.sqrt(clamp((mag-3)/38,0,1)),0,1);
-  return clamp(0.02+0.98*Math.sqrt(clamp((mag-4)/52,0,1)),0,1);
+  /* 版3-37：小さく振った時だけ近くへ。軽く動いただけの値は、そもそも投げる判定に入れない。
+     ピーク約14=ちかく、約24=まんなか、約38=とおく、約44=ぴったり（重力込みの差は約0.75倍の物差し） */
+  if(gravity) return clamp(0.02+0.98*Math.sqrt(clamp((mag-6)/42,0,1)),0,1);
+  return clamp(0.02+0.98*Math.sqrt(clamp((mag-8)/55,0,1)),0,1);
 }
 function shakeFinish(){
   var c=shakeCollect; shakeCollect=null;
   if(!c||shakeMode!=='on'||state!=='ready') return;
-  if(performance.now()<shakeCoolUntil) return;
-  shakeCoolUntil=performance.now()+1400; shakeNotice=null;
+  var now=performance.now();
+  if(now<shakeCoolUntil) return;
+  /* 版3-37：1回だけ跳ねた値は、スマホが少し動いただけとして投げない。
+     短い間に強い所が3回以上続き、ピークも境目を超えた時だけ「振った」とする */
+  if(c.hits<3||c.mag<c.confirm){
+    shakeRejectUntil=now+220; shakeMeter=0;
+    if(TEST.on) TEST.log.push('shakeReject:mag='+Math.round(c.mag*10)/10+':hits='+c.hits);
+    return;
+  }
+  shakeCoolUntil=now+1400; shakeNotice=null;
   shakeMeter=c.amt; shakeMeterAt=performance.now();
   if(TEST.on) TEST.log.push('shakePeak:mag='+Math.round(c.mag*10)/10+':a='+Math.round(c.amt*100)/100);
   castByAmount(c.amt,'shake',0);
 }
 function shakeFeed(mag,gravity,now){
   var amt=shakeAmountOf(mag,gravity);
-  var trigger=gravity?6:7.5;
+  /* 版3-37：境目を上げた。持ち替えや少し傾けただけでは候補にも入らない */
+  var trigger=gravity?8:10.5;      /* 候補に入る境目 */
+  var confirm=gravity?10:13;       /* 投げるために必要なピーク */
   if(shakeCollect){
+    if(mag>=shakeCollect.trigger) shakeCollect.hits++;
     if(mag>shakeCollect.mag){ shakeCollect.mag=mag; shakeCollect.amt=amt; }
-    shakeMeter=Math.max(shakeMeter,shakeCollect.amt); shakeMeterAt=now;
+    if(shakeCollect.mag>=shakeCollect.confirm){ shakeMeter=Math.max(shakeMeter,shakeCollect.amt); shakeMeterAt=now; }
     return;
   }
-  shakeMeter=Math.max(shakeMeter,amt); shakeMeterAt=now;
-  if(mag<trigger||now<shakeCoolUntil) return;   /* ふだんの持ち替えでは投げない。小さく振れば近くへ */
+  if(mag<trigger||now<shakeCoolUntil||now<shakeRejectUntil) return;
   /* 版3-35：境目を超えた瞬間に投げると、いつも同じ強さ（真ん中）になる。
-     350msだけ一番強い所を測ってから、その強さで投げる */
-  shakeCollect={mag:mag,amt:amt,until:now+350};
-  shakeMeter=Math.max(shakeMeter,amt);
+     350msだけ一番強い所を測ってから、その強さで投げる（版3-37：続いた回数も数える） */
+  shakeCollect={mag:mag,amt:amt,until:now+350,hits:1,trigger:trigger,confirm:confirm};
   setTimeout(shakeFinish,350);
 }
 function onDeviceMotion(e){
@@ -1033,13 +1044,13 @@ function enableShake(){
     try{ audio(); }catch(err){}
     if(!req||typeof req.then!=='function'){ shakeMode='denied'; shakeDeniedSay(); if(TEST.on) TEST.log.push('shake:denied'); return; }
     req.then(function(res){
-      if(res==='granted'){ shakeMode='on'; window.addEventListener('devicemotion',onDeviceMotion); shakeOnSay(); }
+      if(res==='granted'){ shakeMode='on'; shakeCoolUntil=performance.now()+800; window.addEventListener('devicemotion',onDeviceMotion); shakeOnSay(); }   /* 版3-37：許可の直後の手の動きでは投げない */
       else { shakeMode='denied'; shakeDeniedSay(); }
       if(TEST.on) TEST.log.push('shake:'+shakeMode);
     }).catch(function(){ shakeMode='denied'; shakeDeniedSay(); if(TEST.on) TEST.log.push('shake:denied'); });
   } else {
     /* 許可の仕組みが無い環境（Android・PCなど）は、そのまま読み始める */
-    shakeMode='on'; window.addEventListener('devicemotion',onDeviceMotion);
+    shakeMode='on'; shakeCoolUntil=performance.now()+800; window.addEventListener('devicemotion',onDeviceMotion);
     shakeOnSay();
     if(TEST.on) TEST.log.push('shake:on');
   }
@@ -2379,7 +2390,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-36',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-37',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2418,7 +2429,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-36',W-12,H-14);
+  ctx.fillText('版3-37',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
