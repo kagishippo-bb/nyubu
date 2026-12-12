@@ -298,7 +298,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-14</div>
+  <div id="ver">maguro-14b</div>
 </div>
 
 <script>
@@ -359,7 +359,7 @@ function rollSpecies(first){
   /* 他の4種類を釣ったら、クロマグロは10%→25%（BJ 2026-12-11） */
   var rec={}; try{ rec=JSON.parse(localStorage.getItem("maguro9_species")||"{}"); }catch(e){}
   var others=SPECIES.slice(0,4).every(function(sp){ return rec[sp.id]&&rec[sp.id].count>0; });
-  var kuroRate=(others && !(rec.kuromaguro&&rec.kuromaguro.count>0)) ? 0.25 : 0.10;
+  var kuroRate=(others || (rec.kuromaguro&&rec.kuromaguro.count>0)) ? 0.25 : 0.10; /* 14b：クロマグロを釣った人もずっと25%（BJ 2026-12-12） */
   var scale=(1-kuroRate)/0.90, r=Math.random(), acc=0;
   for(var i=0;i<SPECIES.length;i++){
     acc += (SPECIES[i].id==="kuromaguro" ? kuroRate : SPECIES[i].rate*scale);
