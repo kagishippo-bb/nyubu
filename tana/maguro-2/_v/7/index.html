@@ -43,6 +43,11 @@
     text-shadow:0 2px 6px rgba(0,0,0,.55)}
   #titleBox .t3 .g{color:#7dff9e}#titleBox .t3 .r{color:#ff9d94}
   #bestLine{margin-top:6px;font-size:14px;font-weight:700;color:#eaf7ff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  /* maguro-12：部の最高記録の札（クロマグロ・手で更新） */
+  #clubRecord{display:inline-block;margin-top:min(112px,13.5dvh);padding:.32em 1em;border-radius:12px;
+    background:linear-gradient(#ffe98a,#f7c948);border:2.5px solid #8a5a08;color:#4a2c00;
+    font-size:clamp(13px,4vw,16px);font-weight:800;line-height:1.35;
+    box-shadow:0 4px 14px rgba(0,0,0,.35)}
   .btn{border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:800;
     background:#ffb52e;color:#4a2c00;box-shadow:0 5px 0 #c77f0a,0 10px 20px rgba(0,0,0,.3);
     font-size:clamp(21px,6.5vw,27px);padding:.55em 1.5em}
@@ -84,6 +89,16 @@
   #speciesRecord .got{color:#8c1d12}
   #speciesRecord .yet{color:#9a8f74}
   #cardBtn{margin-top:min(12px,1.7dvh);font-size:min(27px,7cqw,3.8dvh);padding:.45em 1.4em;white-space:nowrap}
+  /* maguro-12：部の最高記録の行と、シェア文コピー／漫画ボタンの列。
+     字はカード幅と見える高さの小さい方に合わせて縮み、下切れしない。 */
+  #cardClubRecord{margin-top:min(7px,1dvh);padding:.18em .8em;border-radius:999px;
+    background:linear-gradient(#ffe98a,#f7c948);border:2px solid #8a5a08;color:#4a2c00;
+    font-size:min(14px,3.8cqw,2.1dvh);font-weight:800;line-height:1.3;white-space:nowrap}
+  #cardBtnRow{display:flex;gap:8px;margin-top:min(9px,1.3dvh);width:100%;justify-content:center}
+  .subBtn{border:2.5px solid #123a5c;border-radius:999px;cursor:pointer;font-family:inherit;
+    background:#fff;color:#123a5c;font-weight:800;white-space:nowrap;
+    font-size:min(15px,4cqw,2.2dvh);padding:.42em .9em;box-shadow:0 3px 0 #123a5c}
+  .subBtn:active{transform:scale(.96)}
   #card .stamp{position:absolute;right:14px;bottom:16%;width:min(52px,14cqw);height:min(52px,14cqw);
     border:3.5px solid #c0392b;border-radius:50%;color:#c0392b;font-weight:800;
     font-size:min(19px,5cqw);line-height:min(46px,12.4cqw);transform:rotate(-12deg);
@@ -197,6 +212,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
     <div class="t2">マグロ一本釣り</div>
     <div class="t3"><span class="g">押して巻く</span>。走ったら、<span class="r">はなす</span>。</div>
     <div id="bestLine"></div>
+    <div id="clubRecord"></div>
   </div>
   <button class="btn" id="startBtn">投げる</button>
 
@@ -257,7 +273,12 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
     <div id="ginzoBubble"><div class="who">ギンゾー</div><span id="ginzoLine">コイツじゃないゾウ</span></div>
     <div id="speciesRecord"></div>
     <div class="stamp">大漁</div>
+    <div id="cardClubRecord"></div>
     <button class="btn" id="cardBtn">もう1回</button>
+    <div id="cardBtnRow">
+      <button class="subBtn" id="shareBtn">シェア文をコピー</button>
+      <button class="subBtn" id="mangaBtn">漫画を読む・毎日20時</button>
+    </div>
   </div>
 
   <div id="ending">
@@ -277,13 +298,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-11</div>
+  <div id="ver">maguro-12</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-11・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-12・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -348,6 +369,55 @@ function rollSpecies(first){
 }
 /* エンディング動画ができたら、ここにファイル名を入れる（仮置き画面と差しかわる） */
 var ENDING_VIDEO_SRC = "";
+/* ★部の最高記録・クロマグロ（手で更新する所はここ1か所だけ）★
+   記録が出たら null を {kg:258, name:'BJさん', date:'2026-12-20'} の形に書きかえる。
+   kg は重さ、name は釣った人の名前、date は釣った日。釣りゲーム版3-31とそろえた形。 */
+var CLUB_KURO_RECORD = null;
+/* ★漫画へのリンク先（書きかえる所はここ1か所だけ）★ */
+var MANGA_URL = "https://www.threads.com/@kagishippo_basket";
+var SHARE_TAG = "#かぎしっぽ釣りゲーム";
+function fmtRecDate(ds){ if(!ds) return ""; var a=String(ds).split("-");
+  return a.length===3 ? a[0]+"/"+a[1]+"/"+a[2] : String(ds); }
+function clubRecordText(){
+  if(!CLUB_KURO_RECORD) return "部の最高記録：まだ記録がありません\n最初の1匹は、あなたかもしれません";
+  var r=CLUB_KURO_RECORD;
+  return "部の最高記録　クロマグロ "+r.kg+"kg"+(r.name?"　"+r.name:"")+
+    (r.date?"（"+fmtRecDate(r.date)+"）":"");
+}
+function clubRecordExceeded(){
+  return !!(F && F.species.id==="kuromaguro" && CLUB_KURO_RECORD && F.kg>CLUB_KURO_RECORD.kg);
+}
+function shareText(){ /* そのまま貼れるシェア文。種類ごとに文が合い、部の記録超えも付く */
+  if(!F) return "";
+  var head = clubRecordExceeded() ? "部の最高記録を超えた！" : "";
+  return head+F.species.name+" "+F.kg+"kg 釣れた！ "+SHARE_TAG;
+}
+function copyShareText(){
+  var txt=shareText(); if(!txt) return;
+  var btn=$("shareBtn");
+  function done(ok){ btn.textContent = ok ? "コピーしました！" : "コピーできませんでした";
+    if(lastResult){ lastResult.shareCopied=ok; lastResult.shareTextCopied=txt; }
+    setTimeout(function(){ btn.textContent="シェア文をコピー"; }, 2200); }
+  function fallback(){
+    try{
+      var ta=document.createElement("textarea"); ta.value=txt;
+      ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok=document.execCommand("copy"); document.body.removeChild(ta); done(!!ok);
+    }catch(e){ done(false); }
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){done(true);},function(){fallback();});
+      return;
+    }
+  }catch(e){}
+  fallback();
+}
+function updateClubRecord(){
+  var el=$("clubRecord");
+  el.innerHTML = clubRecordText().replace("\n","<br>");
+}
 var BASE = {
   DIST0: 92, SURFACE_DIST: 10,
   REEL: 4.9, RUN_REGAIN: 1.10,
@@ -482,6 +552,7 @@ function showTitle(){
   $("pressBtn").style.display="none"; setGuide(null); bigMsg(null);
   var best = lsGet(LS.best);
   var rec=speciesRecord(), gotN=SPECIES.filter(function(sp){return rec[sp.id]&&rec[sp.id].count>0;}).length;
+  updateClubRecord();
   $("bestLine").textContent = (best ? ("自己ベスト " + best + "kg　") : "") +
     "釣った種類 "+gotN+"/5" + (rec.kuromaguro&&rec.kuromaguro.count>0 ? "　クロマグロ釣った！" : "　クロマグロを釣ろう");
 }
@@ -545,7 +616,8 @@ function finishCatch(){
   lastResult={caught:true, kg:F.kg, cm:F.cm, epithet:F.epithet, type:F.type,
               species:F.species.id, speciesName:F.species.name, diff:F.species.diff,
               isNewSpecies:isNewSpecies,
-              fightSec:F.elapsed, isNewBest:isNew, prevBest:prevBest, count:count};
+              fightSec:F.elapsed, isNewBest:isNew, prevBest:prevBest, count:count,
+              shareText:shareText(), clubRecordExceeded:clubRecordExceeded()};
   $("cardNo").textContent="銀造丸 第"+count+"号";
   $("cardEp").textContent=F.epithet;
   $("cardSpecies").innerHTML="<span style=\"white-space:nowrap\">"+F.species.name+"</span>"+
@@ -557,6 +629,14 @@ function finishCatch(){
   $("speciesRecord").innerHTML=speciesRecordHtml()+
     (isNewSpecies ? "<br>はじめての "+F.species.name+"！" : "");
   $("cardBtn").textContent = F.species.id==="kuromaguro" ? "エンディングへ" : "もう1回";
+  /* maguro-12：部の最高記録の行（クロマグロの時だけ）とシェア文ボタン */
+  var ccr=$("cardClubRecord");
+  if(F.species.id==="kuromaguro"){
+    ccr.style.display="block";
+    ccr.textContent = clubRecordExceeded() ? "部の最高記録を超えた！"
+      : clubRecordText().replace("\n","　");
+  } else ccr.style.display="none";
+  $("shareBtn").textContent="シェア文をコピー";
   $("cardWt").textContent=F.kg+"kg";
   $("cardLn").textContent="全長 "+F.cm+"cm";
   var b=$("cardBest");
@@ -1241,6 +1321,9 @@ $("startBtn").addEventListener("click",function(){ startCast(); });
 $("againBtn").addEventListener("click",function(){ startCast(); });
 $("cardBtn").addEventListener("click",function(){
   if(F && F.species.id==="kuromaguro" && state==="card") showEnding(); else startCast(); });
+$("shareBtn").addEventListener("click",function(){ copyShareText(); });
+$("mangaBtn").addEventListener("click",function(){
+  try{ window.open(MANGA_URL,"_blank"); }catch(e){} });
 $("endingAgainBtn").addEventListener("click",function(){ startCast(); });
 $("endingTitleBtn").addEventListener("click",function(){ showTitle(); });
 
@@ -1256,7 +1339,7 @@ showTitle();
 requestAnimationFrame(frame);
 
 /* 検証用フック（画面には出ない） */
-window.__maguro11=window.__maguro10=window.__maguro9=window.__maguro3=window.__maguro2={
+window.__maguro12=window.__maguro11=window.__maguro10=window.__maguro9=window.__maguro3=window.__maguro2={
   snapshot:function(){ return { state:state, pressed:pressed,
     type:F?F.type:null, species:F?F.species.id:null, diff:F?F.species.diff:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
     tension:F?+F.tension.toFixed(3):null, cyc:F?F.cyc:null,
@@ -1272,6 +1355,12 @@ window.__maguro11=window.__maguro10=window.__maguro9=window.__maguro3=window.__m
   forceJump:function(){ if(F&&state==="fight") startJump(); },
   setTimeScale:function(v){ timeScale=v; },
   step:function(sec){ var n=Math.round(sec*60); for(var i=0;i<n;i++) update(1/60); draw(); },
+  shareText:function(){ return shareText(); },
+  copyShareText:function(){ copyShareText(); },
+  clubRecordText:function(){ return clubRecordText(); },
+  get clubRecord(){ return CLUB_KURO_RECORD; },
+  set clubRecord(v){ CLUB_KURO_RECORD=v; updateClubRecord(); },
+  get MANGA_URL(){ return MANGA_URL; },
   reset:function(){ try{ localStorage.removeItem(LS.best);
     localStorage.removeItem(LS.count); localStorage.removeItem(LS.plays);
     localStorage.removeItem(LS.species);}catch(e){}
