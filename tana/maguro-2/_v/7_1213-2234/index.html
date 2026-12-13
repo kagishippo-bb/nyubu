@@ -13,45 +13,45 @@
   canvas{display:block;width:100%;height:100%}
   .pill{position:absolute;left:50%;top:2.2%;transform:translateX(-50%);z-index:6;display:none;
     font-weight:800;color:#fff;padding:.45em 1.1em;border-radius:999px;white-space:nowrap;
-    font-size:clamp(18px,6vw,26px);text-shadow:0 2px 4px rgba(0,0,0,.35);
+    font-size:clamp(18px,6cqw,26px);text-shadow:0 2px 4px rgba(0,0,0,.35);
     box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
   .pill.reel{background:#1faa4d}.pill.release{background:#e0342b}.pill.wait{background:#e8a13a}
   .pill.shock{animation:pulse .3s ease-in-out infinite alternate}
   @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.13)}}
   #bigMsg{position:absolute;left:0;top:40%;width:100%;z-index:6;text-align:center;display:none;
-    font-size:clamp(34px,11vw,48px);font-weight:800;color:#fff;pointer-events:none;
+    font-size:clamp(34px,11cqw,48px);font-weight:800;color:#fff;pointer-events:none;
     text-shadow:0 3px 8px rgba(0,0,0,.6)}
   #subMsg{position:absolute;left:0;top:calc(40% + 62px);width:100%;z-index:6;text-align:center;display:none;
-    font-size:clamp(15px,4.5vw,19px);font-weight:700;color:#fff;pointer-events:none;
+    font-size:clamp(15px,4.5cqw,19px);font-weight:700;color:#fff;pointer-events:none;
     text-shadow:0 2px 5px rgba(0,0,0,.65)}
   #pressBtn{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);z-index:7;display:none;
     width:46%;aspect-ratio:2.35;border:none;border-radius:999px;cursor:pointer;
-    font-family:inherit;font-size:clamp(22px,7vw,30px);font-weight:800;color:#fff;
+    font-family:inherit;font-size:clamp(22px,7cqw,30px);font-weight:800;color:#fff;
     background:#1faa4d;box-shadow:0 6px 0 #147a37,0 10px 22px rgba(0,0,0,.35);
     text-shadow:0 2px 3px rgba(0,0,0,.3);touch-action:none}
   #pressBtn.release{background:#e0342b;box-shadow:0 6px 0 #a51f18,0 10px 22px rgba(0,0,0,.35)}
   #pressBtn.held{transform:translateX(-50%) scale(.94);filter:brightness(1.18)}
   .panel{position:absolute;left:50%;transform:translateX(-50%);z-index:8;text-align:center}
   #titleBox{top:6%;width:94%;display:block;pointer-events:none}
-  #titleBox .t1{font-size:clamp(15px,4.6vw,19px);font-weight:800;color:#fff;letter-spacing:.35em;
+  #titleBox .t1{font-size:clamp(15px,4.6cqw,19px);font-weight:800;color:#fff;letter-spacing:.35em;
     text-shadow:0 2px 6px rgba(0,0,0,.45)}
-  #titleBox .t2{font-size:clamp(38px,12vw,52px);font-weight:800;color:#fff;line-height:1.12;
+  #titleBox .t2{font-size:clamp(38px,12cqw,52px);font-weight:800;color:#fff;line-height:1.12;
     text-shadow:0 3px 0 #b3541e,0 6px 14px rgba(0,0,0,.45)}
   #titleFoot{bottom:calc(9% + 78px);width:94%;display:block;pointer-events:none}
   #titleFoot .t3{display:inline-block;padding:.22em .9em;border-radius:999px;
     background:rgba(8,38,63,.62);box-shadow:0 3px 10px rgba(0,0,0,.3);
-    font-size:clamp(16px,5vw,21px);font-weight:800;color:#fff;
+    font-size:clamp(16px,5cqw,21px);font-weight:800;color:#fff;
     text-shadow:0 2px 6px rgba(0,0,0,.55)}
   #titleFoot .t3 .g{color:#7dff9e}#titleFoot .t3 .r{color:#ff9d94}
   #bestLine{margin-top:6px;font-size:14px;font-weight:700;color:#eaf7ff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
   /* maguro-14：部の最高記録の札（クロマグロ・手で更新） */
   #clubRecord{display:inline-block;margin-top:8px;padding:.32em 1em;border-radius:12px;
     background:linear-gradient(#ffe98a,#f7c948);border:2.5px solid #8a5a08;color:#4a2c00;
-    font-size:clamp(13px,4vw,16px);font-weight:800;line-height:1.35;
+    font-size:clamp(13px,4cqw,16px);font-weight:800;line-height:1.35;
     box-shadow:0 4px 14px rgba(0,0,0,.35)}
   .btn{border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:800;
     background:#ffb52e;color:#4a2c00;box-shadow:0 5px 0 #c77f0a,0 10px 20px rgba(0,0,0,.3);
-    font-size:clamp(21px,6.5vw,27px);padding:.55em 1.5em}
+    font-size:clamp(21px,6.5cqw,27px);padding:.55em 1.5em}
   .btn:active{transform:scale(.96)}
   #startBtn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:8}
   #startBtn:active{transform:translateX(-50%) scale(.96)}
@@ -87,14 +87,15 @@
     border-bottom-color:#123a5c}
   #ginzoBubble .who{font-size:min(12px,3.2cqw,1.9dvh);color:#8c5a12;letter-spacing:.2em}
   #speciesRecord{margin-top:min(9px,1.3dvh);padding:0 min(48px,13cqw);font-size:min(13px,3.5cqw,2dvh);font-weight:800;color:#5a4a28;line-height:1.5}
-  #speciesRecord .got{color:#8c1d12}
-  #speciesRecord .yet{color:#9a8f74}
+  #speciesRecord .got{color:#8c1d12;white-space:nowrap}   /* maguro-19：名前の途中で折り返さない */
+  #speciesRecord .yet{color:#9a8f74;white-space:nowrap}
   #cardBtn{margin-top:min(12px,1.7dvh);font-size:min(27px,7cqw,3.8dvh);padding:.45em 1.4em;white-space:nowrap}
   /* maguro-14：部の最高記録の行と、シェア文コピー／漫画ボタンの列。
      字はカード幅と見える高さの小さい方に合わせて縮み、下切れしない。 */
-  #cardClubRecord{margin-top:min(7px,1dvh);padding:.18em .8em;border-radius:999px;
+  #cardClubRecord{margin-top:min(7px,1dvh);margin-right:min(56px,15cqw);max-width:calc(100% - min(72px,19cqw));
+    box-sizing:border-box;padding:.18em .8em;border-radius:18px;
     background:linear-gradient(#ffe98a,#f7c948);border:2px solid #8a5a08;color:#4a2c00;
-    font-size:min(14px,3.8cqw,2.1dvh);font-weight:800;line-height:1.3;white-space:nowrap}
+    font-size:min(12px,3.2cqw,1.9dvh);font-weight:800;line-height:1.35}   /* maguro-19：2行で枠の中へ。「大漁」の判子と重ならないよう右を空ける */
   #cardBtnRow{display:flex;gap:8px;margin-top:min(9px,1.3dvh);width:100%;justify-content:center}
   .subBtn{border:2.5px solid #123a5c;border-radius:999px;cursor:pointer;font-family:inherit;
     background:#fff;color:#123a5c;font-weight:800;white-space:nowrap;
@@ -107,9 +108,9 @@
   /* クロマグロのエンディング（仮置き。動画ができたら ENDING_VIDEO_SRC に入れて差しかえる） */
   #ending{position:absolute;inset:0;z-index:20;display:none;text-align:center;color:#fff;overflow:hidden;
     background:radial-gradient(circle at 50% 34%,#ffe98a 0,#f7b733 34%,#c65d12 68%,#5e2408 100%)}
-  #ending .eTitle{margin-top:11%;padding:0 10px;font-size:clamp(26px,7.6vw,34px);font-weight:800;line-height:1.25;
+  #ending .eTitle{margin-top:11%;padding:0 10px;font-size:clamp(26px,7.6cqw,34px);font-weight:800;line-height:1.25;
     text-shadow:0 3px 0 rgba(120,50,0,.55),0 6px 18px rgba(0,0,0,.4)}
-  #ending .eSub{margin-top:10px;font-size:clamp(17px,5vw,22px);font-weight:800;
+  #ending .eSub{margin-top:10px;font-size:clamp(17px,5cqw,22px);font-weight:800;
     text-shadow:0 2px 8px rgba(0,0,0,.45)}
   #ending .notes{position:relative;height:250px;margin-top:2%}
   #ending .note{position:absolute;font-weight:800;color:#fff8dc;
@@ -117,9 +118,10 @@
   @keyframes noteFloat{from{transform:translateY(8px) rotate(-6deg)}to{transform:translateY(-14px) rotate(7deg)}}
   #ending .plaque{display:inline-block;margin-top:2%;padding:14px 22px;border-radius:14px;
     background:linear-gradient(#a9743c,#7a4e2c);border:4px solid #5a3a22;color:#fff3cf;
-    font-size:clamp(20px,6vw,27px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+    font-size:clamp(20px,6cqw,27px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.4)}
   #ending .thanks{margin-top:12px;font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.45)}
-  #endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+  #endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:#000}
+  #endingSkip{position:absolute;top:12px;right:12px;z-index:5;display:none;padding:8px 16px;border:2px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
   #endingBtns{position:absolute;left:0;bottom:7%;width:100%}
   #endingBtns .btn{margin:0 5px;font-size:20px;padding:.5em 1.15em}
   #ver{position:absolute;right:8px;bottom:6px;z-index:5;font-size:11px;color:rgba(255,255,255,.75);
@@ -286,6 +288,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <div id="ending">
     <video id="endingVideo" playsinline></video>
+    <button id="endingSkip" type="button">とばす</button>
     <div id="endingPlace">
       <div class="eTitle">クロマグロを<br>釣ったね、おめでとう！</div>
       <div class="eSub">♪ 喜びの歌 ♪</div>
@@ -301,13 +304,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-15</div>
+  <div id="ver">maguro-20</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-15・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-20・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -371,7 +374,7 @@ function rollSpecies(first){
   return SPECIES[SPECIES.length-1];
 }
 /* エンディング動画ができたら、ここにファイル名を入れる（仮置き画面と差しかわる） */
-var ENDING_VIDEO_SRC = "";
+var ENDING_VIDEO_SRC = "ending2.mp4";   /* maguro-16：BJ OKのエンディング②（48.3秒） */
 /* ★部の最高記録・クロマグロ（手で更新する所はここ1か所だけ）★
    記録が出たら null を {kg:258, name:'BJさん', date:'2026-12-20'} の形に書きかえる。
    kg は重さ、name は釣った人の名前、date は釣った日。釣りゲーム版3-31とそろえた形。 */
@@ -384,8 +387,8 @@ function fmtRecDate(ds){ if(!ds) return ""; var a=String(ds).split("-");
 function clubRecordText(){
   if(!CLUB_KURO_RECORD) return "部の最高記録：まだ記録がありません\n最初の1匹は、あなたかもしれません";
   var r=CLUB_KURO_RECORD;
-  return "部の最高記録　クロマグロ "+r.kg+"kg"+(r.name?"　"+r.name:"")+
-    (r.date?"（"+fmtRecDate(r.date)+"）":"");
+  return "部の最高記録　クロマグロ "+r.kg+"kg"+
+    ((r.name||r.date)?"\n"+(r.name||"")+(r.date?"（"+fmtRecDate(r.date)+"）":""):"");   /* maguro-19：長い名前でも2行目へ */
 }
 function clubRecordExceeded(){
   return !!(F && F.species.id==="kuromaguro" && CLUB_KURO_RECORD && F.kg>CLUB_KURO_RECORD.kg);
@@ -643,8 +646,8 @@ function finishCatch(){
   var ccr=$("cardClubRecord");
   if(F.species.id==="kuromaguro"){
     ccr.style.display="block";
-    ccr.textContent = clubRecordExceeded() ? "部の最高記録を超えた！"
-      : clubRecordText().replace("\n","　");
+    ccr.innerHTML = clubRecordExceeded() ? "部の最高記録を超えた！"
+      : clubRecordText().replace("\n","<br>");
   } else ccr.style.display="none";
   $("shareBtn").textContent="シェア文をコピー";
   $("cardWt").textContent=F.kg+"kg";
@@ -671,8 +674,19 @@ function showEnding(){
     notes.appendChild(d); });
   $("ending").style.display="block";
   var v=$("endingVideo");
-  if(ENDING_VIDEO_SRC){ v.src=ENDING_VIDEO_SRC; v.style.display="block";
-    $("endingPlace").style.display="none"; v.play().catch(function(){}); }
+  if(ENDING_VIDEO_SRC){
+    v.src=ENDING_VIDEO_SRC; v.style.display="block";
+    $("endingPlace").style.display="none";
+    $("endingBtns").style.display="none";   /* 動画の間はボタンを隠し、終わってから出す */
+    $("endingSkip").style.display="block";   /* maguro-17：飛ぶのは小さな「とばす」だけ。さわっても続く */
+    var showBtns=function(){ $("endingSkip").style.display="none"; $("endingBtns").style.display="block"; };
+    v.onended=showBtns;
+    v.onerror=function(){ v.style.display="none"; $("endingPlace").style.display="block"; showBtns(); };
+    v.onclick=function(){};   /* さわっても飛ばない */
+    $("endingSkip").onclick=function(){ try{v.pause();}catch(e){} showBtns(); };
+    var pr=v.play();
+    if(pr&&pr.catch) pr.catch(function(){ v.style.display="none"; $("endingPlace").style.display="block"; showBtns(); });
+  }
   else { v.style.display="none"; $("endingPlace").style.display="block";
     /* 喜びの歌の仮の音（動画が入るまでの仮置き） */
     [523,587,659,784,659,587,523,440,523].forEach(function(f,i){
@@ -1324,6 +1338,10 @@ function draw(){
     ctx.fillStyle="#fff"; ctx.font="800 19px 'Hiragino Maru Gothic ProN',sans-serif";
     ctx.textAlign="center"; ctx.strokeStyle="rgba(10,40,60,.6)"; ctx.lineWidth=4;
     ctx.strokeText("上にはじいて！",0,74); ctx.fillText("上にはじいて！",0,74);
+    if(!("ontouchstart" in window)){   /* maguro-20：パソコンの時だけ小さく */
+      ctx.font="800 14px 'Hiragino Maru Gothic ProN',sans-serif";
+      ctx.strokeText("↑キーでも あがる",0,100); ctx.fillText("↑キーでも あがる",0,100);
+    }
     ctx.restore();
   }
   /* 張りが強いと画面のふちが赤く（数値バーなし） */
@@ -1375,8 +1393,8 @@ $("cardBtn").addEventListener("click",function(){
 $("shareBtn").addEventListener("click",function(){ copyShareText(); });
 $("mangaBtn").addEventListener("click",function(){
   try{ window.open(MANGA_URL,"_blank"); }catch(e){} });
-$("endingAgainBtn").addEventListener("click",function(){ startCast(); });
-$("endingTitleBtn").addEventListener("click",function(){ showTitle(); });
+$("endingAgainBtn").addEventListener("click",function(){ try{$("endingVideo").pause();}catch(e){} startCast(); });
+$("endingTitleBtn").addEventListener("click",function(){ try{$("endingVideo").pause();}catch(e){} showTitle(); });
 
 /* ---------- ループ ---------- */
 var lastTs=0;
@@ -1387,6 +1405,29 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 showTitle();
+/* maguro-18：BJさんがiPhoneで動画を確かめる入り口 ?mitame=ending（12/18公開版では外す）。
+   クロマグロを釣ったカード（仮258kg）から始まる。記録・自己ベストには何も残さない */
+if(/[?&]mitame=ending(?:&|$)/.test(location.search)){
+  F=makeFish(258,null,"kuromaguro"); state="card"; pressed=false;
+  $("titleBox").style.display="none"; $("titleFoot").style.display="none"; $("startBtn").style.display="none";
+  $("cardNo").textContent="銀造丸（みため）";
+  $("cardEp").textContent=F.epithet;
+  $("cardSpecies").innerHTML="<span style=\"white-space:nowrap\">"+F.species.name+"</span>"+
+    '<span class="diff">難しさ '+'★'.repeat(F.species.diff)+'☆'.repeat(5-F.species.diff)+'</span>';
+  ["cg0","cg1","cg2","cg3"].forEach(function(id,i){ $(id).setAttribute("stop-color",F.species.colors[i]); });
+  $("ginzoLine").innerHTML="<span style=\"white-space:nowrap\">コイツだゾウ！</span> <span style=\"white-space:nowrap\">本マグロだゾウ！</span>";
+  $("speciesRecord").innerHTML=speciesRecordHtml();
+  $("cardBtn").textContent="エンディングへ";
+  var ccr=$("cardClubRecord"); ccr.style.display="block";
+  ccr.innerHTML=clubRecordExceeded() ? "部の最高記録を超えた！" : clubRecordText().replace("\n","<br>");
+  $("shareBtn").textContent="シェア文をコピー";
+  $("cardWt").textContent=F.kg+"kg";
+  $("cardLn").textContent="全長 "+F.cm+"cm";
+  var b=$("cardBest"); b.textContent=""; b.className="best";
+  var d=new Date();
+  $("cardDate").textContent=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"　銀造丸";
+  $("card").style.display="flex";
+}
 requestAnimationFrame(frame);
 
 /* 検証用フック（画面には出ない） */
