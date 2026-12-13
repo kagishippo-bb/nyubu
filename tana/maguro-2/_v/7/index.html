@@ -13,45 +13,45 @@
   canvas{display:block;width:100%;height:100%}
   .pill{position:absolute;left:50%;top:2.2%;transform:translateX(-50%);z-index:6;display:none;
     font-weight:800;color:#fff;padding:.45em 1.1em;border-radius:999px;white-space:nowrap;
-    font-size:clamp(18px,6vw,26px);text-shadow:0 2px 4px rgba(0,0,0,.35);
+    font-size:clamp(18px,6cqw,26px);text-shadow:0 2px 4px rgba(0,0,0,.35);
     box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
   .pill.reel{background:#1faa4d}.pill.release{background:#e0342b}.pill.wait{background:#e8a13a}
   .pill.shock{animation:pulse .3s ease-in-out infinite alternate}
   @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.13)}}
   #bigMsg{position:absolute;left:0;top:40%;width:100%;z-index:6;text-align:center;display:none;
-    font-size:clamp(34px,11vw,48px);font-weight:800;color:#fff;pointer-events:none;
+    font-size:clamp(34px,11cqw,48px);font-weight:800;color:#fff;pointer-events:none;
     text-shadow:0 3px 8px rgba(0,0,0,.6)}
   #subMsg{position:absolute;left:0;top:calc(40% + 62px);width:100%;z-index:6;text-align:center;display:none;
-    font-size:clamp(15px,4.5vw,19px);font-weight:700;color:#fff;pointer-events:none;
+    font-size:clamp(15px,4.5cqw,19px);font-weight:700;color:#fff;pointer-events:none;
     text-shadow:0 2px 5px rgba(0,0,0,.65)}
   #pressBtn{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);z-index:7;display:none;
     width:46%;aspect-ratio:2.35;border:none;border-radius:999px;cursor:pointer;
-    font-family:inherit;font-size:clamp(22px,7vw,30px);font-weight:800;color:#fff;
+    font-family:inherit;font-size:clamp(22px,7cqw,30px);font-weight:800;color:#fff;
     background:#1faa4d;box-shadow:0 6px 0 #147a37,0 10px 22px rgba(0,0,0,.35);
     text-shadow:0 2px 3px rgba(0,0,0,.3);touch-action:none}
   #pressBtn.release{background:#e0342b;box-shadow:0 6px 0 #a51f18,0 10px 22px rgba(0,0,0,.35)}
   #pressBtn.held{transform:translateX(-50%) scale(.94);filter:brightness(1.18)}
   .panel{position:absolute;left:50%;transform:translateX(-50%);z-index:8;text-align:center}
   #titleBox{top:6%;width:94%;display:block;pointer-events:none}
-  #titleBox .t1{font-size:clamp(15px,4.6vw,19px);font-weight:800;color:#fff;letter-spacing:.35em;
+  #titleBox .t1{font-size:clamp(15px,4.6cqw,19px);font-weight:800;color:#fff;letter-spacing:.35em;
     text-shadow:0 2px 6px rgba(0,0,0,.45)}
-  #titleBox .t2{font-size:clamp(38px,12vw,52px);font-weight:800;color:#fff;line-height:1.12;
+  #titleBox .t2{font-size:clamp(38px,12cqw,52px);font-weight:800;color:#fff;line-height:1.12;
     text-shadow:0 3px 0 #b3541e,0 6px 14px rgba(0,0,0,.45)}
   #titleFoot{bottom:calc(9% + 78px);width:94%;display:block;pointer-events:none}
   #titleFoot .t3{display:inline-block;padding:.22em .9em;border-radius:999px;
     background:rgba(8,38,63,.62);box-shadow:0 3px 10px rgba(0,0,0,.3);
-    font-size:clamp(16px,5vw,21px);font-weight:800;color:#fff;
+    font-size:clamp(16px,5cqw,21px);font-weight:800;color:#fff;
     text-shadow:0 2px 6px rgba(0,0,0,.55)}
   #titleFoot .t3 .g{color:#7dff9e}#titleFoot .t3 .r{color:#ff9d94}
   #bestLine{margin-top:6px;font-size:14px;font-weight:700;color:#eaf7ff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
   /* maguro-14：部の最高記録の札（クロマグロ・手で更新） */
   #clubRecord{display:inline-block;margin-top:8px;padding:.32em 1em;border-radius:12px;
     background:linear-gradient(#ffe98a,#f7c948);border:2.5px solid #8a5a08;color:#4a2c00;
-    font-size:clamp(13px,4vw,16px);font-weight:800;line-height:1.35;
+    font-size:clamp(13px,4cqw,16px);font-weight:800;line-height:1.35;
     box-shadow:0 4px 14px rgba(0,0,0,.35)}
   .btn{border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-weight:800;
     background:#ffb52e;color:#4a2c00;box-shadow:0 5px 0 #c77f0a,0 10px 20px rgba(0,0,0,.3);
-    font-size:clamp(21px,6.5vw,27px);padding:.55em 1.5em}
+    font-size:clamp(21px,6.5cqw,27px);padding:.55em 1.5em}
   .btn:active{transform:scale(.96)}
   #startBtn{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:8}
   #startBtn:active{transform:translateX(-50%) scale(.96)}
@@ -108,9 +108,9 @@
   /* クロマグロのエンディング（仮置き。動画ができたら ENDING_VIDEO_SRC に入れて差しかえる） */
   #ending{position:absolute;inset:0;z-index:20;display:none;text-align:center;color:#fff;overflow:hidden;
     background:radial-gradient(circle at 50% 34%,#ffe98a 0,#f7b733 34%,#c65d12 68%,#5e2408 100%)}
-  #ending .eTitle{margin-top:11%;padding:0 10px;font-size:clamp(26px,7.6vw,34px);font-weight:800;line-height:1.25;
+  #ending .eTitle{margin-top:11%;padding:0 10px;font-size:clamp(26px,7.6cqw,34px);font-weight:800;line-height:1.25;
     text-shadow:0 3px 0 rgba(120,50,0,.55),0 6px 18px rgba(0,0,0,.4)}
-  #ending .eSub{margin-top:10px;font-size:clamp(17px,5vw,22px);font-weight:800;
+  #ending .eSub{margin-top:10px;font-size:clamp(17px,5cqw,22px);font-weight:800;
     text-shadow:0 2px 8px rgba(0,0,0,.45)}
   #ending .notes{position:relative;height:250px;margin-top:2%}
   #ending .note{position:absolute;font-weight:800;color:#fff8dc;
@@ -118,7 +118,7 @@
   @keyframes noteFloat{from{transform:translateY(8px) rotate(-6deg)}to{transform:translateY(-14px) rotate(7deg)}}
   #ending .plaque{display:inline-block;margin-top:2%;padding:14px 22px;border-radius:14px;
     background:linear-gradient(#a9743c,#7a4e2c);border:4px solid #5a3a22;color:#fff3cf;
-    font-size:clamp(20px,6vw,27px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+    font-size:clamp(20px,6cqw,27px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.4)}
   #ending .thanks{margin-top:12px;font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.45)}
   #endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:#000}
   #endingSkip{position:absolute;top:12px;right:12px;z-index:5;display:none;padding:8px 16px;border:2px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
@@ -304,13 +304,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-19</div>
+  <div id="ver">maguro-20</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-19・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-20・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -1338,6 +1338,10 @@ function draw(){
     ctx.fillStyle="#fff"; ctx.font="800 19px 'Hiragino Maru Gothic ProN',sans-serif";
     ctx.textAlign="center"; ctx.strokeStyle="rgba(10,40,60,.6)"; ctx.lineWidth=4;
     ctx.strokeText("上にはじいて！",0,74); ctx.fillText("上にはじいて！",0,74);
+    if(!("ontouchstart" in window)){   /* maguro-20：パソコンの時だけ小さく */
+      ctx.font="800 14px 'Hiragino Maru Gothic ProN',sans-serif";
+      ctx.strokeText("↑キーでも あがる",0,100); ctx.fillText("↑キーでも あがる",0,100);
+    }
     ctx.restore();
   }
   /* 張りが強いと画面のふちが赤く（数値バーなし） */
