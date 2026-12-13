@@ -303,13 +303,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-17</div>
+  <div id="ver">maguro-18</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-17・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-18・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -1400,6 +1400,29 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 showTitle();
+/* maguro-18：BJさんがiPhoneで動画を確かめる入り口 ?mitame=ending（12/18公開版では外す）。
+   クロマグロを釣ったカード（仮258kg）から始まる。記録・自己ベストには何も残さない */
+if(/[?&]mitame=ending(?:&|$)/.test(location.search)){
+  F=makeFish(258,null,"kuromaguro"); state="card"; pressed=false;
+  $("titleBox").style.display="none"; $("titleFoot").style.display="none"; $("startBtn").style.display="none";
+  $("cardNo").textContent="銀造丸（みため）";
+  $("cardEp").textContent=F.epithet;
+  $("cardSpecies").innerHTML="<span style=\"white-space:nowrap\">"+F.species.name+"</span>"+
+    '<span class="diff">難しさ '+'★'.repeat(F.species.diff)+'☆'.repeat(5-F.species.diff)+'</span>';
+  ["cg0","cg1","cg2","cg3"].forEach(function(id,i){ $(id).setAttribute("stop-color",F.species.colors[i]); });
+  $("ginzoLine").innerHTML="<span style=\"white-space:nowrap\">コイツだゾウ！</span> <span style=\"white-space:nowrap\">本マグロだゾウ！</span>";
+  $("speciesRecord").innerHTML=speciesRecordHtml();
+  $("cardBtn").textContent="エンディングへ";
+  var ccr=$("cardClubRecord"); ccr.style.display="block";
+  ccr.textContent=clubRecordExceeded() ? "部の最高記録を超えた！" : clubRecordText().replace("\n","　");
+  $("shareBtn").textContent="シェア文をコピー";
+  $("cardWt").textContent=F.kg+"kg";
+  $("cardLn").textContent="全長 "+F.cm+"cm";
+  var b=$("cardBest"); b.textContent=""; b.className="best";
+  var d=new Date();
+  $("cardDate").textContent=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"　銀造丸";
+  $("card").style.display="flex";
+}
 requestAnimationFrame(frame);
 
 /* 検証用フック（画面には出ない） */
