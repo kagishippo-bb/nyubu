@@ -120,6 +120,7 @@
     font-size:clamp(20px,6vw,27px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.4)}
   #ending .thanks{margin-top:12px;font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.45)}
   #endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:#000}
+  #endingSkip{position:absolute;top:12px;right:12px;z-index:5;display:none;padding:8px 16px;border:2px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
   #endingBtns{position:absolute;left:0;bottom:7%;width:100%}
   #endingBtns .btn{margin:0 5px;font-size:20px;padding:.5em 1.15em}
   #ver{position:absolute;right:8px;bottom:6px;z-index:5;font-size:11px;color:rgba(255,255,255,.75);
@@ -286,6 +287,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <div id="ending">
     <video id="endingVideo" playsinline></video>
+    <button id="endingSkip" type="button">とばす</button>
     <div id="endingPlace">
       <div class="eTitle">クロマグロを<br>釣ったね、おめでとう！</div>
       <div class="eSub">♪ 喜びの歌 ♪</div>
@@ -301,13 +303,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-16</div>
+  <div id="ver">maguro-17</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-16・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-17・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -675,10 +677,12 @@ function showEnding(){
     v.src=ENDING_VIDEO_SRC; v.style.display="block";
     $("endingPlace").style.display="none";
     $("endingBtns").style.display="none";   /* 動画の間はボタンを隠し、終わってから出す */
-    var showBtns=function(){ $("endingBtns").style.display="block"; };
+    $("endingSkip").style.display="block";   /* maguro-17：飛ぶのは小さな「とばす」だけ。さわっても続く */
+    var showBtns=function(){ $("endingSkip").style.display="none"; $("endingBtns").style.display="block"; };
     v.onended=showBtns;
     v.onerror=function(){ v.style.display="none"; $("endingPlace").style.display="block"; showBtns(); };
-    v.onclick=function(){ try{v.pause();}catch(e){} showBtns(); };   /* タップで止めて先へ進める */
+    v.onclick=function(){};   /* さわっても飛ばない */
+    $("endingSkip").onclick=function(){ try{v.pause();}catch(e){} showBtns(); };
     var pr=v.play();
     if(pr&&pr.catch) pr.catch(function(){ v.style.display="none"; $("endingPlace").style.display="block"; showBtns(); });
   }

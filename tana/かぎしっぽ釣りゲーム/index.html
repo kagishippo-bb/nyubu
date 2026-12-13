@@ -13,6 +13,8 @@
   canvas{display:block;touch-action:none}
   #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff3df;font-size:18px;line-height:1.4}
   #endingVideo{position:absolute;inset:0;width:100%;height:100%;background:#000;display:none;object-fit:contain}
+  #endingSkip{position:absolute;top:12px;right:12px;display:none;z-index:5;padding:8px 16px;border:2px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
+  #endingPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:5;padding:18px 34px;border:3px solid #5a3a1e;border-radius:999px;background:#e06f1d;color:#fff;font-size:22px;font-weight:bold;font-family:inherit;cursor:pointer;white-space:nowrap}
   #endingSize{position:absolute;display:none;opacity:0;pointer-events:none;white-space:nowrap;transform:translate(-50%,-50%);color:#C4501E;font-weight:bold;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;line-height:1}
 </style>
 
@@ -92,7 +94,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
 </head>
 <body>
-<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="カギしっぽ釣りゲーム。ドラ・タマ・ミケから選んだ猫が竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、画面の下半分で円を描くように指を回して巻き上げ、魚が走ったら指を止めます。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video><div id="endingSize"></div></div>
+<div id="wrap"><canvas id="game" width="720" height="1080" role="img" aria-label="カギしっぽ釣りゲーム。ドラ・タマ・ミケから選んだ猫が竿とリールで釣りをします。押して離してルアーを投げ、魚がかかったら、画面の下半分で円を描くように指を回して巻き上げ、魚が走ったら指を止めます。"></canvas><div id="loading">よみこみ中…</div><video id="endingVideo" playsinline preload="auto"></video><div id="endingSize"></div><button id="endingSkip" type="button">とばす</button><button id="endingPlay" type="button">タップで 動画を 見る</button></div>
 <p style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">カギしっぽ釣りゲーム：押して離してルアーを投げ、魚がかかったら画面の下半分で円を描くように指を回して巻き上げる釣りゲームです。魚が走っている間に回し続けるとルアーのかぎが開いて逃げられます。止めすぎても糸がたるんで逃げられます。</p>
 <script>
 (function(){
@@ -158,6 +160,13 @@ function endingSizeHide(){
   if(!endingSizeEl) endingSizeEl=document.getElementById('endingSize');
   if(endingSizeEl){ endingSizeEl.style.display='none'; endingSizeEl.style.opacity=0; }
 }
+var endingTapPending=false;   /* 版3-45：金のカードは指を離した瞬間に動画を始める（iPhoneで音つきplayが断られないように） */
+function endingBtnShow(id,on){ var el=document.getElementById(id); if(el) el.style.display=on?'block':'none'; }
+function endingVideoFailed(){
+  endingSizeHide(); endingBtnShow('endingSkip',true); endingBtnShow('endingPlay',true);
+  if(endingVideoEl) endingVideoEl.style.display='none';
+  if(result&&result.ending) result.ending.videoFailed=true;
+}
 function endingVideoShow(){
   if(!ENDING_VIDEO_SRC) return false;
   if(!endingVideoEl) endingVideoEl=document.getElementById('endingVideo');
@@ -165,20 +174,24 @@ function endingVideoShow(){
   if(!endingVideoEl.__wired){
     endingVideoEl.__wired=true;
     endingVideoEl.addEventListener('ended',function(){ if(result&&result.ending&&result.ending.phase==='video') advanceEnding(); });
-    endingVideoEl.addEventListener('error',function(){ endingSizeHide(); endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
-    endingVideoEl.addEventListener('pointerdown',function(e){ e.preventDefault(); if(result&&result.ending&&result.ending.phase==='video') advanceEnding(); });   /* 動画の上でも、タップで進める */
+    endingVideoEl.addEventListener('error',function(){ endingVideoFailed(); });
+    endingVideoEl.addEventListener('pointerdown',function(e){ e.preventDefault(); });   /* 版3-45：さわっても飛ばない。飛ぶのは「とばす」だけ */
+    var skipEl=document.getElementById('endingSkip'), playEl=document.getElementById('endingPlay');
+    if(skipEl) skipEl.addEventListener('pointerup',function(e){ e.preventDefault(); if(result&&result.ending&&result.ending.phase==='video') advanceEnding(); });
+    if(playEl) playEl.addEventListener('pointerup',function(e){ e.preventDefault(); if(result&&result.ending&&result.ending.phase==='video'){ result.ending.videoFailed=false; endingVideoShow(); } });   /* 指を離した瞬間にplayし直す */
   }
   try{
     if(endingVideoEl.getAttribute('src')!==ENDING_VIDEO_SRC) endingVideoEl.src=ENDING_VIDEO_SRC;
     endingVideoEl.style.display='block';
+    endingBtnShow('endingSkip',true); endingBtnShow('endingPlay',false);
     if(result&&result.fish) endingSizeShow(result.fish.cm);
     var pr=endingVideoEl.play();
-    if(pr&&pr.catch) pr.catch(function(){ endingSizeHide(); endingVideoHide(); if(result&&result.ending) result.ending.videoFailed=true; });
+    if(pr&&pr.catch) pr.catch(function(){ endingVideoFailed(); });
     return true;
   }catch(e){ return false; }
 }
 function endingVideoHide(){
-  endingSizeHide();
+  endingSizeHide(); endingBtnShow('endingSkip',false); endingBtnShow('endingPlay',false);
   if(!endingVideoEl) endingVideoEl=document.getElementById('endingVideo');
   if(!endingVideoEl) return;
   try{ endingVideoEl.pause(); }catch(e){}
@@ -2412,7 +2425,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-44',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-45',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2451,7 +2464,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-44',W-12,H-14);
+  ctx.fillText('版3-45',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -3815,18 +3828,7 @@ function drawEnding(){
   } else {
     /* 動画の場所：動画が流れていない時（読み込み失敗）だけ仮表示を出す。
        動画が流れている間は <video> が画面を覆うので、こちらは暗幕だけになる */
-    if(!ENDING_VIDEO_SRC||result.ending.videoFailed){
-      panel(90,320,540,400);
-      ctx.fillStyle=OUT; ctx.font='bold 33px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.fillText('エンディング動画は',W/2,462);
-      ctx.fillText('ここに 入ります',W/2,514);
-      ctx.font='bold 22px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a5a2e';
-      ctx.fillText('ぬしを釣った人だけが見られる動画です',W/2,580);
-      ctx.font='bold 20px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.fillText('（動画が流れない時は、このまま進めます）',W/2,618);
-      ctx.fillStyle='rgba(122,84,40,0.55)'; ctx.font='bold 19px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.fillText('タップで すすむ',W/2,678);
-    }
+    /* 版3-45：流れない時は仮の字を出さず、「タップで 動画を 見る」ボタンだけ出す（暗幕の上） */
   }
 }
 function drawEscaped(){
@@ -3983,6 +3985,7 @@ canvas.addEventListener('pointerdown',function(e){
         if(p.x>=endingBackBtn.x&&p.x<=endingBackBtn.x+endingBackBtn.w&&p.y>=endingBackBtn.y&&p.y<=endingBackBtn.y+endingBackBtn.h){ soundTap(); advanceEnding(); return; }
         return;
       }
+      if(result.ending.phase==='card'){ endingTapPending=true; return; }   /* 版3-45：指を離した瞬間に動画を始める */
       advanceEnding(); return;
     }   /* ぬしのエンディング（金のカード→動画→大きなボタン） */
     if(p.x>=mangaBtn.x&&p.x<=mangaBtn.x+mangaBtn.w&&p.y>=mangaBtn.y&&p.y<=mangaBtn.y+mangaBtn.h){ soundTap(); if(TEST.on) TEST.log.push('manga:open'); try{ window.open(MANGA_URL,'_blank'); }catch(e){} return; }   /* 版3-16：漫画への道 */
@@ -4021,6 +4024,7 @@ window.addEventListener('pointermove',function(e){
   if(state==='fight'&&(rot.down||e.pointerType==='mouse')){ if(e.pointerType==='mouse'&&!rot.down){rot.down=true;rotReset();} rotPush(p.x,p.y); }   /* 版3-18：指の円の軌跡が巻き上げになる */
 },{passive:true});
 window.addEventListener('pointerup',function(e){
+  if(endingTapPending){ endingTapPending=false; if(state==='caught'&&result&&result.ending&&result.ending.phase==='card') advanceEnding(); }
   if(shakeTapPending){ shakeTapPending=false; var sp=toGame(e.clientX,e.clientY); if(state==='ready'&&sp.x>=shakeBtn.x&&sp.x<=shakeBtn.x+shakeBtn.w&&sp.y>=shakeBtn.y&&sp.y<=shakeBtn.y+shakeBtn.h){ enableShake(); soundTap(); } gesture=null; rot.down=false; waitDrag=null; return; }
   if(state==='pulling'&&pull&&(pull.id===null||e.pointerId===pull.id)){
     var pp=toGame(e.clientX,e.clientY);
@@ -4033,7 +4037,7 @@ window.addEventListener('pointerup',function(e){
   rot.down=false;
   waitDrag=null;
 });
-window.addEventListener('pointercancel',function(){ shakeTapPending=false; cancelPull(); gesture=null; rot.down=false; waitDrag=null; });
+window.addEventListener('pointercancel',function(){ shakeTapPending=false; endingTapPending=false; cancelPull(); gesture=null; rot.down=false; waitDrag=null; });
 canvas.addEventListener('touchstart',function(e){ e.preventDefault(); },{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('dblclick',function(e){e.preventDefault();});
