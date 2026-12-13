@@ -1,0 +1,15 @@
+/* ① files.headFunbaru などと同じ所に1行：files.tailKagi='data:image/png;base64,…'（素材/tailKagi.png） */
+/* ② 今の drawDoraTail を、丸ごと次に入れかえる */
+function drawDoraTail(){   /* 版3-43：ドラは短いカギしっぽ（素材/tailKagi.png・つけねは絵の22,150）。長いしっぽは使わない */
+  if(selectedCat!=='dora') return;
+  var img=IMG.tailKagi; if(!img||!img.complete||!img.naturalWidth) return;
+  var k=SZ.body.w/380, low=(state==='fight'||state==='escaped');   /* low＝体B（ふんばり） */
+  var bx=low?240:230, by=low?290:345, rot=low?-0.35:0;
+  if(state==='escaped'&&T<zannenUntil){ by=300; rot=1.05; }   /* しょんぼり */
+  if((state==='caught'&&T<tailPinUntil)||(state==='fight'&&T<kagiUntil)){   /* ピーン */
+    var rest=((state==='caught')?tailPinUntil:kagiUntil)-T;
+    rot-=0.35+Math.sin(rest*9)*0.05*Math.max(0,rest);
+  }
+  ctx.save(); ctx.translate(DORA.x+bx*k,DORA.y+by*k); ctx.rotate(rot); ctx.scale(k*0.62,k*0.62);
+  ctx.drawImage(img,-22,-150); ctx.restore();
+}
