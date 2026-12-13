@@ -119,7 +119,7 @@
     background:linear-gradient(#a9743c,#7a4e2c);border:4px solid #5a3a22;color:#fff3cf;
     font-size:clamp(20px,6vw,27px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.4)}
   #ending .thanks{margin-top:12px;font-size:16px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.45)}
-  #endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+  #endingVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none;background:#000}
   #endingBtns{position:absolute;left:0;bottom:7%;width:100%}
   #endingBtns .btn{margin:0 5px;font-size:20px;padding:.5em 1.15em}
   #ver{position:absolute;right:8px;bottom:6px;z-index:5;font-size:11px;color:rgba(255,255,255,.75);
@@ -301,13 +301,13 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <button class="btn" id="againBtn">もう1回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-15</div>
+  <div id="ver">maguro-16</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-15・マグロ5種類）
+   ギンゾー マグロ一本釣り（maguro-16・マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -371,7 +371,7 @@ function rollSpecies(first){
   return SPECIES[SPECIES.length-1];
 }
 /* エンディング動画ができたら、ここにファイル名を入れる（仮置き画面と差しかわる） */
-var ENDING_VIDEO_SRC = "";
+var ENDING_VIDEO_SRC = "ending2.mp4";   /* maguro-16：BJ OKのエンディング②（48.3秒） */
 /* ★部の最高記録・クロマグロ（手で更新する所はここ1か所だけ）★
    記録が出たら null を {kg:258, name:'BJさん', date:'2026-12-20'} の形に書きかえる。
    kg は重さ、name は釣った人の名前、date は釣った日。釣りゲーム版3-31とそろえた形。 */
@@ -671,8 +671,17 @@ function showEnding(){
     notes.appendChild(d); });
   $("ending").style.display="block";
   var v=$("endingVideo");
-  if(ENDING_VIDEO_SRC){ v.src=ENDING_VIDEO_SRC; v.style.display="block";
-    $("endingPlace").style.display="none"; v.play().catch(function(){}); }
+  if(ENDING_VIDEO_SRC){
+    v.src=ENDING_VIDEO_SRC; v.style.display="block";
+    $("endingPlace").style.display="none";
+    $("endingBtns").style.display="none";   /* 動画の間はボタンを隠し、終わってから出す */
+    var showBtns=function(){ $("endingBtns").style.display="block"; };
+    v.onended=showBtns;
+    v.onerror=function(){ v.style.display="none"; $("endingPlace").style.display="block"; showBtns(); };
+    v.onclick=function(){ try{v.pause();}catch(e){} showBtns(); };   /* タップで止めて先へ進める */
+    var pr=v.play();
+    if(pr&&pr.catch) pr.catch(function(){ v.style.display="none"; $("endingPlace").style.display="block"; showBtns(); });
+  }
   else { v.style.display="none"; $("endingPlace").style.display="block";
     /* 喜びの歌の仮の音（動画が入るまでの仮置き） */
     [523,587,659,784,659,587,523,440,523].forEach(function(f,i){
@@ -1375,8 +1384,8 @@ $("cardBtn").addEventListener("click",function(){
 $("shareBtn").addEventListener("click",function(){ copyShareText(); });
 $("mangaBtn").addEventListener("click",function(){
   try{ window.open(MANGA_URL,"_blank"); }catch(e){} });
-$("endingAgainBtn").addEventListener("click",function(){ startCast(); });
-$("endingTitleBtn").addEventListener("click",function(){ showTitle(); });
+$("endingAgainBtn").addEventListener("click",function(){ try{$("endingVideo").pause();}catch(e){} startCast(); });
+$("endingTitleBtn").addEventListener("click",function(){ try{$("endingVideo").pause();}catch(e){} showTitle(); });
 
 /* ---------- ループ ---------- */
 var lastTs=0;

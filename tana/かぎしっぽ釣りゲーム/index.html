@@ -116,17 +116,18 @@ var TS=1; (function(){ var m=/[?&]ts=([0-9.]+)/.exec(location.search); if(m)TS=p
    動画ファイル（MP4）が届いたら、この index.html と同じ場所に置き、
    下の ENDING_VIDEO_SRC にそのファイル名を書くだけで、受け口がそのまま本番になる。
    空文字の間は、動画の場所に仮表示が出る（タップで進める） */
-var ENDING_VIDEO_SRC='ending-nushi.mp4';   /* 版3-15：字なし版（定規の下は空けてある）。大きさは下の重ね字で出す */
+var ENDING_VIDEO_SRC='ending1.mp4';   /* 版3-44：BJ OKのエンディング①（41.2秒）。ending-nushi.mp4は流さず残す */
+var SHOW_STEAL_SCENE=false;   /* 版3-44：動画と同じお話なので持ち帰り場面は飛ばす（消さず切りかえで残す） */
 var endingVideoEl=null;
 var endingSizeEl=null, endingSizeRaf=0;
 /* 版3-15：実際に釣れた大きさを動画に重ねる（ドラ社長の指定）。
-   文「ぬし　全長 ○○.○cm！」・9.4秒から最後まで（カメラが止まってから）0.3秒でふわっと・
+   文「ぬし　全長 ○○.○cm！」・0.5秒から出し1.5秒で消す（版3-44）・
    字の真ん中は動画の横38.2%・縦47.3%・大きさは動画の高さの2.3%・色#C4501E・丸ゴシック。
    位置と大きさは、object-fit:contain で実際に映っている動画の範囲を基準にする */
 function endingSizeLayout(){
   if(!endingVideoEl||!endingSizeEl) return;
   var ew=endingVideoEl.clientWidth, eh=endingVideoEl.clientHeight;
-  var vw=endingVideoEl.videoWidth||1440, vh=endingVideoEl.videoHeight||2160;
+  var vw=endingVideoEl.videoWidth||720, vh=endingVideoEl.videoHeight||1080;
   var sc=Math.min(ew/vw, eh/vh), cw=vw*sc, ch=vh*sc;
   var ox=(ew-cw)/2, oy=(eh-ch)/2;
   endingSizeEl.style.left=(ox+cw*0.382)+'px';
@@ -137,7 +138,7 @@ function endingSizeTick(){
   endingSizeRaf=0;
   if(!endingVideoEl||!endingSizeEl||endingVideoEl.style.display==='none') return;
   var t=endingVideoEl.currentTime||0;
-  var o=t<9.4?0:Math.min(1,(t-9.4)/0.3);
+  var o=(t<0.5||t>=1.5)?0:Math.min(1,(t-0.5)/0.2,(1.5-t)/0.2);
   endingSizeEl.style.opacity=o;
   endingSizeLayout();
   if(!endingVideoEl.ended) endingSizeRaf=requestAnimationFrame(endingSizeTick);
@@ -2411,7 +2412,7 @@ function drawTitle(){
   ctx.fillText('タップで はじめる',0,2);
   ctx.restore();
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(122,84,40,0.6)'; ctx.textAlign='right';
-  ctx.fillText('版3-43',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
+  ctx.fillText('版3-44',W-12,H-14);   /* 版の印：BJさんが最新の物を遊んでいるか目で確かめられるように（12/3） */
 }
 function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選ぶ画面 */
   ctx.fillStyle='rgba(43,26,14,0.45)'; ctx.fillRect(0,0,W,H);
@@ -2450,7 +2451,7 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
   ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('カードを タップして えらぼう',W/2,964);
   ctx.fillStyle=OUT; ctx.fillText('カードを タップして えらぼう',W/2,964);
   ctx.font='17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='rgba(255,248,232,0.85)'; ctx.textAlign='right';
-  ctx.fillText('版3-43',W-12,H-14);
+  ctx.fillText('版3-44',W-12,H-14);
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -2469,6 +2470,7 @@ function drawReadyHint(){
   }
 }
 var againBtn={x:200,y:0,w:320,h:80}; var catBtn2={x:200,y:0,w:320,h:64};
+var maguroGoBtn={x:90,y:470,w:540,h:110}; var endingBackBtn={x:210,y:620,w:300,h:72};   /* 版3-44：動画のあとの大きなボタンと結果へ戻るボタン */
 var cardBtn={x:64,y:892,w:272,h:68};
 var shareBtn={x:384,y:892,w:272,h:68};   /* 版3-31：シェア文をコピー（カード保存のとなり） */
 var mangaBtn={x:150,y:968,w:420,h:64};   /* 版3-16：終わりの画面から漫画への1ボタン */       /* 釣果カードを作るボタン（釣れた画面） */
@@ -2926,7 +2928,7 @@ function drawCaught(){
     ctx.fillStyle='#a33327'; rr(W/2-270,820+layDy,540,48,24); ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.fillStyle='#fff'; ctx.font='bold 23px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText('ギンゾーマグロ一本釣りモード かいきん（近日）',W/2,845+layDy);
+    ctx.fillText('ギンゾーマグロ一本釣りモード かいきん',W/2,845+layDy);
   }
   if(!isHiroimono(f.species)){
     cardBtn.y=(f.species==='nushi')?Math.max(884,868+layDy+8):(result.isNewZukan?Math.max(884,778+layDy+48+16):884);   /* ぬしの帯が下がった分だけ下げる（版3-5）。下に漫画ボタンの段を置く分、少し上から（版3-31） */
@@ -3716,7 +3718,7 @@ function drawStealScene(){
     ctx.fillStyle='#ffd94d'; ctx.font='bold 31px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.fillText('ギンゾーマグロ一本釣りモード',W/2,468);
     ctx.fillStyle='#fff'; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.fillText('かいきん！（近日）',W/2,510);
+    ctx.fillText('かいきん！',W/2,510);
     ctx.globalAlpha=0.8; ctx.font='bold 21px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.fillText('タップで もどる',W/2,600);
     ctx.globalAlpha=1;
@@ -3742,10 +3744,16 @@ function advanceEnding(){
     result.ending.phase='video'; result.ending.t=0;
     soundTap();
     if(TEST.on) TEST.log.push('ending:video');
-    endingVideoShow();
+    if(!endingVideoShow()) result.ending.videoFailed=true;
     return;
   }
-  /* 動画の場面：タップか、動画の終わり（'ended' からも呼ばれる）で、結果の画面に戻る */
+  if(result.ending.phase==='video'){
+    /* 動画の終わり（またはタップ・読み込み失敗）：自動では移らず、大きなボタンの画面へ */
+    endingVideoHide();
+    result.ending.phase='after'; result.ending.t=0;
+    if(TEST.on) TEST.log.push('ending:after');
+    return;
+  }
   endingVideoHide();
   result.ending=null;
   if(TEST.on) TEST.log.push('ending:end');
@@ -3792,8 +3800,20 @@ function drawEnding(){
     ctx.textAlign='center';
     ctx.fillStyle='rgba(255,243,223,0.85)'; ctx.font='bold 21px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.fillText('タップで すすむ',W/2,gy+gh+40);
+  } else if(result.ending.phase==='after'){
+    /* 版3-44：動画のあとは大きなボタン1つ。自動では移らない。結果の画面にも戻れる */
+    ctx.fillStyle='#fff3df'; ctx.font='bold 34px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText('マグロ一本釣りモード',W/2,392);
+    ctx.fillStyle='#c23b2a'; rr(maguroGoBtn.x,maguroGoBtn.y,maguroGoBtn.w,maguroGoBtn.h,55); ctx.fill();
+    ctx.lineWidth=6; ctx.strokeStyle=OUT; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='bold 44px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText('マグロ一本釣りへ',W/2,maguroGoBtn.y+58);
+    ctx.fillStyle='#fff8e8'; rr(endingBackBtn.x,endingBackBtn.y,endingBackBtn.w,endingBackBtn.h,36); ctx.fill();
+    ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
+    ctx.fillStyle=OUT; ctx.font='bold 28px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillText('結果にもどる',W/2,endingBackBtn.y+38);
   } else {
-    /* ②〜⑤の動画の場所：動画が流れていない時（ファイル未着・読み込み失敗）だけ仮表示を出す。
+    /* 動画の場所：動画が流れていない時（読み込み失敗）だけ仮表示を出す。
        動画が流れている間は <video> が画面を覆うので、こちらは暗幕だけになる */
     if(!ENDING_VIDEO_SRC||result.ending.videoFailed){
       panel(90,320,540,400);
@@ -3803,9 +3823,9 @@ function drawEnding(){
       ctx.font='bold 22px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a5a2e';
       ctx.fillText('ぬしを釣った人だけが見られる動画です',W/2,580);
       ctx.font='bold 20px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.fillText('（ファイルが届いたら、差し込むだけで流れます）',W/2,618);
+      ctx.fillText('（動画が流れない時は、このまま進めます）',W/2,618);
       ctx.fillStyle='rgba(122,84,40,0.55)'; ctx.font='bold 19px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.fillText('タップで もどる',W/2,678);
+      ctx.fillText('タップで すすむ',W/2,678);
     }
   }
 }
@@ -3957,11 +3977,23 @@ canvas.addEventListener('pointerdown',function(e){
     if(result.sakujiScene){ result.sakujiScene=false; soundTap(); return; }   /* サクジ監督の場面は、どこを触っても閉じて結果の画面に戻る */
     if(result.sakujiPending){ result.sakujiPending=false; result.sakujiScene=true; soundTap(); return; }   /* 結果の画面 → タップ → 知らせ（版3-11） */
     if(result.stealScene){ advanceSteal(); return; }   /* ぬし持ち帰り場面：タップで次の場面へ */
-    if(result.ending){ advanceEnding(); return; }   /* ぬしのエンディング（金のカード→動画）の間：タップで次の場面へ（版3-8） */
+    if(result.ending){
+      if(result.ending.phase==='after'){
+        if(p.x>=maguroGoBtn.x&&p.x<=maguroGoBtn.x+maguroGoBtn.w&&p.y>=maguroGoBtn.y&&p.y<=maguroGoBtn.y+maguroGoBtn.h){ soundTap(); if(TEST.on) TEST.log.push('ending:maguro'); try{ window.location.href='../maguro-2/'; }catch(e){} return; }
+        if(p.x>=endingBackBtn.x&&p.x<=endingBackBtn.x+endingBackBtn.w&&p.y>=endingBackBtn.y&&p.y<=endingBackBtn.y+endingBackBtn.h){ soundTap(); advanceEnding(); return; }
+        return;
+      }
+      advanceEnding(); return;
+    }   /* ぬしのエンディング（金のカード→動画→大きなボタン） */
     if(p.x>=mangaBtn.x&&p.x<=mangaBtn.x+mangaBtn.w&&p.y>=mangaBtn.y&&p.y<=mangaBtn.y+mangaBtn.h){ soundTap(); if(TEST.on) TEST.log.push('manga:open'); try{ window.open(MANGA_URL,'_blank'); }catch(e){} return; }   /* 版3-16：漫画への道 */
     if(!isHiroimono(result.fish.species)&&p.x>=shareBtn.x&&p.x<=shareBtn.x+shareBtn.w&&p.y>=shareBtn.y&&p.y<=shareBtn.y+shareBtn.h){ soundTap(); copyShareText(); return; }   /* 版3-31 */
     if(!isHiroimono(result.fish.species)&&p.x>=cardBtn.x&&p.x<=cardBtn.x+cardBtn.w&&p.y>=cardBtn.y&&p.y<=cardBtn.y+cardBtn.h){ soundTap(); makeCatchCard(); return; }
-    if(result.fish.species==='nushi'&&!result.stealPlayed){ result.stealScene=true; result.stealPlayed=true; result.stealT=0; soundTap(); if(TEST.on) TEST.log.push('steal:start'); return; }   /* ぬしを釣ったら、金色の結果のあとに短い場面 */
+    if(result.fish.species==='nushi'&&!result.stealPlayed){
+      result.stealPlayed=true; soundTap();
+      if(SHOW_STEAL_SCENE){ result.stealScene=true; result.stealT=0; if(TEST.on) TEST.log.push('steal:start'); }
+      else if(!result.endingPlayed){ startEnding(); }   /* 版3-44：持ち帰り場面を飛ばし、金のカード→動画へ */
+      return;
+    }
     if(p.x>=catBtn2.x&&p.x<=catBtn2.x+catBtn2.w&&p.y>=catBtn2.y&&p.y<=catBtn2.y+64){ soundTap(); state='select'; return; }
     if(p.x>=againBtn.x&&p.x<=againBtn.x+againBtn.w&&p.y>=againBtn.y&&p.y<=againBtn.y+againBtn.h){ soundTap(); backToReady(); }
     return;
@@ -4086,6 +4118,9 @@ function endingTestTick(){
   }
   else if(endingStep===3&&T>=endingWaitUntil){
     TEST.shots.endingVideo=canvas.toDataURL('image/jpeg',0.55);
+    advanceEnding();
+    TEST.results.endingAfter=(result&&result.ending&&result.ending.phase==='after')?'maguro-button':'FAILED:'+(result&&result.ending?result.ending.phase:'none');
+    TEST.shots.endingAfter=canvas.toDataURL('image/jpeg',0.55);
     advanceEnding();
     TEST.results.endingBack=(result&&result.ending===null&&state==='caught')?'result':'FAILED';
     backToReady(); forceNext='tai'; startCast(560,undefined,1); endingStep=4; endingFightT0=T;
