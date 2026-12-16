@@ -666,6 +666,7 @@ function revealRole() {
   el('roleReveal').className = '';
   el('toNightBtn').className = 'btn btn-main';
 }
+function seenRole(x) { return x === ROLE_MADMAN ? ROLE_VILLAGER : x; } /* 占いと中央では、狂人は人間（村人）に見える */
 function roleCardHtml(roleId) {
   var r = ROLES[roleId];
   return '<div class="center"><img class="roleimg" src="' + r.img + '" alt="' + r.name + '"><p class="rolename">' + r.name + '</p></div>';
@@ -711,15 +712,15 @@ function renderNight() {
 }
 function seerPlayer(j) {
   el('nightChoices').innerHTML = '';
-  el('nightResult').innerHTML = '<p class="center">' + PLAYER_EMOJI[j] + ' ' + PLAYER_NAMES[j] + ' さんのカードは…</p>' + roleCardHtml(S.dealt[j]) + '<p class="center">このことは、ほかの人には内緒です。</p>';
+  el('nightResult').innerHTML = '<p class="center">' + PLAYER_EMOJI[j] + ' ' + PLAYER_NAMES[j] + ' さんのカードは…</p>' + roleCardHtml(seenRole(S.dealt[j])) + '<p class="center">このことは、ほかの人には内緒です。</p>';
   ACT_READY = true;
   el('finishNightBtn').disabled = false;
 }
 function seerCenter() {
   el('nightChoices').innerHTML = '';
   el('nightResult').innerHTML = '<p class="center">中央のカード2枚は…</p>' +
-    '<div class="center"><img class="roleimg-s" src="' + ROLES[S.dealt[5]].img + '" alt=""> <b style="font-size:20px;">' + ROLES[S.dealt[5]].name + '</b></div>' +
-    '<div class="center" style="margin-top:8px;"><img class="roleimg-s" src="' + ROLES[S.dealt[6]].img + '" alt=""> <b style="font-size:20px;">' + ROLES[S.dealt[6]].name + '</b></div>' +
+    '<div class="center"><img class="roleimg-s" src="' + ROLES[seenRole(S.dealt[5])].img + '" alt=""> <b style="font-size:20px;">' + ROLES[seenRole(S.dealt[5])].name + '</b></div>' +
+    '<div class="center" style="margin-top:8px;"><img class="roleimg-s" src="' + ROLES[seenRole(S.dealt[6])].img + '" alt=""> <b style="font-size:20px;">' + ROLES[seenRole(S.dealt[6])].name + '</b></div>' +
     '<p class="center">このことは、ほかの人には内緒です。</p>';
   ACT_READY = true;
   el('finishNightBtn').disabled = false;
