@@ -955,10 +955,10 @@ function shakeOnSay(){
   shakeSay(['振って投げられます！','小さく振ると近く、大きく振ると遠くへ。','思いきり振ると、行き過ぎることもあります。']);
 }
 function shakeDeniedSay(){
-  shakeSay(['許可がありませんでした。','タブを閉じるか、Safariを終了して','開き直し、もう一度ボタンを押して、','許可してください。','それでも出ない時は、設定→アプリ→Safari','→詳細→Webサイトデータで、','このサイトのデータを消して開き直してください。','（図鑑などの記録も消えます）','そのままでも、指ではじいて投げられます。']);
+  shakeSay(['許可がありませんでした。','タブを閉じるか、Safariを終了して','開き直し、もう一度ボタンを押して、','許可してください。','それでも出ない時は、設定→アプリ→Safari','→詳細→Webサイトデータで、','このサイトのデータを消して開き直してください。','（図鑑などの記録も消えます）','そのままでも、下へ引っぱって投げられます。']);
 }
 function shakeUnsupportedSay(){
-  shakeSay(['このブラウザでは、振って投げられません。','指ではじいて投げてください。']);
+  shakeSay(['このブラウザでは、振って投げられません。','下へ引っぱって投げてください。']);
 }
 function shakeAmountOf(mag,gravity){
   /* 版3-39：小さく振った時だけ近くへ。軽く動いただけの値は、そもそも投げる判定に入れない。
@@ -1313,7 +1313,7 @@ function update(dt){
   }
   while(clickAccum>=0.85){ clickAccum-=0.85; if(state==='fight') soundReelNote(noriLevel()); }
 
-  if(state==='pulling'&&pull){ pull.holdT=(pull.holdT||0)+dt; updatePull(pull.startX,pull.startY+PULL_LEN*Math.max(pull.amount,clamp(pull.holdT/1.15,0,1))); }   /* 版3-13：押している長さで投げの強さが決まる（約1.15秒でいっぱい）。離すと飛ぶ */
+  /* 投げの強さは押している時間ではなく、下へ引いた長さだけで決まる（にゃんシュート式） */
   if(state==='casting'&&castAnim){
     castAnim.t+=dt;
     if(castAnim.t>=castAnim.dur){
@@ -2473,14 +2473,14 @@ function drawReadyHint(){
   if(!hasCast&&!(REC.casts===0&&!tutCastMoved)){
     var bob=Math.sin(T*3)*5;
     ctx.font='bold 31px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.lineWidth=8; ctx.strokeStyle='#fff8e8'; ctx.strokeText('はじいて、なげよう',W/2,690+bob);
-    ctx.fillStyle=OUT; ctx.fillText('はじいて、なげよう',W/2,690+bob);
-    var ph=(T%1.2)/1.2, hy=860-ph*180; ctx.font='64px sans-serif'; ctx.fillText(isPC()?'↗':'👆',W/2,hy);
+    ctx.lineWidth=8; ctx.strokeStyle='#fff8e8'; ctx.strokeText('下へ引っぱって、なげよう',W/2,690+bob);
+    ctx.fillStyle=OUT; ctx.fillText('下へ引っぱって、なげよう',W/2,690+bob);
+    var ph=(T%1.2)/1.2, hy=680+ph*180; ctx.font='64px sans-serif'; ctx.fillText(isPC()?'⬇':'👇',W/2,hy);
   } else if(hasCast) {
     ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.globalAlpha=0.75+0.25*Math.sin(T*3);
-    ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('はじいて、もういちど',W/2,700);
-    ctx.fillStyle=OUT; ctx.fillText('はじいて、もういちど',W/2,700);
+    ctx.lineWidth=7; ctx.strokeStyle='#fff8e8'; ctx.strokeText('下へ引っぱって、もういちど',W/2,700);
+    ctx.fillStyle=OUT; ctx.fillText('下へ引っぱって、もういちど',W/2,700);
     ctx.globalAlpha=1;
   }
 }
@@ -2901,8 +2901,8 @@ function drawCaught(){
     ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     var wakeW=0; wakeLines.forEach(function(wl){ wakeW=Math.max(wakeW,ctx.measureText(wl).width); });
     var wrx=Math.max(132,wakeW/2+24), wry=wakeLines.length>1?58:46;
-    var wx=clamp(f.fav?542:182,wrx+40,682-wrx);   /* 公開版：カード（30〜690）からはみ出さない */
-    ctx.save(); ctx.translate(wx,258); ctx.scale(wakePop,wakePop);
+    var wx=clamp(f.fav?548:196,wrx+48,672-wrx);   /* カード（30〜690）の内側に収め、タマの頭・目にかぶらない横へ */
+    ctx.save(); ctx.translate(wx,196); ctx.scale(wakePop,wakePop);
     ctx.fillStyle='#fff8e8'; ctx.beginPath(); ctx.ellipse(0,0,wrx,wry,0,0,7); ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(f.fav?-92:78,32); ctx.lineTo(f.fav?-128:118,58); ctx.lineTo(f.fav?-66:58,44); ctx.closePath();
@@ -2914,7 +2914,7 @@ function drawCaught(){
     if(result.animT<2.1){   /* Zzzが消えていく */
       ctx.save(); ctx.globalAlpha=clamp(2.1-result.animT,0,1)*0.8;
       ctx.fillStyle='#8fb8dd'; ctx.font='bold 34px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.textAlign='center'; ctx.fillText('Z',wx+118,196-(result.animT-1.15)*26);
+      ctx.textAlign='center'; ctx.fillText('Z',wx+118,140-(result.animT-1.15)*26);
       ctx.restore();
     }
   }
@@ -3639,8 +3639,8 @@ function makeCatchCard(){
   g2.fillText(CATS[selectedCat].name+'が釣った　'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',360,788);   /* 版3-30：選んだ猫の名前 */   /* 版3-21：帯を下げた分、日付も少し下へ */
   g2.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='rgba(122,84,40,0.65)';
   g2.textAlign='right'; g2.fillText('カギしっぽ釣りゲーム',648,988);   /* 版3-30：ゲームの名前 */
-  g2.font='bold 19px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='rgba(122,84,40,0.8)';
-  g2.fillText(GAME_URL,648,1020);   /* 公開版：保存カードにもゲームのURL */
+  g2.font='bold 17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='rgba(122,84,40,0.8)';
+  g2.textAlign='center'; g2.fillText(GAME_URL,360,1020,560);   /* 保存カードのURLは枠（40〜680）の内側に収める */
   ctx=savedCtx;
   cardDataUrl=c.toDataURL('image/png');
   if(result) result.cardToastAt=T;   /* 作れたことを結果の画面にも出す（版3-1） */
@@ -4023,7 +4023,7 @@ window.addEventListener('pointermove',function(e){
     var fv=flickVelocity(pull.pts);
     pull.flickAmt=(fv&&fv.vy<-850)?flickAmount(fv.vy):0;
   }
-  /* 版3-13：投げも押す長さだけ。指の位置は使わない */
+  if(state==='pulling'&&pull&&(pull.id===null||e.pointerId===pull.id)) updatePull(p.x,p.y);   /* 下へ引いた長さ＝強さ。途中表示（ちかく／まんなか／とおく）も長さで変わる */
   if(state==='waiting'&&waitDrag&&(waitDrag.id===null||e.pointerId===waitDrag.id)){ var LURE_RANGE=64; lureTX=clamp(waitDrag.startTX+(p.x-waitDrag.startPX), Math.max(204,castX-LURE_RANGE), Math.min(516,castX+LURE_RANGE)); }
   if(gesture){ gesture.moved=Math.max(gesture.moved,Math.abs(p.x-gesture.x)+Math.abs(p.y-gesture.y)); gesture.lastX=p.x; gesture.lastY=p.y;
     if(gesture.pts){ gesture.pts.push({x:p.x,y:p.y,t:T}); if(gesture.pts.length>14) gesture.pts.shift(); } }
@@ -4037,7 +4037,7 @@ window.addEventListener('pointerup',function(e){
     pull.pts.push({x:pp.x,y:pp.y,t:performance.now()});
     var fv2=flickVelocity(pull.pts);
     if(fv2&&fv2.vy<-850){ pull=null; castByAmount(flickAmount(fv2.vy),'flick',fv2.vx); }   /* 版3-26：バスケ式フリック。速さで飛距離が変わる */
-    else releasePull();   /* 指を離す＝ビヨーンと飛ぶ（従来の押して離す） */
+    else { updatePull(pp.x,pp.y); releasePull(); }   /* 離した位置までの下へ引いた長さで投げる */
   }
   gesture=null;
   rot.down=false;
