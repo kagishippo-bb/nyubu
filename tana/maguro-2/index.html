@@ -1304,7 +1304,9 @@ function draw(){
   }
 
   drawVS();
-  /* 投げる前：下へ引っぱっている間、長さと強さ（ちかく／まんなか／とおく）を見せる */
+  /* 投げる前：下へ引っぱっている間、長さと強さ（ちかく／まんなか／とおく）を見せる。
+     案内の帯と記録の札（DOM・canvasより手前）は引いている間だけ隠して、矢印と字を見せる */
+  $("titleFoot").style.visibility = ((state==="title"||state==="escape") && castPull) ? "hidden" : "visible";
   if((state==="title"||state==="escape") && castPull){
     var pa=castPull.amount, pl=pa>=0.72?"とおく":pa>=0.36?"まんなか":"ちかく";
     ctx.save(); ctx.translate(W/2,560+pa*70); ctx.globalAlpha=0.92;
