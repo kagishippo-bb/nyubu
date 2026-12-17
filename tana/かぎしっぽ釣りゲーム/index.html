@@ -2459,15 +2459,15 @@ function drawSelect(){   /* 版3-19：最初にドラ・タマ・ミケから選
 }
 function drawReadyHint(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  if(REC.casts===0&&!tutCastMoved){   /* 1投目だけ：上向き矢印＋「上へシュッ！」をうすく。動かしたら消える */
+  if(REC.casts===0&&!tutCastMoved){   /* 1投目だけ：下向き矢印＋「下へ引っぱって、はなす！」をうすく（にゃんシュート式）。動かしたら消える */
     var tbob=Math.sin(T*3)*8;
     ctx.save(); ctx.globalAlpha=0.75+0.2*Math.sin(T*3);
     ctx.strokeStyle='#c75100'; ctx.fillStyle='#c75100'; ctx.lineWidth=16; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(W/2,800+tbob); ctx.lineTo(W/2,692+tbob); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(W/2,628+tbob); ctx.lineTo(W/2+46,696+tbob); ctx.lineTo(W/2-46,696+tbob); ctx.closePath(); ctx.fill();
-    ctx.font='bold 44px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    ctx.lineWidth=9; ctx.strokeStyle='rgba(255,248,232,0.9)'; ctx.strokeText('上へシュッ！',W/2,862);
-    ctx.fillText('上へシュッ！',W/2,862);
+    ctx.beginPath(); ctx.moveTo(W/2,700+tbob); ctx.lineTo(W/2,792+tbob); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W/2,862+tbob); ctx.lineTo(W/2+46,794+tbob); ctx.lineTo(W/2-46,794+tbob); ctx.closePath(); ctx.fill();
+    ctx.font='bold 40px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.lineWidth=9; ctx.strokeStyle='rgba(255,248,232,0.9)'; ctx.strokeText('下へ引っぱって、はなす！',W/2,640);
+    ctx.fillText('下へ引っぱって、はなす！',W/2,640);
     ctx.restore();
   }
   if(!hasCast&&!(REC.casts===0&&!tutCastMoved)){
