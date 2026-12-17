@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>人狼の話し合いの板</title>
+<style>body{font-family:sans-serif;background:#fff8ec;color:#3c261a;margin:0;padding:16px;line-height:1.7}
+h1{font-size:20px;margin:0 0 6px}#t{font-size:12px;color:#8a6a50;margin-bottom:12px}
+.g{background:#fff;border-radius:12px;padding:10px 14px;margin:8px 0;box-shadow:0 1px 3px #0001;white-space:pre-wrap}
+.n{font-weight:bold;color:#d64628}</style></head><body>
+<h1>🐾 人狼の話し合いの板</h1><div id="t">20秒ごとに新しくなります（書きこみはドラが写します）</div><div id="b">よみこみ中…</div>
+<script>
+async function yomu(){try{const r=await fetch('ita.txt?'+Date.now());const s=await r.text();
+const L=s.split('\n');let h='';for(const l of L){const m=l.match(/^- (\d\d:\d\d) 【(.+?)】(.+?)：(.*)$/);
+if(m)h+=`<div class="g"><span class="n">${m[2]}・${m[3]}</span>（${m[1]}）<br>${m[4].replace(/</g,'&lt;')}</div>`;
+else if(/^(配布コード|はじめた時刻|いまの段)/.test(l))h+=`<div>${l}</div>`;}
+document.getElementById('b').innerHTML=h;document.getElementById('t').textContent='最後に読んだ時刻 '+new Date().toLocaleTimeString('ja-JP')+'（20秒ごとに新しくなります）';}catch(e){}}
+yomu();setInterval(yomu,20000);
+</script></body></html>
