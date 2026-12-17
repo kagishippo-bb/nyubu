@@ -18,10 +18,10 @@
   .pill.reel{background:#1faa4d}.pill.release{background:#e0342b}.pill.wait{background:#e8a13a}
   .pill.shock{animation:pulse .3s ease-in-out infinite alternate}
   @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.13)}}
-  #bigMsg{position:absolute;left:0;top:40%;width:100%;z-index:6;text-align:center;display:none;
+  #bigMsg{position:absolute;left:0;top:30%;width:100%;z-index:6;text-align:center;display:none;
     font-size:clamp(34px,11cqw,48px);font-weight:800;color:#fff;pointer-events:none;
     text-shadow:0 3px 8px rgba(0,0,0,.6)}
-  #subMsg{position:absolute;left:0;top:calc(40% + 62px);width:100%;z-index:6;text-align:center;display:none;
+  #subMsg{position:absolute;left:0;top:calc(30% + 62px);width:100%;z-index:6;text-align:center;display:none;
     font-size:clamp(15px,4.5cqw,19px);font-weight:700;color:#fff;pointer-events:none;
     text-shadow:0 2px 5px rgba(0,0,0,.65)}
   #pressBtn{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);z-index:7;display:none;
@@ -101,6 +101,7 @@
     background:#fff;color:#123a5c;font-weight:800;white-space:nowrap;
     font-size:min(15px,4cqw,2.2dvh);padding:.42em .9em;box-shadow:0 3px 0 #123a5c}
   .subBtn:active{transform:scale(.96)}
+  #cardUrl{margin-top:min(7px,1dvh);font-size:min(11px,3cqw,1.7dvh);font-weight:700;color:#8a7a63;white-space:nowrap}
   #card .stamp{position:absolute;right:14px;bottom:16%;width:min(52px,14cqw);height:min(52px,14cqw);
     border:3.5px solid #c0392b;border-radius:50%;color:#c0392b;font-weight:800;
     font-size:min(19px,5cqw);line-height:min(46px,12.4cqw);transform:rotate(-12deg);
@@ -166,39 +167,12 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="maguro-2",BAN="7";
+  var NAME="maguro-2",BAN="maguro-22";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
   var d=new Date(),st=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
   if(!skip)window.__tanaSend('tana-open/'+NAME+'/'+st+'_'+window.__tanaDev()+(BAN?'_v'+BAN:''),'open');
-})();
-</script>
-
-<div id="tana-kansou" style="position:fixed;right:10px;bottom:10px;z-index:2147483647;font:14px/1.4 -apple-system,'Hiragino Sans',sans-serif">
-  <button id="tana-k-open" style="opacity:.75;border:0;border-radius:18px;padding:6px 12px;background:#5a3e2b;color:#fff">📝 感想</button>
-  <div id="tana-k-box" style="display:none;background:#fff8ee;border:2px solid #5a3e2b;border-radius:12px;padding:10px;width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)">
-    <div style="margin-bottom:6px;color:#5a3e2b">感想（タダシに届きます）・版 7</div>
-    <textarea id="tana-k-text" rows="4" maxlength="300" style="width:100%;box-sizing:border-box;font-size:16px"></textarea>
-    <div style="display:flex;gap:6px;margin-top:6px">
-      <button id="tana-k-send" style="flex:1;border:0;border-radius:8px;padding:8px;background:#e8833a;color:#fff;font-size:15px">送る</button>
-      <button id="tana-k-close" style="border:0;border-radius:8px;padding:8px;background:#ddd">とじる</button>
-    </div>
-    <div id="tana-k-msg" style="margin-top:4px;color:#5a3e2b"></div>
-  </div>
-</div>
-<script>
-(function(){
-  var NAME="maguro-2",BAN="7";
-  var $=function(i){return document.getElementById(i)};
-  $('tana-k-open').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='block';$('tana-k-open').style.display='none'};
-  $('tana-k-close').onclick=function(e){e.stopPropagation();$('tana-k-box').style.display='none';$('tana-k-open').style.display=''};
-  $('tana-k-send').onclick=function(e){
-    e.stopPropagation();var t=$('tana-k-text').value.trim();if(!t)return;
-    $('tana-k-text').value='';$('tana-k-msg').textContent='送っています…';
-    window.__tanaKansou(NAME,t,function(m){$('tana-k-msg').textContent=m},BAN);
-  };
-  ['touchstart','touchend','mousedown','keydown'].forEach(function(ev){$('tana-kansou').addEventListener(ev,function(e){e.stopPropagation()})});
 })();
 </script>
 
@@ -279,11 +253,12 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
     <div id="speciesRecord"></div>
     <div class="stamp">大漁</div>
     <div id="cardClubRecord"></div>
-    <button class="btn" id="cardBtn">もう1回</button>
+    <button class="btn" id="cardBtn">もう一回</button>
     <div id="cardBtnRow">
       <button class="subBtn" id="shareBtn">シェア文をコピー</button>
       <button class="subBtn" id="mangaBtn">漫画を読む・毎日20時</button>
     </div>
+    <div id="cardUrl">https://kagishippo-bb.github.io/nyubu/tana/maguro-2/</div>
   </div>
 
   <div id="ending">
@@ -297,20 +272,19 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
       <div class="thanks">ドラ・タマ・ミケが歌うエンディング動画は、ここに流れます</div>
     </div>
     <div id="endingBtns">
-      <button class="btn" id="endingAgainBtn">もう1回</button>
+      <button class="btn" id="endingAgainBtn">もう一回</button>
       <button class="btn" id="endingTitleBtn">タイトルへ</button>
     </div>
   </div>
 
-  <button class="btn" id="againBtn">もう1回</button>
+  <button class="btn" id="againBtn">もう一回</button>
   <button id="pressBtn">おして</button>
-  <div id="ver">maguro-21</div>
 </div>
 
 <script>
 "use strict";
 /* ============================================================
-   ギンゾー マグロ一本釣り（maguro-21・マグロ5種類）
+   ギンゾー マグロ一本釣り（マグロ5種類）
    縦長375x812。操作は「押して離す」だけ。
    押している間巻く／マグロが走ったら離す／押しっぱなしでは釣れない。
    型（KATA）の数と二つ名は旧版 maguro-ippon（タマさんの数）を参考に、
@@ -382,6 +356,7 @@ var CLUB_KURO_RECORD = null;
 /* ★漫画へのリンク先（書きかえる所はここ1か所だけ）★ */
 var MANGA_URL = "https://www.threads.com/@kagishippo_basket";
 var SHARE_TAG = "#カギしっぽ釣りゲーム";
+var GAME_URL = "https://kagishippo-bb.github.io/nyubu/tana/maguro-2/";   /* 公開版：シェア文とカードに入れるゲームのURL */
 function fmtRecDate(ds){ if(!ds) return ""; var a=String(ds).split("-");
   return a.length===3 ? a[0]+"/"+a[1]+"/"+a[2] : String(ds); }
 function clubRecordText(){
@@ -396,7 +371,7 @@ function clubRecordExceeded(){
 function shareText(){ /* そのまま貼れるシェア文。種類ごとに文が合い、部の記録超えも付く */
   if(!F) return "";
   var head = clubRecordExceeded() ? "部の最高記録を超えた！" : "";
-  return head+F.species.name+" "+F.kg+"kg 釣れた！ "+SHARE_TAG;
+  return head+F.species.name+" "+F.kg+"kg 釣れた！ "+SHARE_TAG+" "+GAME_URL;
 }
 function copyShareText(){
   var txt=shareText(); if(!txt) return;
@@ -641,7 +616,7 @@ function finishCatch(){
     : "コイツじゃないゾウ";
   $("speciesRecord").innerHTML=speciesRecordHtml()+
     (isNewSpecies ? "<br>はじめての "+F.species.name+"！" : "");
-  $("cardBtn").textContent = F.species.id==="kuromaguro" ? "エンディングへ" : "もう1回";
+  $("cardBtn").textContent = F.species.id==="kuromaguro" ? "エンディングへ" : "もう一回";
   /* maguro-14：部の最高記録の行（クロマグロの時だけ）とシェア文ボタン */
   var ccr=$("cardClubRecord");
   if(F.species.id==="kuromaguro"){
@@ -1405,59 +1380,8 @@ function frame(ts){
   requestAnimationFrame(frame);
 }
 showTitle();
-/* maguro-18：BJさんがiPhoneで動画を確かめる入り口 ?mitame=ending（12/18公開版では外す）。
-   クロマグロを釣ったカード（仮258kg）から始まる。記録・自己ベストには何も残さない */
-if(/[?&]mitame=ending(?:&|$)/.test(location.search)){
-  F=makeFish(258,null,"kuromaguro"); state="card"; pressed=false;
-  $("titleBox").style.display="none"; $("titleFoot").style.display="none"; $("startBtn").style.display="none";
-  $("cardNo").textContent="銀造丸（みため）";
-  $("cardEp").textContent=F.epithet;
-  $("cardSpecies").innerHTML="<span style=\"white-space:nowrap\">"+F.species.name+"</span>"+
-    '<span class="diff">難しさ '+'★'.repeat(F.species.diff)+'☆'.repeat(5-F.species.diff)+'</span>';
-  ["cg0","cg1","cg2","cg3"].forEach(function(id,i){ $(id).setAttribute("stop-color",F.species.colors[i]); });
-  $("ginzoLine").innerHTML="<span style=\"white-space:nowrap\">コイツだゾウ！</span> <span style=\"white-space:nowrap\">本マグロだゾウ！</span>";
-  $("speciesRecord").innerHTML=speciesRecordHtml();
-  $("cardBtn").textContent="エンディングへ";
-  var ccr=$("cardClubRecord"); ccr.style.display="block";
-  ccr.innerHTML=clubRecordExceeded() ? "部の最高記録を超えた！" : clubRecordText().replace("\n","<br>");
-  $("shareBtn").textContent="シェア文をコピー";
-  $("cardWt").textContent=F.kg+"kg";
-  $("cardLn").textContent="全長 "+F.cm+"cm";
-  var b=$("cardBest"); b.textContent=""; b.className="best";
-  var d=new Date();
-  $("cardDate").textContent=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+"　銀造丸";
-  $("card").style.display="flex";
-}
 requestAnimationFrame(frame);
 
-/* 検証用フック（画面には出ない） */
-window.__maguro15=window.__maguro12=window.__maguro11=window.__maguro10=window.__maguro9=window.__maguro3=window.__maguro2={
-  snapshot:function(){ return { state:state, pressed:pressed,
-    type:F?F.type:null, species:F?F.species.id:null, diff:F?F.species.diff:null, kg:F?F.kg:null, dist:F?+F.dist.toFixed(1):null,
-    tension:F?+F.tension.toFixed(3):null, cyc:F?F.cyc:null,
-    surfacing:F?F.surfacing:null, surfT:+surfT.toFixed(2), castT:+castT.toFixed(2), jumping:!!(F&&F.jump), liftT:+liftT.toFixed(2), vsT:+vsT.toFixed(2), elapsed:F?+F.elapsed.toFixed(1):null,
-    guide:$("guide").textContent, lastResult:lastResult,
-    best:lsGet(LS.best), count:lsGet(LS.count),
-    cardVisible:$("card").style.display==="flex",
-    endingVisible:$("ending").style.display==="block",
-    speciesRecord:speciesRecord(),
-    againVisible:$("againBtn").style.display==="block" }; },
-  start:function(kg,type,species){ startCast(kg,type,species); },
-  setPressed:function(v){ setPressed(v); },
-  forceJump:function(){ if(F&&state==="fight") startJump(); },
-  setTimeScale:function(v){ timeScale=v; },
-  step:function(sec){ var n=Math.round(sec*60); for(var i=0;i<n;i++) update(1/60); draw(); },
-  shareText:function(){ return shareText(); },
-  copyShareText:function(){ copyShareText(); },
-  clubRecordText:function(){ return clubRecordText(); },
-  get clubRecord(){ return CLUB_KURO_RECORD; },
-  set clubRecord(v){ CLUB_KURO_RECORD=v; updateClubRecord(); },
-  get MANGA_URL(){ return MANGA_URL; },
-  reset:function(){ try{ localStorage.removeItem(LS.best);
-    localStorage.removeItem(LS.count); localStorage.removeItem(LS.plays);
-    localStorage.removeItem(LS.species);}catch(e){}
-    showTitle(); }
-};
 </script>
 </body>
 </html>
