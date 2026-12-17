@@ -189,7 +189,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
     <div class="t2">マグロ一本釣り</div>
   </div>
   <div class="panel" id="titleFoot">
-    <div class="t3"><span class="g">押して巻く</span>。走ったら、<span class="r">はなす</span>。</div>
+    <div class="t3">下へ引っぱって、はなす</div><br><div class="t3" style="margin-top:6px"><span class="g">押して巻く</span>。走ったら、<span class="r">はなす</span>。</div>
     <div id="bestLine"></div>
     <div><div id="clubRecord"></div></div>
   </div>
@@ -489,6 +489,7 @@ var shake = 0, timeScale = 1;
 var lastResult = null;
 var liftT = 0; /* 最後の引き上げ（スローな一瞬）の残り時間 */
 var castT = 0, castDur = 1.0; /* 最初の投げるところ（約1秒） */
+var castPower = 0.65, castLandX = 292, castPull = null; /* 下へ引いた長さ＝投げの強さ（ふつうの釣りと同じ） */
 var surfT = 0; /* 水面に出てからの時間（3秒迷ったら矢印を大きく） */
 var reelTickT = 0; /* 押して巻く間のカリカリ音の間隔 */
 var vsT = 0, vsDur = 1.05; /* 食いついた瞬間の対決演出（半分割）の残り時間 */
@@ -542,10 +543,11 @@ function showTitle(){
   $("bestLine").textContent = (best ? ("自己ベスト " + best + "kg　") : "") +
     "釣った種類 "+gotN+"/5" + (rec.kuromaguro&&rec.kuromaguro.count>0 ? "　クロマグロ釣った！" : "　クロマグロを釣ろう");
 }
-function startCast(forceKg, forceType, forceSpecies){
+function startCast(forceKg, forceType, forceSpecies, power){
   audio();
   F = makeFish(forceKg, forceType, forceSpecies);   /* 最初の1匹判定のため、数える前に作る */
   lsSet(LS.plays, (lsGet(LS.plays)||0)+1);
+  castPower = clamp(power===undefined?0.65:power,0.3,1); castDur = 0.75+0.45*castPower; castLandX = 250+70*castPower; castPull=null;
   state="cast"; castT=0; surfT=0; biteT = rand(0.7, 1.6); /* 投げたら、すぐ食いつく */
   pressed=false; vsT=0; surfaceSplashDone=false; particles=[]; ripples=[];
   $("titleBox").style.display="none"; $("titleFoot").style.display="none"; $("startBtn").style.display="none";
@@ -553,11 +555,11 @@ function startCast(forceKg, forceType, forceSpecies){
   $("ending").style.display="none";
   $("pressBtn").style.display="none";
   setGuide(null); bigMsg(null);
-  tone(500,1100,0.32,"sine",0.06); /* 投げる風の音 */
+  tone(420+180*castPower,900+420*castPower,0.32,"sine",0.06); /* 投げる風の音（強いほど高く） */
 }
 function lurePos(){ /* 投げている間のルアーの位置（竿先から海へ弧を描く） */
   var p=clamp(castT/castDur,0,1);
-  var x=244+(292-244)*p, y=(SEA_Y-147)*(1-p)+(SEA_Y+6)*p - Math.sin(p*Math.PI)*86;
+  var x=244+(castLandX-244)*p, y=(SEA_Y-147)*(1-p)+(SEA_Y+6)*p - Math.sin(p*Math.PI)*(55+55*castPower);
   return {x:x,y:y,p:p};
 }
 function hookUp(){
@@ -782,8 +784,8 @@ function update(dt){
   if(msgT>0){ msgT-=dt; if(msgT<=0 && state==="fight") bigMsg(null); }
   if(state==="cast"){
     castT+=dt;
-    if(castT>=castDur){ state="wait"; splashSnd(false); addRipple(292,SEA_Y+6,1);
-      burst(292,SEA_Y+4,16,0.9); }
+    if(castT>=castDur){ state="wait"; splashSnd(false); addRipple(castLandX,SEA_Y+6,1);
+      burst(castLandX,SEA_Y+4,16,0.9); }
   } else if(state==="wait"){
     biteT-=dt;
     if(Math.random()<dt*1.4) addRipple(rand(250,335), SEA_Y+rand(2,14), 0.6);
@@ -1207,7 +1209,7 @@ function draw(){
   /* 糸：張るとまっすぐ震え、ゆるむとたるむ */
   var fx, fy;
   if(state==="cast"){ var lp2=lurePos(); fx=lp2.x; fy=lp2.y; }
-  else if(state==="wait"){ fx=292; fy=SEA_Y+8; }
+  else if(state==="wait"){ fx=castLandX; fy=SEA_Y+8; }
   else if(pose){ fx=pose.mouthX; fy=pose.mouthY; }
   else if(F&&(state==="fight"||state==="lift")){ fx=F.x-72; fy=(state==="lift"?SEA_Y-70:F.y-4); }
   else { fx=tipX+54; fy=SEA_Y+8; }
@@ -1302,6 +1304,17 @@ function draw(){
   }
 
   drawVS();
+  /* 投げる前：下へ引っぱっている間、長さと強さ（ちかく／まんなか／とおく）を見せる */
+  if((state==="title"||state==="escape") && castPull){
+    var pa=castPull.amount, pl=pa>=0.72?"とおく":pa>=0.36?"まんなか":"ちかく";
+    ctx.save(); ctx.translate(W/2,560+pa*70); ctx.globalAlpha=0.92;
+    ctx.fillStyle="#ffb52e"; ctx.strokeStyle="#7a4e12"; ctx.lineWidth=4; ctx.lineJoin="round";
+    ctx.beginPath(); ctx.moveTo(0,52); ctx.lineTo(34,8); ctx.lineTo(13,8); ctx.lineTo(13,-44);
+    ctx.lineTo(-13,-44); ctx.lineTo(-13,8); ctx.lineTo(-34,8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#fff"; ctx.font="800 21px 'Hiragino Maru Gothic ProN',sans-serif"; ctx.textAlign="center";
+    ctx.strokeStyle="rgba(10,40,60,.65)"; ctx.lineWidth=5;
+    ctx.strokeText(pl,0,-62); ctx.fillText(pl,0,-62); ctx.restore();
+  }
   /* 引き上げの上向き矢印（3秒迷ったら大きくなる） */
   if(state==="fight" && F && F.surfacing){
     var grow = surfT>3 ? 1.55+Math.sin(tNow*6)*0.12 : 1;
@@ -1344,18 +1357,29 @@ var pressBtn=$("pressBtn");
   pressBtn.addEventListener(ev,function(e){ e.preventDefault(); setPressed(false); }); });
 $("wrap").addEventListener("pointerdown",function(e){ gestured=true;
   flickStart={x:e.clientX,y:e.clientY,t:performance.now()};
+  if((state==="title"||state==="escape") && e.target.tagName!=="BUTTON")
+    castPull={id:e.pointerId,startY:e.clientY,amount:0};
   if(state==="fight" && e.target!==pressBtn) setPressed(true); });
+window.addEventListener("pointermove",function(e){
+  if(castPull && e.pointerId===castPull.id){
+    var r=$("wrap").getBoundingClientRect(), scale=r.height?812/r.height:1;
+    castPull.amount=clamp((e.clientY-castPull.startY)*scale/290,0,1); /* ふつうの釣りと同じ290でいっぱい */
+  } });
 var flickStart=null;
 window.addEventListener("pointerup",function(e){
   if(!flickStart) return;
   var dy=flickStart.y-e.clientY, dtMs=performance.now()-flickStart.t;
   flickStart=null;
-  if(dy>56 && dtMs<750){ /* 下から上へはじく */
+  if(castPull && e.pointerId===castPull.id && (state==="title"||state==="escape")){
+    var pa2=castPull.amount; castPull=null;
+    if(pa2>=0.08){ startCast(undefined,undefined,undefined,clamp(0.3+0.72*pa2,0.3,1)); return; }
+  }
+  if(dy>56 && dtMs<750){ /* 下から上へはじくのは、最後の引き上げだけ */
     if(state==="fight" && F && F.surfacing){ pressed=false; startLift(); }
-    else if(state==="title"){ startCast(); }
   }
 });
 window.addEventListener("pointerup",function(){ if(state==="fight") setPressed(false); });
+window.addEventListener("pointercancel",function(){ castPull=null; });
 window.addEventListener("keydown",function(e){
   if(e.code==="Space" || e.code==="ArrowUp"){
     e.preventDefault();
