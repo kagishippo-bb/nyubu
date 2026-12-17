@@ -2898,23 +2898,23 @@ function drawCaught(){
     var wakePop=result.animT<1.35?0.6+0.4*((result.animT-1.15)/0.2):1;
     if(wakePop<0.6)wakePop=0.6; if(wakePop>1)wakePop=1;
     var wakeLines=(result.tamaWakeText||'あっ、釣れてた').split('\n');
-    ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     var wakeW=0; wakeLines.forEach(function(wl){ wakeW=Math.max(wakeW,ctx.measureText(wl).width); });
     var wrx=Math.max(132,wakeW/2+24), wry=wakeLines.length>1?58:46;
-    var wx=clamp(f.fav?548:196,wrx+48,672-wrx);   /* カード（30〜690）の内側に収め、タマの頭・目にかぶらない横へ */
-    ctx.save(); ctx.translate(wx,196); ctx.scale(wakePop,wakePop);
+    var wx=clamp(195,wrx+48,672-wrx);   /* 左の空きへ：顔・目にも「つれた！」にもかからない */
+    ctx.save(); ctx.translate(wx,305); ctx.scale(wakePop,wakePop);
     ctx.fillStyle='#fff8e8'; ctx.beginPath(); ctx.ellipse(0,0,wrx,wry,0,0,7); ctx.fill();
     ctx.lineWidth=3.5; ctx.strokeStyle=OUT; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(f.fav?-92:78,32); ctx.lineTo(f.fav?-128:118,58); ctx.lineTo(f.fav?-66:58,44); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(78,-32); ctx.lineTo(128,-62); ctx.lineTo(58,-44); ctx.closePath();
     ctx.fillStyle='#fff8e8'; ctx.fill(); ctx.stroke();
-    ctx.fillStyle=OUT; ctx.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    ctx.fillStyle=OUT; ctx.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
     ctx.textAlign='center';
     wakeLines.forEach(function(wl,wi){ ctx.fillText(wl,0,2+(wi-(wakeLines.length-1)/2)*36); });
     ctx.restore();
     if(result.animT<2.1){   /* Zzzが消えていく */
       ctx.save(); ctx.globalAlpha=clamp(2.1-result.animT,0,1)*0.8;
       ctx.fillStyle='#8fb8dd'; ctx.font='bold 34px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-      ctx.textAlign='center'; ctx.fillText('Z',wx+118,140-(result.animT-1.15)*26);
+      ctx.textAlign='center'; ctx.fillText('Z',wx+118,238-(result.animT-1.15)*26);
       ctx.restore();
     }
   }

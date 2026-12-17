@@ -676,7 +676,7 @@ function finishEscape(cause){
   lastResult={caught:false, cause:cause, fightSec:F.elapsed, type:F.type, species:F.species.id};
   $("pressBtn").style.display="none"; setGuide(null);
   /* 14c：クロマグロに逃げられた時だけ、正体を明かす（BJ 2026-12-12 OK） */
-  bigMsg("おしかった", (cause==="snap" ? "糸が切れた…" : "ゆるんで逃げた…")+(F.species.id==="kuromaguro" ? "\n今のは、クロマグロだった…" : ""), 16);   /* 船「銀造丸」に重ならない上へ */
+  bigMsg("おしかった", (cause==="snap" ? "糸が切れた…" : "ゆるんで逃げた…")+(F.species.id==="kuromaguro" ? "\n今のは、クロマグロだった…" : ""), 54);   /* 船より下の海のまん中・もう一回ボタンより上 */
   $("subMsg").style.whiteSpace="pre-line";
   $("againBtn").style.display="block";
   splashSnd(true); buzz(120); shake=Math.max(shake,6);
