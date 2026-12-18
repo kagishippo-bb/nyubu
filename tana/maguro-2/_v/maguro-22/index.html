@@ -1132,10 +1132,10 @@ function draw(){
 
   /* ギンゾー：設定表の既存絵（正面）＋気合いの演出（ねじりはちまき・サングラス・眉・汗・集中線）。
      顔・体の描き足しはせず、小物と演出だけを重ねる */
-  var liftShake = (state==="lift") ? Math.sin(tNow*30)*2.6 : 0;
-  var lean = tension*10 + (running?4:0) + (state==="lift"?9:0) + liftShake;
+  var liftShake = (state==="lift") ? Math.sin(tNow*30)*4 : 0;
+  var lean = tension*10 + (running?4:0) + (state==="lift"?28:0) + liftShake;
   var kiai = clamp(0.35 + tension*0.85 + (running?0.3:0) + (state==="lift"?0.6:0), 0, 1.35);
-  ctx.save(); ctx.translate(112-lean, SEA_Y-14); ctx.rotate(-tension*0.10 - (state==="lift"?0.09+Math.sin(tNow*30)*0.012:0));
+  ctx.save(); ctx.translate(112-lean, SEA_Y-14); ctx.rotate(-tension*0.10 - (state==="lift"?0.30+Math.sin(tNow*30)*0.03:0));
   if(GINZO_IMG.complete && GINZO_IMG.naturalWidth){
     var gh=122, gw=gh*GINZO_IMG.naturalWidth/GINZO_IMG.naturalHeight;
     var fx=-gw/2+gw*0.353, eyeY=-gh+gh*0.50, browY=-gh+gh*0.425, bandY=-gh+gh*0.355;
