@@ -56,7 +56,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 </script>
 <script>
 (function(){
-  var NAME="かぎしっぽ釣りゲーム",BAN="3-47";
+  var NAME="かぎしっぽ釣りゲーム",BAN="3-48";
   var skip=/[?&]nocount/.test(location.search)||localStorage.getItem('tana_nocount')==='1';
   if(/[?&]nocount/.test(location.search))localStorage.setItem('tana_nocount','1');
   function pad(n){return(n<10?'0':'')+n}
@@ -473,15 +473,23 @@ var CLUB_NUSHI_RECORD=null;
 var MANGA_URL='https://www.threads.com/@kagishippo_basket';
 var SHARE_TAG='#カギしっぽ釣りゲーム';
 var GAME_URL='https://kagishippo-bb.github.io/nyubu/tana/かぎしっぽ釣りゲーム/';   /* 公開版：シェア文と保存カードに入れるゲームのURL */
+/* ★ギンゾーの記録（魚ごとcm・ここ1か所）★ 通常サイズ範囲の上位寄り＝だいたい上位2〜3割で超えられる大きさ。
+   ぬし・ひろいもの（ボール／バッシュ）は対象外。得意な距離・すきな魚・今日の魚・ぴったりの上乗せでも少し超えやすくなる */
+var GINZO_RECORD={sanma:34,tai:68,aji:26.5,saba:41,iwashi:17.5,haze:13.2,kasago:31,buri:90,hirame:52,kawahagi:22.5,fugu:26,mebaru:24.5,ika:35,tako:52,katsuo:62,ei:80,kagami:27,toshikoshi:45,hatsuyume:40};
+function ginzoCheck(f){ if(!f||!GINZO_RECORD[f.species]) return null; var rec=GINZO_RECORD[f.species]; return {fish:f,record:rec,over:f.cm>rec}; }
+function ginzoResultCheck(){ if(!result||!result.fish) return null; var a=ginzoCheck(result.fish); if(result.double&&result.fish2){ var b=ginzoCheck(result.fish2); if(b&&b.over&&!(a&&a.over)) return b; } return a; }
+function ginzoLine(){ var c=ginzoResultCheck(); if(!c) return ''; return c.over?'おお、ワシの記録をこえたゾウ！ みごとな一匹じゃな！':'おしいゾウ！ あとちょっとじゃ、次の一匹でまた挑むゾウ！'; }
 function shareText(){   /* 版3-31：そのまま貼れるシェア文。ダブル・限定魚・部の最高記録超えも文が合う */
   if(!result||!result.fish) return '';
   var f=result.fish;
-  if(result.double&&result.fish2) return 'ダブル！ '+NAMES[f.species]+' '+f.cm+'cm＋'+NAMES[result.fish2.species]+' '+result.fish2.cm+'cm・合計'+fmtWeight(f.g+result.fish2.g)+' 釣れた！ '+SHARE_TAG+' '+GAME_URL;
+  var gc=ginzoResultCheck();
+  if(result.double&&result.fish2) return (gc&&gc.over?'ギンゾーの記録を超えた！ ':'')+'ダブル！ '+NAMES[f.species]+' '+f.cm+'cm＋'+NAMES[result.fish2.species]+' '+result.fish2.cm+'cm・合計'+fmtWeight(f.g+result.fish2.g)+' 釣れた！ '+SHARE_TAG+' '+GAME_URL;
   var head='';
   if(f.species==='nushi'&&CLUB_NUSHI_RECORD&&f.cm>CLUB_NUSHI_RECORD.cm) head='部の最高記録を超えた！';
   else if(f.species==='nushi'&&!CLUB_NUSHI_RECORD) head='部の最高記録かも！';
+  else if(gc&&gc.over) head='ギンゾーの記録を超えた！';
   else if(SEASONAL.indexOf(f.species)>=0) head='年末年始の限定魚！';
-  return head+NAMES[f.species]+' '+f.cm+'cm・'+fmtWeight(f.g)+' 釣れた！ '+SHARE_TAG+' '+GAME_URL;
+  return (head?head+' ':'')+NAMES[f.species]+' '+f.cm+'cm・'+fmtWeight(f.g)+' 釣れた！ '+SHARE_TAG+' '+GAME_URL;
 }
 function copyShareText(){
   var txt=shareText(); if(!txt) return;
@@ -2865,6 +2873,16 @@ function drawCaught(){
     ctx.fillText(result.praise||'',W/2,594+layDy);
     ctx.font='bold 23px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; ctx.fillStyle='#8a7a63';
     ctx.fillText(tierLabel(f.tier)+'で つれた'+(result.streak>=3?'・'+result.streak+'れんぞく♪ 曲が上がってる':result.streak>=2?'・'+result.streak+'れんぞく':''),W/2,628+layDy);   /* 版3-20 */
+    var gcR=ginzoResultCheck();   /* 記録カード試作：ギンゾーの記録に挑戦（結果画面にも小さく） */
+    if(gcR){
+      if(gcR.over){ ctx.fillStyle='#c23b2a'; rr(W/2-232,640+layDy,464,40,20); ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=OUT; ctx.stroke();
+        ctx.fillStyle='#fff'; ctx.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+        ctx.fillText('ギンゾーの記録 '+gcR.record+'cm　記録ごえ！',W/2,661+layDy);
+      } else {
+        ctx.fillStyle='#8a5a2e'; ctx.font='bold 23px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+        ctx.fillText('ギンゾーの記録 '+gcR.record+'cm',W/2,661+layDy);
+      }
+    }
   }
   if(f.fav&&!isHiroimono(f.species)){   /* 版3-20：すきな魚の印と、その猫だけの喜び方 */
     ctx.fillStyle='#d95d7a'; rr(56,142,184,42,21); ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=OUT; ctx.stroke();
@@ -2962,7 +2980,7 @@ function drawCaught(){
   ctx.lineWidth=4; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.fillStyle='#fff'; ctx.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
   ctx.fillText('漫画を読む・毎日20時',mangaBtn.x+mangaBtn.w/2,mangaBtn.y+34);
-  againBtn.x=70; againBtn.w=300; againBtn.y=648+layDy+hiroDy;
+  againBtn.x=70; againBtn.w=300; againBtn.y=(isHiroimono(f.species)?648:692)+layDy+hiroDy;   /* 記録カード試作：ギンゾーの記録の行の分、ボタンを下へ（パネル下端808+layDyの内側） */
   ctx.fillStyle='#e06f1d'; rr(againBtn.x,againBtn.y,againBtn.w,againBtn.h,40); ctx.fill();
   ctx.lineWidth=5; ctx.strokeStyle=OUT; ctx.stroke();
   ctx.fillStyle='#fff'; ctx.font='bold 35px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
@@ -3607,36 +3625,53 @@ function makeCatchCard(){
   }
   if(result.double){
     g2.font='bold 40px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle=OUT;
-    g2.fillText(NAMES[f.species]+' '+f.cm+'cm ＋ '+NAMES[result.fish2.species]+' '+result.fish2.cm+'cm',360,566);
+    g2.fillText(NAMES[f.species]+' '+f.cm+'cm ＋ '+NAMES[result.fish2.species]+' '+result.fish2.cm+'cm',360,556);
     g2.font='bold 84px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#c4501e';
-    g2.fillText(fmtWeight(f.g+result.fish2.g),360,640);   /* 版3-30：合計の重さ1つ */
+    g2.fillText(fmtWeight(f.g+result.fish2.g),360,622);   /* 版3-30：合計の重さ1つ */
   } else {
     g2.font='bold 46px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle=OUT;
-    g2.fillText(NAMES[f.species]+'　'+f.cm+'cm',360,566);
+    g2.fillText(NAMES[f.species]+'　'+f.cm+'cm',360,556);
     g2.font='bold 84px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#c4501e';
-    g2.fillText(fmtWeight(f.g),360,640);   /* 版3-30：数字1つ（重さ）で競える形。一番大きく */   /* 版3-21：カードでも帯とすれすれだったので少し上へ */
+    g2.fillText(fmtWeight(f.g),360,622);   /* 版3-30：数字1つ（重さ）で競える形。一番大きく */   /* 版3-21：カードでも帯とすれすれだったので少し上へ */
   }
   if(result.isBest){
-    g2.fillStyle='#e06f1d'; rr(360-190,702,380,58,29);   /* 版3-21：カードの帯も少し下へ */ g2.fill(); g2.lineWidth=4; g2.strokeStyle=OUT; g2.stroke();
+    g2.fillStyle='#e06f1d'; rr(360-190,672,380,58,29);   /* 版3-21：カードの帯も少し下へ */ g2.fill(); g2.lineWidth=4; g2.strokeStyle=OUT; g2.stroke();
     g2.fillStyle='#fff'; g2.font='bold 32px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    g2.fillText(bestBandText(),360,732);
+    g2.fillText(bestBandText(),360,702);
   } else if(REC[f.species]){
     g2.fillStyle='#8a7a63'; g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
-    g2.fillText('自己ベスト '+REC[f.species].cm+'cm（あと '+(result.bestGap!=null?result.bestGap:0)+'cm）',360,732);
+    g2.fillText('自己ベスト '+REC[f.species].cm+'cm（あと '+(result.bestGap!=null?result.bestGap:0)+'cm）',360,702);
   }
-  if(SEASONAL.indexOf(f.species)>=0){ g2.fillStyle='#c23b2a'; g2.font='bold 29px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText('年末年始の限定魚！',360,812); }   /* 版3-30 */
-  else if(visitTitle()){ g2.fillStyle='#8a5a2e'; g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText(visitTitle(),360,812); }   /* 版3-30：称号もカードに */
-  if(f.today&&SEASONAL.indexOf(f.species)<0&&!visitTitle()){ g2.fillStyle='#c98a2e'; g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText('今日のよく釣れる魚！',360,812);   /* 版3-17 */ }
-  if(f.species==='nushi'){ g2.fillStyle='#8a5a2e'; g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText('この猫たちの話は毎日20時',360,812); }   /* 版3-16：ぬしのカードに漫画への道 */
+  if(SEASONAL.indexOf(f.species)>=0){ g2.fillStyle='#c23b2a'; g2.font='bold 29px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText('年末年始の限定魚！',360,192); }   /* 版3-30 */
+  else if(visitTitle()){ g2.fillStyle='#8a5a2e'; g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText(visitTitle(),360,192); }   /* 版3-30：称号もカードに */
+  if(f.today&&SEASONAL.indexOf(f.species)<0&&!visitTitle()){ g2.fillStyle='#c98a2e'; g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText('今日のよく釣れる魚！',360,192);   /* 版3-17 */ }
+  if(f.species==='nushi'){ g2.fillStyle='#8a5a2e'; g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillText('この猫たちの話は毎日20時',360,192); }   /* 版3-16：ぬしのカードに漫画への道 */
+  var gcC=ginzoResultCheck();   /* 記録カード試作：ギンゾーの記録に挑戦 */
+  if(gcC){
+    g2.fillStyle='#fff8e8'; rr(90,742,540,96,22); g2.fill(); g2.lineWidth=3.5; g2.strokeStyle='#8a5a2e'; g2.stroke();
+    g2.fillStyle=gcC.over?'#c23b2a':'#8a5a2e'; g2.font='bold 23px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    g2.fillText('ギンゾーの記録 '+gcC.record+'cm'+(gcC.over?'　記録ごえ！':''),360,766);
+    g2.fillStyle=OUT; g2.font='bold 26px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+    if(gcC.over){ g2.fillText('おお、ワシの記録をこえたゾウ！',360,796); g2.fillText('みごとな一匹じゃな！',360,824); }
+    else { g2.fillText('おしいゾウ！ あとちょっとじゃ、',360,796); g2.fillText('次の一匹でまた挑むゾウ！',360,824); }
+    if(gcC.over){   /* 判子風の印（魚の右・名前の行より上） */
+      g2.save(); g2.translate(588,505); g2.rotate(-0.12);
+      g2.fillStyle='rgba(194,59,42,0.92)'; rr(-82,-40,164,80,14); g2.fill();
+      g2.lineWidth=4; g2.strokeStyle='#8f2418'; g2.stroke();
+      g2.fillStyle='#fff'; g2.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+      g2.fillText('ギンゾーの',0,-14); g2.fillText('記録ごえ！',0,16);
+      g2.restore();
+    }
+  }
   var ctr=ZUKAN_TRIVIA[f.species];   /* 版3-26：カードにも豆知識を1行 */
   if(ctr){ g2.font='bold 27px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#7a5428';
-    g2.fillText(ctr[0]+ctr[1],360,880); }
+    g2.fillText(ctr[0]+ctr[1],360,912); }
   if(result.double){ var ctr2=ZUKAN_TRIVIA[result.fish2.species];   /* 版3-27：2匹目の豆知識も */
     if(ctr2&&result.fish2.species!==f.species){ g2.font='bold 25px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#7a5428';
-      g2.fillText(NAMES[result.fish2.species]+'：'+ctr2[0]+ctr2[1],360,922); } }
+      g2.fillText(NAMES[result.fish2.species]+'：'+ctr2[0]+ctr2[1],360,928); } }
   var d=new Date();
   g2.font='bold 30px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='#8a7a63';
-  g2.fillText(CATS[selectedCat].name+'が釣った　'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',360,788);   /* 版3-30：選んだ猫の名前 */   /* 版3-21：帯を下げた分、日付も少し下へ */
+  g2.fillText(CATS[selectedCat].name+'が釣った　'+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日',360,876);   /* 版3-30：選んだ猫の名前 */   /* 版3-21：帯を下げた分、日付も少し下へ */
   g2.font='bold 24px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='rgba(122,84,40,0.65)';
   g2.textAlign='right'; g2.fillText('カギしっぽ釣りゲーム',648,988);   /* 版3-30：ゲームの名前 */
   g2.font='bold 17px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif'; g2.fillStyle='rgba(122,84,40,0.8)';

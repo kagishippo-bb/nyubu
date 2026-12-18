@@ -147,7 +147,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
 
   <h1>🐾 ねこねこワンナイト人狼 🐾</h1>
   <p class="subtitle">5人で遊ぶ、1ゲーム約5分の人狼ゲーム<br>チャットに「コード」を貼り合って遊びます</p>
-  <p class="center" style="margin:0 0 12px;"><span class="verbadge">版7</span></p>
+  <p class="center" style="margin:0 0 12px;"><span class="verbadge">版8</span></p>
 
   <div class="steps" id="stepbar">
     <span class="step" id="step1">① カードを配る</span>
@@ -170,7 +170,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
       <ol class="howto">
         <li>配る人が「ゲームをはじめる」を押すと、<b>配布コード</b>が出ます。チャットに貼ってください。</li>
         <li>全員が、配布コードを入力して自分の役を見て、<b>夜の行動</b>をします。終わると自分の<b>行動コード</b>が出るので、チャットに貼ってください。<b>順番はありません。</b>全員が同時にやって大丈夫です。</li>
-        <li>行動コードが5つ集まったら、画面の外で<b>話し合い</b>（3分くらいが目安）。</li>
+        <li>行動コードが5つ集まったら、画面の外で<b>話し合い</b>。1周目は全員が見ずに書いて出し、まとめて見せます。2周目は、夜のあとに出る<b>話す順カード</b>の順番で話します。</li>
         <li>全員が、配布コードから<b>投票</b>して、<b>投票コード</b>をチャットに貼ります。投票も全員同時で大丈夫です。</li>
         <li>だれか1人が、配布コード・行動コード5つ・投票コード5つを集計すると<b>結果</b>が出ます。</li>
       </ol>
@@ -273,6 +273,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
       <input class="codebox" id="actCode" readonly value="">
       <button class="btn btn-main" onclick="copyFrom('actCode', this)">📋 コードをコピーする</button>
       <p class="ok-msg" id="actCopied"></p>
+      <div id="talkOrder" style="margin:14px 0; padding:12px; border:3px dashed #e0a040; border-radius:14px; background:#fff8ea;"></div>
       <p>行動コードが5つ集まったら、画面の外で<b>話し合い</b>をしてください。そのあとは投票です。</p>
       <button class="btn btn-green" style="font-size:24px; padding:22px 14px;" onclick="actToVote()">🗳 投票する</button>
       <button class="btn" onclick="actToReview()">🔍 自分の役を見直す</button>
@@ -743,7 +744,24 @@ function finishAction() {
   if (!ACT_READY) return;
   el('actCode').value = encodeAction(S, ME, ACT);
   el('actCopied').innerHTML = '';
+  el('talkOrder').innerHTML = talkOrderHtml(S);
   show(2, 'scr-actout');
+}
+/* 話す順カード（版8・12/19 BJ さん）：配布コードの種から、全員に同じ順を出す。夜の行動を終えると配られる */
+function talkOrder(st) {
+  var x = (st.seed * 2654435761 + cardsToNum(st.dealt) * 40503 + 12345) >>> 0, o = [], i, j, t;
+  function rnd() { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x; }
+  for (i = 0; i < NP; i++) o.push(i);
+  for (i = NP - 1; i > 0; i--) { j = rnd() % (i + 1); t = o[i]; o[i] = o[j]; o[j] = t; }
+  return o;
+}
+function talkOrderHtml(st) {
+  var o = talkOrder(st), h = '<p class="center" style="margin:0 0 6px;"><b>🃏 話す順カード</b></p>', i, mine = -1;
+  h += '<p style="margin:0 0 6px;"><b>1周目</b>：ほかの人の話を<b>見ずに</b>、全員が自分の考えを書いて出します。全員そろってから、まとめて一度に見せます。</p>';
+  h += '<p style="margin:0 0 4px;"><b>2周目</b>：この順番で話します。</p><p class="center" style="font-size:20px; margin:4px 0;">';
+  for (i = 0; i < o.length; i++) { if (o[i] === ME) mine = i; h += (i ? ' → ' : '') + (o[i] === ME ? '<b style="color:#d0602a;">' : '') + (i + 1) + '. ' + PLAYER_EMOJI[o[i]] + ' ' + PLAYER_NAMES[o[i]] + (o[i] === ME ? '</b>' : ''); }
+  h += '</p><p class="center" style="margin:6px 0 0;">あなたは <b>' + (mine + 1) + '番目</b> です。長く話して、考えのすじを出しましょう。</p>';
+  return h;
 }
 function actToVote() {
   FLOW = 'vote';
