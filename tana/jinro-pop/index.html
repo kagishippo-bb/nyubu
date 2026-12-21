@@ -667,7 +667,7 @@ function revealRole() {
   el('roleReveal').className = '';
   el('toNightBtn').className = 'btn btn-main';
 }
-function seenRole(x) { return x === ROLE_MADMAN ? ROLE_VILLAGER : x; } /* 占いと中央では、狂人は人間（村人）に見える */
+function seenRole(x) { return x; } /* 12/21 BJ さん：占いでも中央でも、狂人は狂人と見える（村人に見せない） */
 function roleCardHtml(roleId) {
   var r = ROLES[roleId];
   return '<div class="center"><img class="roleimg" src="' + r.img + '" alt="' + r.name + '"><p class="rolename">' + r.name + '</p></div>';
