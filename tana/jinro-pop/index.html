@@ -273,7 +273,7 @@ window.__tanaKansou=window.__tanaKansou||function(name,text,msg,ban){
       <input class="codebox" id="actCode" readonly value="">
       <button class="btn btn-main" onclick="copyFrom('actCode', this)">📋 コードをコピーする</button>
       <p class="ok-msg" id="actCopied"></p>
-      <div id="talkOrder" style="margin:14px 0; padding:12px; border:3px dashed #e0a040; border-radius:14px; background:#fff8ea;"></div>
+      <div id="talkOrder" style="display:none; margin:14px 0; padding:12px; border:3px dashed #e0a040; border-radius:14px; background:#fff8ea;"></div>
       <p>行動コードが5つ集まったら、画面の外で<b>話し合い</b>をしてください。そのあとは投票です。</p>
       <button class="btn btn-green" style="font-size:24px; padding:22px 14px;" onclick="actToVote()">🗳 投票する</button>
       <button class="btn" onclick="actToReview()">🔍 自分の役を見直す</button>
@@ -744,7 +744,7 @@ function finishAction() {
   if (!ACT_READY) return;
   el('actCode').value = encodeAction(S, ME, ACT);
   el('actCopied').innerHTML = '';
-  el('talkOrder').innerHTML = talkOrderHtml(S);
+  /* 12/21 BJ さん：話す順カードは出さない（くじだと同じ人が先頭になる。話す順はドラが毎回配る） */
   show(2, 'scr-actout');
 }
 /* 話す順カード（版8・12/19 BJ さん）：配布コードの種から、全員に同じ順を出す。夜の行動を終えると配られる */
